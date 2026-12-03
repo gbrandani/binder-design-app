@@ -1,0 +1,71 @@
+# AlphaFold2 initial-guess check of RFD4 designs
+
+**Retroactive entry**, written on 2026-12-03 from the result files in `results/2026-12-initial-tests/af2_check/`, the saved script `pipeline/af2_check.py` and the command lines of the session. Times are UTC in the session records and JST on the machine; this entry gives dates only.
+
+## Aim
+
+RFD4-Proteina designs the binder sequence and structure together. A second, independent method should check each design: does AlphaFold2 (AF2), given only the binder sequence, put the binder where the design says it should be? The operator decided to follow the approach of the Baker lab (Bennett et al. 2023) after the alternatives were compared (below).
+
+## The method (source: Bennett et al. 2023, `docs/references.md` R5)
+
+- AF2 predicts the complex from the **binder sequence alone (no MSA)**, with the **target structure as a template**, and with an **initial guess**: on the first recycle the previous-positions input (`prev_pos`) is set to the designed atom positions instead of zeros (Methods, "AF2 initial guess") `[verified: paper text, Methods]`.
+- Success criterion of the paper: **interface PAE (pAE_interaction) below 10** (Angstrom) `[verified earlier in the session from the paper; not re-quoted here]`. Here: `i_pae_A` = ColabDesign's `i_pae` x 31.
+- Why this input combination: the paper reports that with the target MSA alone AF2 failed on Spike binders, that a template alone caused most interfaces to be predicted incorrectly, and that template plus initial guess recovered all five binder interfaces tested (binder C-alpha RMSD 1.0-2.0 A to the experimental structures) `[verified: paper text, results section]`.
+
+## Implementation here
+
+- **ColabDesign 1.1.1** (`mk_afdesign_model`, binder protocol, `initial_guess` flag). In its source (`colabdesign/af/design.py` lines 166-168) the flag sets `prev_pos` to the input atom positions, the same operation as in the paper's Methods `[verified: source read 2026-12-03]`. The Baker lab's own code (`dl_binder_design`, needs PyRosetta) was **not installed**, so identical numerical behaviour is **not verified**.
+- AF2 parameters: `alphafold_params_2022-12-06` (licence file in the parameter folder: Creative Commons Attribution 4.0). Models: `model_1_ptm` ("ptm") for the main check, `model_1_multimer_v3` for one control.
+- Environment: the existing AF2 overlay on a JAX environment (Python 3.11, jax 0.10.1, dm-haiku 0.0.17, colabdesign 1.1.1). ColabDesign 1.1.1 is older than this JAX, so `pipeline/af2_check.py` applies **three small shims** at the top (restore `jax.tree_*` aliases, give `jnp.clip` its old positional arguments, restore `jax.util.wraps`). They change no numerical code `[verified: script]`; they were found by trial (errors, one at a time) and are listed in the script.
+- Script: `pipeline/af2_check.py`. One prediction per design, 3 recycles, reads the binder sequence from the design file, aligns on the target and reports binder pLDDT (0-1), pTM, interface pTM, mean PAE, interface PAE and the binder C-alpha RMSD to the RFD4 backbone. Options: `--multimer`, `--no-initial-guess`, `--shuffle-control` (scrambles each binder sequence: negative control), `--target A[,B,C]`, `--binder X`.
+
+## What was run
+
+```bash
+cd /media/brandani/data/rfd4; export PYTHONNOUSERSITE=1
+PY=/media/brandani/data/af2/overlay/bin/python
+# 1. main check of the four designs of run t2 (PD-L1 target = chain A, binder = chain B)
+/usr/bin/time -v $PY scripts/af2_check.py --target A --binder B --out work/af2_t2_ptm.json runs/t2/out/inference_samples/binder_*/binder_*_generated.cif 2> work/af2_t2_ptm.time
+# 2. controls A-D: pipeline/exploration/af2_runs.sh (shuffled sequence; multimer v3; initial guess off; the four larger benchmark runs, binder = chain A)
+# 3. H1 (target chains B,C; binder A)
+$PY scripts/af2_check.py --target B,C --binder A --out work/af2_h1_ptm.json runs/size_35_H1_b/out/inference_samples/*/*_generated.cif 2> work/af2_h1.time
+# 4. (2026-12-03) TNFalpha, target chains B,C,D; binder A  -> see the entry on the 438-residue run
+```
+
+The first launch of step 1 (07:10 UTC, 2026-12-02) made the prediction but crashed when writing the result: a numpy integer cannot be written as JSON. The script was fixed (value converted to a plain number) and run again.
+
+**Script versions.** `pipeline/af2_check.py` is the **final** version. During 2026-12-02 (UTC, from the saved session record) it was created at 06:49, fixed as above at 07:11, given `--shuffle-control` at 07:12 and multi-chain `--target` at 07:38. So the main check of step 1 ran with the version before `--shuffle-control`, the benchmark runs with the one before multi-chain targets, and H1 and TNFalpha with the final one. The earlier versions were not kept; by the recorded edits the prediction path for the options used in the earlier runs is unchanged, but this was **not verified by a diff**. `pipeline/SHA256SUMS` records the checksums.
+
+## Results (`af2_summary.tsv`, generated by `pipeline/summarise_af2.py` from the JSON files)
+
+Success = interface PAE below 10 A.
+
+| Set | What it tests | Designs | Pass | Interface PAE (A) |
+| --- | --- | --- | --- | --- |
+| `af2_t2_ptm` | main check, ptm, initial guess on (PD-L1, 4 designs) | 4 | **4/4** | 4.7, 9.0, 5.3, 8.8 |
+| `af2_t2_multimer` | same, AF2-multimer v3 | 4 | 4/4 | 5.7, 7.6, 7.0, 5.5 |
+| `af2_t2_noguess` | same, initial guess off | 4 | 1/4 | 5.8, 12.3, 25.0, 21.9 |
+| `af2_t2_shuffle` | binder sequences scrambled (negative control) | 4 | **0/4** | 25.4, 27.7, 27.8, 27.3 (pLDDT 0.28-0.31) |
+| `af2_big_ptm` + `af2_h1_ptm` | the benchmark runs of the size-scaling entry (insulin receptor, SARS-CoV-2 RBD, SpCas9, HER2/AAV, H1), 2 designs each | 10 | **3/10** | pass: 5.2 (insulin receptor), 7.3 (RBD), 6.9 (H1); the others 18.0-27.8 |
+| `af2_tnfa_ptm` | TNFalpha design (438-residue target) | 1 | 0/1 | 27.8 |
+
+- The shuffled-sequence control fails every time and pLDDT collapses (0.28-0.31 against 0.84-0.92 for the real sequences): the check does discriminate between the designed sequence and noise `[measured]`.
+- **Interface PAE discriminates, pLDDT does not.** The failing SpCas9 and HER2 designs have pLDDT 0.91-0.95 (the binder folds confidently) while the interface PAE is 26-28 A. Do not use pLDDT as the pass criterion.
+- Without the initial guess only 1 of 4 designs passes, as expected from the paper. **Observation to discuss:** the one that passes (design 0) has binder RMSD to the design of 18.4 A, i.e. AF2 found a confident interface in a *different* place. Interface PAE alone would count it as a success. Whether the pass criterion should also require a small RMSD to the design is an open question (see `docs/specification.md`).
+- Time and memory (`af2_runs.log`, `.time` files): first prediction of a run 16-19 s (includes compilation), later ones 3.5-5.9 s for the 115-residue target (peak JAX memory 0.85 GiB); 19-30 s first and 6-17 s later for the benchmark targets (`af2_summary.tsv`; peak JAX memory up to 1.87 GiB in the four-benchmark run); 70.8 s then 55.5 s for the 438-residue target. Four designs: wall 97 s, 4.2 GiB host RAM.
+
+## Interpretation and caveats
+
+- Sample sizes are 1 to 10 designs. The 3/10 for the benchmark designs says that the check can both pass and fail RFD4 designs; it is **not** a success rate of RFD4.
+- The SpCas9 and HER2/AAV designs fail with a binder RMSD of 22 to 55 A, which is large enough to suspect a problem in our handling of these targets (the benchmark targets are cropped fragments with gaps in the residue numbering) rather than a real failure of the designs. **This is an unverified hypothesis**; it was not investigated.
+- The initial guess is the design itself, so the check is a *consistency* check (does AF2 agree with the design?). It is not a prediction of whether the binder binds in a laboratory.
+
+## Gaps
+
+- The text of the comparison of input options presented to the operator (target MSA / template / template plus initial guess) is only summarised above, with the paper as source; the conversation text is not stored here.
+- `dl_binder_design` itself was not run, so there is no side-by-side comparison with the Baker lab implementation.
+- Residue numbering with chain gaps, and whether hotspot-based runs behave the same way, are not tested.
+
+## Artifacts and sources
+
+`results/2026-12-initial-tests/af2_check/*.json`, `af2_runs.log`, `*.time`; `results/2026-12-initial-tests/af2_summary.tsv`; `pipeline/af2_check.py`, `pipeline/exploration/af2_runs.sh`, `pipeline/summarise_af2.py`; Bennett et al. 2023 (`docs/references.md` R5); ColabDesign (R6); AF2 parameters (R7).

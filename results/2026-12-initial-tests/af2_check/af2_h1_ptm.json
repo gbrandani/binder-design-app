@@ -1,0 +1,30 @@
+[
+ {
+  "design": "35_H1_rep0_generated.cif",
+  "binder_len": 72,
+  "target_len": 282,
+  "plddt": 0.729,
+  "ptm": 0.796,
+  "i_ptm": 0.687,
+  "pae_A": 16.3,
+  "i_pae_A": 18.0,
+  "rmsd_to_design": 26.7,
+  "sec_first": 30.0,
+  "sec_next": 16.7,
+  "sequence": "FDNYVNDKVNEAINEGKEKGLERMKNMEKVEKTLEEKVALIEQLKEELKTTPEEEKIEKIYEVNEEMEKVED"
+ },
+ {
+  "design": "35_H1_rep1_generated.cif",
+  "binder_len": 60,
+  "target_len": 282,
+  "plddt": 0.905,
+  "ptm": 0.873,
+  "i_ptm": 0.819,
+  "pae_A": 6.1,
+  "i_pae_A": 6.9,
+  "rmsd_to_design": 0.62,
+  "sec_first": 28.3,
+  "sec_next": 15.5,
+  "sequence": "TLEYLDEKITEVKEEIEELEEEKEEAEKEEDWDKAKELASKIRAKEVKLEVLESLKEEFS"
+ }
+]

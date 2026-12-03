@@ -1,2 +1,38 @@
 # binder-design-app
+
 Web app and reproducible pipeline for designing protein binders with RFD4-Proteina, with AlphaFold2-based validation.
+
+**Status: early development.** The pipeline has been run and measured on a single 8 GB GPU; the web app does not exist yet. Nothing here is deployed.
+
+## What this repository is for
+
+1. **A pipeline** that takes a target structure and a hotspot, designs binders with [RFD4-Proteina](https://github.com/RosettaCommons/RFD4-Proteina), and checks each design with AlphaFold2 (target as template, initial guess from the design, single sequence, no MSA; success = interface PAE below 10 A, after Bennett et al. 2023).
+2. **A web app** (planned, to be hosted on Hugging Face) in which users upload a target, choose a hotspot and settings, join a queue, and receive designs one by one with their metrics.
+
+The repository is deliberately generic: it contains the tools and the record of how they were built and tested, nothing specific to any particular use.
+
+## Principles
+
+- **Reproducible.** Every run is started from a saved script. The logbook records what was done, why, the exact commands, tool versions, inputs, outputs and results. Where a number comes from is always stated.
+- **Transparent about what is verified.** Documents tag claims as decided, recommended, open, to be tested, or verified (with a source). Unverified statements are written as such.
+- **Sources are recorded.** `docs/references.md` lists where every tool, model, weight file and method comes from, with versions and licences.
+- **Large things stay out of git:** the Python environment, model weights and bulk run outputs. They are recreated from the recipes in `env/`.
+
+## Layout
+
+| Path | Content |
+| --- | --- |
+| `docs/specification.md` | What the app and pipeline should do (draft; tagged decided / recommended / open / to test / verified) |
+| `docs/logbook/` | Dated record of every step, with exact commands and results (the first entries are retroactive) |
+| `docs/references.md` | Sources, versions, licences |
+| `env/` | Recipe and package list for the RFD4-Proteina environment |
+| `pipeline/` | Scripts: guarded RFD4 runs, AlphaFold2 check, summaries; `exploration/` holds the scripts of the first tests exactly as they were run |
+| `results/` | Small reference results with the raw records behind them (`results/2026-12-initial-tests/`) |
+
+## Measured so far (details: `docs/logbook/`, `results/2026-12-initial-tests/`)
+
+On an RTX 2080 SUPER (8 GB, Turing), batch size 1, fp32 with fallback kernels: RFD4 binder design fits up to about 530 residues in total (target plus binder), using 3.4 GB at 215 residues and 7.7 GB at 529, with roughly 1 minute per design at 190 residues and 7 minutes at 529. The AlphaFold2 check takes 5 to 55 seconds per design. Sample sizes are tiny: these numbers show that the pipeline runs, not how often designs succeed.
+
+## Licence
+
+Apache License 2.0, see `LICENSE`. RFD4-Proteina, its weights and the AlphaFold2 parameters have their own licences, listed in `docs/references.md`.

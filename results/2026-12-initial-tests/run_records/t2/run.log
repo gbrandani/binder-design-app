@@ -1,0 +1,7 @@
+[2026-12-02 15:29:36,585][atomworks.ml][WARNING] - Expandable segment sentinel insertion copied annotation values without explicit re-derivation for source atom_idx=1874: ['is_aromatic', 'is_backbone_atom', 'label_alt_id', 'stereo', 'transformation_id']
+[2026-12-02 15:29:36,825][atomworks.ml][WARNING] - Expandable segment sentinel insertion copied annotation values without explicit re-derivation for source atom_idx=1874: ['is_aromatic', 'is_backbone_atom', 'label_alt_id', 'stereo', 'transformation_id']
+[2026-12-02 15:29:37,023][atomworks.ml][WARNING] - Expandable segment sentinel insertion copied annotation values without explicit re-derivation for source atom_idx=1874: ['is_aromatic', 'is_backbone_atom', 'label_alt_id', 'stereo', 'transformation_id']
+[2026-12-02 15:29:37,218][atomworks.ml][WARNING] - Expandable segment sentinel insertion copied annotation values without explicit re-derivation for source atom_idx=1874: ['is_aromatic', 'is_backbone_atom', 'label_alt_id', 'stereo', 'transformation_id']
+sizzling... 🔥 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1/1 0:05:05 • 0:00:00 0.00it/s 
+[2026-12-02 15:34:43,783][rfproteina.generate][INFO] - [rank: 0] ✓ Generation complete! Results saved to /media/brandani/data/rfd4/runs/t2/out
+exit 0

@@ -1,0 +1,40 @@
+# Logbook
+
+One file per piece of work, named `YYYY-MM-DD_short-title.md`. The logbook exists so that the work can be understood and repeated later, by a person or by a language model, without anyone remembering how it went. Write the reasoning, not only the result.
+
+## Conventions
+
+- **Times** are local time on the machine (JST, UTC+9) unless marked UTC.
+- **Commands** are given exactly as they were run, in a code block. If a script was run, the script is in `pipeline/` (or `pipeline/exploration/` for scripts kept exactly as they were run) and the entry names it.
+- **Numbers** come from a named artifact (a log, a table, a JSON file in `results/`). If a number comes from somewhere else, the entry says so.
+- **Status tags** for claims: `[verified]` (checked, with the source named), `[measured]` (measured here, with the artifact named), `[not tested]`, `[unverified]` (stated by a source or remembered, not checked here).
+- **Retroactive entries** (written after the fact from logs, saved scripts and the working session) say so at the top. Anything that could not be reconstructed is listed under "Gaps".
+- **Mistakes and dead ends are recorded**, with how they were found and fixed.
+- **Never record** secrets (keys, tokens, passwords) or personal data.
+
+## Entry template
+
+```markdown
+# <title>
+
+Date, machine, retroactive or live.
+
+## Aim
+## What was done (exact commands, scripts, inputs)
+## Results (with the artifact each number comes from)
+## Problems and how they were solved
+## Interpretation and caveats
+## Gaps (what could not be reconstructed or was not tested)
+## Artifacts and sources
+```
+
+## Entries
+
+| Date | Entry |
+| --- | --- |
+| 2026-12-02 | [Install the RFD4-Proteina environment](2026-12-02_environment-install.md) |
+| 2026-12-02 | [First generation tests](2026-12-02_first-generation-tests.md) |
+| 2026-12-02 | [Size scaling on official benchmark targets](2026-12-02_size-scaling-benchmarks.md) |
+| 2026-12-02 | [AlphaFold2 initial-guess check of RFD4 designs](2026-12-02_af2-initial-guess-check.md) |
+| 2026-12-03 | [A guarded run with the 438-residue target](2026-12-03_guarded-run-438-residues.md) |
+| 2026-12-03 | [Hosting research (Hugging Face)](2026-12-03_hosting-research.md) |

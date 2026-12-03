@@ -1,0 +1,31 @@
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+	Command being timed: "/media/brandani/data/af2/overlay/bin/python scripts/af2_check.py --target A --binder B --out work/af2_t2_ptm.json runs/t2/out/inference_samples/binder_0/binder_0_generated.cif runs/t2/out/inference_samples/binder_1/binder_1_generated.cif runs/t2/out/inference_samples/binder_2/binder_2_generated.cif runs/t2/out/inference_samples/binder_3/binder_3_generated.cif"
+	User time (seconds): 147.35
+	System time (seconds): 18.37
+	Percent of CPU this job got: 170%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:37.15
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4453124
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 52
+	Minor (reclaiming a frame) page faults: 6664752
+	Voluntary context switches: 314492
+	Involuntary context switches: 24932
+	Swaps: 0
+	File system inputs: 2272
+	File system outputs: 56920
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

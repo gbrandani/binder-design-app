@@ -1,0 +1,15 @@
+# sha256 of the scripts in this folder. Verify with:  cd pipeline && sha256sum -c SHA256SUMS
+#
+# exploration/*.sh: exactly as run on 2026-12-02; copies compared with the originals in
+#   /media/brandani/data/rfd4/scripts/exploration on 2026-12-03: identical.
+# run_guarded.sh: created and used 2026-12-03 (guarded 438-residue run); compared with the original: identical.
+# af2_check.py: the FINAL version, not what every early run used. Edits during the session (UTC, 2026-12-02), from the
+#   saved session record: created 06:49; 07:11 target length converted to a plain int (JSON error fix);
+#   07:12 option --shuffle-control added; 07:38 multi-chain --target (e.g. B,C) added. Runs made before an edit used the
+#   earlier file. The edits do not touch the prediction code path for the options those runs used (judged from the
+#   recorded edits, not by diffing the versions, which were not kept).
+210ba7c77eae61063d03c23049703abb5091e3d497b0fc51801dcf1d005304dc  af2_check.py
+ff18772a88beedbe53b71ec221af63bef53c5a6c8e698d4f6e842ffc07a6aa0e  run_guarded.sh
+56e0099bd7e4129a0a6b70bdadb5f49de20b413b97726a1cbbb050685454d78f  exploration/size_tests.sh
+430eb390f0164b2ba2ee31b16103d18f7e87521445c16072a02acf6951b53470  exploration/size_tests2.sh
+e74c3b06ead0980b590817f4c61e27c0e8782b086b2fe184eb309166b925da71  exploration/af2_runs.sh

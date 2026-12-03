@@ -1,0 +1,58 @@
+[
+ {
+  "design": "binder_0_generated.cif",
+  "binder_len": 63,
+  "target_len": 115,
+  "plddt": 0.306,
+  "ptm": 0.636,
+  "i_ptm": 0.14,
+  "pae_A": 22.8,
+  "i_pae_A": 25.4,
+  "rmsd_to_design": 17.28,
+  "sec_first": 16.4,
+  "sec_next": 3.5,
+  "sequence": "DGLYLKDEVPLVASDELTLVHAQTYSKAAGMTEILIEAAKENKEPAEGLLEVTKSTRTLTVIY"
+ },
+ {
+  "design": "binder_1_generated.cif",
+  "binder_len": 101,
+  "target_len": 115,
+  "plddt": 0.282,
+  "ptm": 0.534,
+  "i_ptm": 0.097,
+  "pae_A": 23.7,
+  "i_pae_A": 27.7,
+  "rmsd_to_design": 20.76,
+  "sec_first": 17.7,
+  "sec_next": 5.4,
+  "sequence": "CPLLTVTPTDGTTDTPTVCSVTKASPWTSTTLSSTLVTSTGDATELGTYVTTTPILSPSTTTLRTDESKSSYAFGSSKTTVEETTVKTNGLSWVTLTSKVP"
+ },
+ {
+  "design": "binder_2_generated.cif",
+  "binder_len": 88,
+  "target_len": 115,
+  "plddt": 0.283,
+  "ptm": 0.557,
+  "i_ptm": 0.086,
+  "pae_A": 24.6,
+  "i_pae_A": 27.8,
+  "rmsd_to_design": 30.69,
+  "sec_first": 17.6,
+  "sec_next": 5.0,
+  "sequence": "TIGVVSSVTSTTDSASSTATNGMSPTSSSFLSTEYVISKSCNSTVYNSVQIVSHATVSKTNTTGVVTDVSLKHPFLVTSSTTFSEKTG"
+ },
+ {
+  "design": "binder_3_generated.cif",
+  "binder_len": 109,
+  "target_len": 115,
+  "plddt": 0.305,
+  "ptm": 0.521,
+  "i_ptm": 0.104,
+  "pae_A": 23.6,
+  "i_pae_A": 27.3,
+  "rmsd_to_design": 23.89,
+  "sec_first": 18.7,
+  "sec_next": 5.8,
+  "sequence": "LAANEGTTANGSNSTTTRPSTEAVKWSLCVPSDVGTLVCISVGESVTTTTSTSAILATSVATKGGMTTTVILFLTVTTYVLWSTTGAVDDASTEEVSASLIPSTKHSRT"
+ }
+]

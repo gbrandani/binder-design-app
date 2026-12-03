@@ -1,0 +1,16 @@
+[
+ {
+  "design": "38_TNFalpha_generated.cif",
+  "binder_len": 91,
+  "target_len": 438,
+  "plddt": 0.6,
+  "ptm": 0.795,
+  "i_ptm": 0.178,
+  "pae_A": 24.4,
+  "i_pae_A": 27.8,
+  "rmsd_to_design": 12.57,
+  "sec_first": 70.8,
+  "sec_next": 55.5,
+  "sequence": "ITLSVPASVSVSSGSFLSLSVTASSSLSSISSVTLTLPSGSTLSGSITSSSSTSFSVSFSSVSSSDSGTATLSVTLSSGSTLSTSFTLTVS"
+ }
+]

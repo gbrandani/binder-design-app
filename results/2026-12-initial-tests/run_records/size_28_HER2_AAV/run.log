@@ -1,0 +1,5 @@
+[2026-12-02 16:05:00,661][atomworks.ml][WARNING] - Expandable segment sentinel insertion copied annotation values without explicit re-derivation for source atom_idx=711: ['auth_seq_id', 'coord_to_be_noised', 'insertion_source_idx', 'is_covalent_modification', 'is_unindexed_source', 'label_alt_id', 'label_entity_id', 'should_show_atom_name', 'supports_local_latent', 'token_type', 'transformation_id']
+[2026-12-02 16:05:00,662][atomworks.ml][WARNING] - Expandable segment sentinel insertion copied annotation values without explicit re-derivation for source atom_idx=693: ['auth_seq_id', 'coord_to_be_noised', 'insertion_source_idx', 'is_covalent_modification', 'is_unindexed_source', 'label_alt_id', 'label_entity_id', 'should_show_atom_name', 'supports_local_latent', 'token_type', 'transformation_id']
+crunching... 🔢 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2/2 0:04:47 • 0:00:00 0.00it/s 
+[2026-12-02 16:09:49,534][rfproteina.generate][INFO] - [rank: 0] ✓ Generation complete! Results saved to /media/brandani/data/rfd4/runs/size_28_HER2_AAV/out
+exit 0

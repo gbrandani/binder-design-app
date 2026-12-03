@@ -1,0 +1,11 @@
+run	input	num_replicates	batch_size	designs_found	chain_residues	total_tokens	exit_status	wall_s	sampling_progress_s	max_host_ram_GiB	gpu_first_MiB	gpu_peak_MiB
+size_24_SpCas9	24_SpCas9.cif.zst	2	1	2	A:134;B:220 (first design)	354	0	382	366	5.5	442	5317
+size_28_HER2_AAV	28_HER2_AAV.cif.zst	2	1	2	A:78;B:237 (first design)	315	0	303	287	5.5	465	4624
+size_30_SC2RBD	30_SC2RBD.cif.zst	2	1	2	A:105;B:194 (first design)	299	0	268	252	5.5	452	4636
+size_35_H1				0			none (no exit line: aborted or still running)		136		462	5239
+size_35_H1_b	35_H1.cif.zst	2	1	2	A:72;B:123;C:159 (first design)	354	0	388	372	5.4	465	5174
+size_38_TNFalpha	38_TNFalpha.cif.zst	1	1	1	A:91;B:146;C:146;D:146 (first design)	529	0	444	423	5.5	455	7698
+size_insulinr	insulinr.cif.zst	2	1	2	A:85;B:150 (first design)	235	0	172	156	5.5	443	3769
+size_pdl1	pdl1.cif.zst	2	1	2	A:100;B:115 (first design)	215	0	125	108	5.5	448	3395
+t1	binder.yaml			1	A:115;B:71 (first design)	186	0	262	60	5.6	437	3406
+t2	binder.yaml	4	4	4	A:115;B:63 (first design)	178	0	325	305	5.5	487	6460

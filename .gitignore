@@ -221,3 +221,65 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# ======================================================================
+# binder-design-app specific rules (added 2026-12-03; keep this block last)
+# ======================================================================
+
+# --- The Python template above ignores "env/" and "*.log". Here both hold tracked records
+#     (recipe, requirements, run logs), so they are re-included on purpose. An actual virtual
+#     environment placed in env/ stays ignored (second block below).
+!/env/
+!/env/*.md
+!/env/*.txt
+!/env/*.log
+!/results/**/*.log
+/env/bin/
+/env/lib/
+/env/lib64/
+/env/include/
+/env/share/
+/env/conda-meta/
+/env/pyvenv.cfg
+
+# --- Secrets and credentials: never commit
+.env
+.env.*
+*.key
+*.pem
+api_keys*
+*secret*
+*token*
+credentials*
+secrets/
+
+# --- Model weights and parameter files (large; recreated from env/README.md)
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.npz
+params/
+hf/
+
+# --- Bulk outputs of runs (designs, caches); only small curated results go in results/
+runs/
+out/
+inference_samples/
+work/
+tmp/
+uv-cache/
+*.cif.zst
+
+# --- User data and application state (when the app exists)
+users/
+state/
+*.sqlite
+*.sqlite3
+*.db
+
+# --- OS / editor
+.DS_Store
+.vscode/
+.idea/
