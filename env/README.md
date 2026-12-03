@@ -10,8 +10,9 @@ Files here: `rfd4-env-requirements.txt` (the resolved package list of the enviro
 B=/path/to/rfd4                      # any location with ~12 GB free (here: a separate data disk; the root disk was nearly full)
 export PYTHONNOUSERSITE=1            # never let user-site packages leak into the environment
 mkdir -p $B/{uv-cache,hf,tmp,runs}
-# code: a copy of the RFD4-Proteina repository at $B/src
-#   (here a snapshot of the main branch without a recorded commit; better: git clone and note the commit hash)
+# code: the RFD4-Proteina repository at $B/src
+#   (here a download of main whose content was later identified as commit db115afc6ebd9e00157e22151dda3dea94b8f183, see docs/references.md R1;
+#    for a new machine: git clone https://github.com/RosettaCommons/RFD4-Proteina.git, then git checkout that commit)
 conda create --solver classic -y -p $B/env --override-channels -c conda-forge python=3.12 pip
 # pip 26.2.2 from a hash-pinned URL, as the code's README instructs (a certificate authority that older pips trust was compromised in October 2026); then uv
 $B/env/bin/python -m pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
