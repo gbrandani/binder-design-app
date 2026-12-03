@@ -20,6 +20,6 @@ Raw records and tables of the first runs of the pipeline on an RTX 2080 SUPER (8
 `af2_summary.tsv` regenerates exactly from the files in this folder (checked 2026-12-03). `measurements.tsv` regenerates from `run_records/` only for the time, memory and exit-status columns; the residue-per-chain columns need the design files, which are not stored here. Regenerate everything from the original run folders (outside the repository, on the machine that ran them):
 
 ```bash
-python3 -I pipeline/summarise_runs.py /media/brandani/data/rfd4/runs > results/2026-12-initial-tests/measurements.tsv
+python3 -I pipeline/summarise_runs.py /media/brandani/data/tools/rfd4/runs > results/2026-12-initial-tests/measurements.tsv
 python3 -I pipeline/summarise_af2.py results/2026-12-initial-tests/af2_check > results/2026-12-initial-tests/af2_summary.tsv
 ```

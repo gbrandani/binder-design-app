@@ -2,17 +2,20 @@
 # Run one RFD4 binder-design job under a safety guard, so a too-large job is stopped before it can freeze the desktop.
 #
 # Usage:  run_guarded.sh <run_name> <input .cif.zst or .yaml> [extra rfd4-generate key=value args, e.g. num_replicates=1]
-# Output: /media/brandani/data/rfd4/runs/<run_name>/{out,run.log,time.log,guard.log}
+# Output: $B/runs/<run_name>/{out,run.log,time.log,guard.log}   (B = tool folder, default /media/brandani/data/tools/rfd4)
+# Layout (storage convention of the machine that wrote this): environment, weights and runs in $B; the RFD4-Proteina code is a
+# pinned clone in $SRC (default /media/brandani/data/third_party/RFD4-Proteina). Override with  B=... SRC=... run_guarded.sh ...
 #
 # The guard polls twice a second and kills the job (SIGTERM, then SIGKILL after 8 s) if ANY of these happens:
 #   - whole-GPU memory in use (incl. the desktop) > GPU_LIMIT_MIB   (card has 8192 MiB; default 7900)
 #   - available host RAM < MIN_AVAIL_MIB                            (default 3000)
 #   - runtime > MAX_SECONDS                                         (default 3000)
 #   - nvidia-smi stops answering 3 times in a row                   (GPU or driver stuck)
-#   - the file /media/brandani/data/rfd4/STOP exists                (manual kill switch: `touch` it from any terminal)
+#   - the file $B/STOP exists                                       (manual kill switch: `touch` it from any terminal)
 # The job runs at lowered CPU priority (nice 10). A CUDA out-of-memory error inside the job is a normal clean exit
 # and is the most likely way a too-large target fails; the guard is the second line of defence.
-B=/media/brandani/data/rfd4
+B=${B:-/media/brandani/data/tools/rfd4}
+SRC=${SRC:-/media/brandani/data/third_party/RFD4-Proteina}
 GPU_LIMIT_MIB=${GPU_LIMIT_MIB:-7900}
 MIN_AVAIL_MIB=${MIN_AVAIL_MIB:-3000}
 MAX_SECONDS=${MAX_SECONDS:-3000}
@@ -26,7 +29,7 @@ mkdir -p "$R"
 rm -f "$B/STOP"
 
 export PYTHONNOUSERSITE=1 HF_HOME=$B/hf TMPDIR=$B/tmp DATA_PATH=$B/data_path DISABLE_CUEQUIVARIANCE=true
-cd "$B/src" || exit 1
+cd "$SRC" || exit 1
 nice -n 10 /usr/bin/time -v "$B/env/bin/rfd4-generate" \
     inference_experiment=quickstart inputs="$input" out_dir="$R/out" \
     precision=32 nn.tri_mult_backend=torch nn.attention_type=torch batch_size=1 "$@" \

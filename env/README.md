@@ -7,35 +7,39 @@ Files here: `rfd4-env-requirements.txt` (the resolved package list of the enviro
 ## Recreate
 
 ```bash
-B=/path/to/rfd4                      # any location with ~12 GB free (here: a separate data disk; the root disk was nearly full)
+B=/path/to/rfd4                      # tool folder for environment, weights and runs, ~12 GB free (here: /media/brandani/data/tools/rfd4 on a separate data disk)
+SRC=/path/to/RFD4-Proteina           # the code, kept apart from B (here: /media/brandani/data/third_party/RFD4-Proteina)
 export PYTHONNOUSERSITE=1            # never let user-site packages leak into the environment
 mkdir -p $B/{uv-cache,hf,tmp,runs}
-# code: the RFD4-Proteina repository at $B/src
-#   (here a download of main whose content was later identified as commit db115afc6ebd9e00157e22151dda3dea94b8f183, see docs/references.md R1;
-#    for a new machine: git clone https://github.com/RosettaCommons/RFD4-Proteina.git, then git checkout that commit)
+# code: the RFD4-Proteina repository at $SRC, at the commit recorded in docs/references.md R1 (the tests of 2026-12-02 used a download
+#   of main that was later identified as that commit):
+#   git clone --branch main --single-branch https://github.com/RosettaCommons/RFD4-Proteina.git $SRC && git -C $SRC checkout db115afc6ebd9e00157e22151dda3dea94b8f183
 conda create --solver classic -y -p $B/env --override-channels -c conda-forge python=3.12 pip
 # pip 26.2.2 from a hash-pinned URL, as the code's README instructs (a certificate authority that older pips trust was compromised in October 2026); then uv
 $B/env/bin/python -m pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
 $B/env/bin/python -m pip install "uv>=0.13.4"
-cd $B/src && UV_CACHE_DIR=$B/uv-cache TMPDIR=$B/tmp HF_HOME=$B/hf \
-  $B/env/bin/uv pip install --python $B/env/bin/python --no-sources --torch-backend cu126 -e '.[all-cuda12]'     # about 1.5 minutes
+cd $SRC && UV_CACHE_DIR=$B/uv-cache TMPDIR=$B/tmp HF_HOME=$B/hf \
+  $B/env/bin/uv pip install --python $B/env/bin/python --no-sources --torch-backend cu126 \
+  -c /path/to/binder-design-app/env/rfd4-env-requirements.txt -e '.[all-cuda12]'     # about 1.5 minutes; 30 seconds with a warm uv cache
 HF_HOME=$B/hf $B/env/bin/hf download nvidia/RFD4-Proteina config.json model.safetensors --revision a06e2509c7033b010fc43614e9fd840303588502
 ```
 
 Notes: `--solver classic` because the base conda configuration named a solver plugin that was not installed. A conda prefix environment is used because the system Python has no `ensurepip` (no venv possible). The CUDA 12 route (`cu126`, extra `all-cuda12`) was used and works; the upstream script's CUDA 13 route was not tried. Always verify an install with `uv pip freeze`; do not trust a task's exit status alone.
+
+**The `-c` line (constraints = the recorded package list) was added on 2026-12-03.** The environment was rebuilt that day at a new location *without* it, following the recipe as first written: the result was identical to the recorded list except four packages that had a newer patch release in the meantime (boto3, botocore 1.44.17 to 1.44.18; regex 2026.11.30 to 2026.12.2; wandb 0.31.2 to 0.31.3). Those four were pinned back by hand. A dry run with `-c` resolved the same 163 packages `[verified: dry run only; a full install with -c was not run]`.
 
 Result: Python 3.12.16, torch 2.14.1+cu126, numpy 2.5.5, atomworks 3.0.4, rfd4-proteina 0.0.3 (editable). Sizes: environment 8.0 GB, weights 1.7 GB, code 53 MB.
 
 ## Run (binder design on the 8 GB Turing GPU)
 
 ```bash
-B=/path/to/rfd4; cd $B/src
+B=/path/to/rfd4; SRC=/path/to/RFD4-Proteina; cd $SRC
 PYTHONNOUSERSITE=1 HF_HOME=$B/hf TMPDIR=$B/tmp DATA_PATH=$B/data_path DISABLE_CUEQUIVARIANCE=true \
   $B/env/bin/rfd4-generate inference_experiment=quickstart inputs=<spec.yaml or benchmark .cif.zst> \
   out_dir=<NEW dir> precision=32 nn.tri_mult_backend=torch nn.attention_type=torch num_replicates=N batch_size=1
 ```
 
-Preferred: `../pipeline/run_guarded.sh <run_name> <input> [num_replicates=N]`, which runs the same command at low priority and stops it if GPU memory, free RAM or runtime exceed limits, or a `STOP` file appears. Meaning and status of each flag: `../docs/logbook/2026-12-02_first-generation-tests.md` (they work; that they are all necessary is not tested).
+Preferred: `../pipeline/run_guarded.sh <run_name> <input> [num_replicates=N]` (folders from `B=` and `SRC=`, defaults of this machine), which runs the same command at low priority and stops it if GPU memory, free RAM or runtime exceed limits, or a `STOP` file appears. Meaning and status of each flag: `../docs/logbook/2026-12-02_first-generation-tests.md` (they work; that they are all necessary is not tested).
 
 `DATA_PATH` is an empty folder here: the quickstart preset takes the checkpoint from the Hugging Face cache. `out_dir` must be new (the guarded script refuses an existing run folder). A cold first start takes about 3 minutes, a warm one about 15 s.
 
@@ -49,7 +53,7 @@ An own spec (YAML): target = chain A, binder = chain B. The official benchmark i
 
 **Layout used:** a base environment with JAX, plus a small `venv --system-site-packages` overlay that adds only the two packages the base lacks, so the base stays unmodified.
 
-- Base (a conda environment that already existed, named `jax-env`; **how it was created is not recorded here**): Python 3.11.15, jax 0.10.1, jaxlib 0.10.1, jax-cuda12-plugin 0.10.1, jax-cuda12-pjrt 0.10.1, numpy 2.4.6, scipy 1.17.1, biopython 1.87, absl-py 2.4.0, ml_dtypes 0.5.4, opt_einsum 3.4.0, nvidia-cublas-cu12 12.9.2.10, nvidia-cudnn-cu12 9.23.2.1 (read from the installed environment on 2026-12-03). A from-scratch build of this base on another machine was **not tested**.
+- Base (a conda environment that already existed, named `jax-env`; its exact conda export is in the operator's private machine notes, not in this repository): Python 3.11.15, jax 0.10.1, jaxlib 0.10.1, jax-cuda12-plugin 0.10.1, jax-cuda12-pjrt 0.10.1, numpy 2.4.6, scipy 1.17.1, biopython 1.87, absl-py 2.4.0, ml_dtypes 0.5.4, opt_einsum 3.4.0, nvidia-cublas-cu12 12.9.2.10, nvidia-cudnn-cu12 9.23.2.1 (read from the installed environment on 2026-12-03). A from-scratch build of this base on another machine was **not tested**.
 - Overlay (recorded 2026-11-11, packages re-listed 2026-12-03): `dm-haiku==0.0.17` and `colabdesign==1.1.1` (PyPI, the only ColabDesign release), which bring chex 0.1.92, dm-tree 0.1.10, immutabledict 4.3.1, jmp 0.0.4, py3Dmol 2.5.5, toolz 1.2.0, wrapt 2.5.2; 77 MB.
 - AF2 parameters `alphafold_params_2022-12-06` (DeepMind, Creative Commons Attribution 4.0 according to the `LICENSE` file inside the folder), 5.3 GB.
 
@@ -63,7 +67,7 @@ mkdir -p $A/params && cd $A/params
 curl -L https://storage.googleapis.com/alphafold/alphafold_params_2022-12-06.tar | tar -x      # ~5.3 GB
 ```
 
-Use: `pipeline/af2_check.py --data-dir $A` (the folder that **contains** `params/`; the script's default points to the machine it was written on).
+Use: `pipeline/af2_check.py --data-dir $A` or `AF2_DATA_DIR=$A` (the folder that **contains** `params/`; the script's default points to the machine it was written on). The overlay was rebuilt at a new location on 2026-12-03 with exactly this recipe: the package list was identical to the first build except `py3Dmol` (3.0.0 now, 2.5.5 before; not used by the script).
 
 Traps found (details in `../docs/logbook/2026-12-02_af2-initial-guess-check.md`):
 

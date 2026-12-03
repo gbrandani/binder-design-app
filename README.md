@@ -9,7 +9,9 @@ Web app and reproducible pipeline for designing protein binders with RFD4-Protei
 1. **A pipeline** that takes a target structure and a hotspot, designs binders with [RFD4-Proteina](https://github.com/RosettaCommons/RFD4-Proteina), and checks each design with AlphaFold2 (target as template, initial guess from the design, single sequence, no MSA; success = interface PAE below 10 A, after Bennett et al. 2023).
 2. **A web app** (planned, to be hosted on Hugging Face) in which users upload a target, choose a hotspot and settings, join a queue, and receive designs one by one with their metrics.
 
-The repository is deliberately generic: it contains the tools and the record of how they were built and tested, nothing specific to any particular use.
+The repository is generic: it contains the tools and the record of how they were built and tested, and no teaching material.
+
+**Design context.** The app is designed so that it can be used by students in a university course: many beginners at the same time, one small shared GPU, a fixed budget and a limited time window. Several design choices follow from this (per-user limits, a queue, designs delivered one by one with explained metrics, a hard cap on cost, results that can be taken forward even when the metrics are poor). The numbers (size limit, jobs per user, designs per job, submission window) are configuration, not code, so the same app can be run with other limits.
 
 ## Principles
 

@@ -10,6 +10,7 @@ One file per piece of work, named `YYYY-MM-DD_short-title.md`. The logbook exist
 - **Status tags** for claims: `[verified]` (checked, with the source named), `[measured]` (measured here, with the artifact named), `[not tested]`, `[unverified]` (stated by a source or remembered, not checked here).
 - **Retroactive entries** (written after the fact from logs, saved scripts and the working session) say so at the top. Anything that could not be reconstructed is listed under "Gaps".
 - **Mistakes and dead ends are recorded**, with how they were found and fixed.
+- **Paths.** Entries dated before 2026-12-03 name the first folder layout of the machine (`/media/brandani/data/rfd4`, `.../rfd3`, `.../af2`, and the RFD4 code at `.../rfd4/src`). On 2026-12-03 these became `/media/brandani/data/tools/<tool>` (environment, weights, runs) and `/media/brandani/data/third_party/<name>` (code of other projects, pinned to a commit); see the entry of that day. Old entries are not rewritten.
 - **Never record** secrets (keys, tokens, passwords) or personal data.
 
 ## Entry template
@@ -38,3 +39,4 @@ Date, machine, retroactive or live.
 | 2026-12-02 | [AlphaFold2 initial-guess check of RFD4 designs](2026-12-02_af2-initial-guess-check.md) |
 | 2026-12-03 | [A guarded run with the 438-residue target](2026-12-03_guarded-run-438-residues.md) |
 | 2026-12-03 | [Hosting research (Hugging Face)](2026-12-03_hosting-research.md) |
+| 2026-12-03 | [Move to the tools/ and third_party/ layout, and the RFD4 commit](2026-12-03_move-to-tools-layout.md) |
