@@ -3,6 +3,8 @@
 #
 # Usage:  run_guarded.sh <run_name> <input .cif.zst or .yaml> [extra rfd4-generate key=value args, e.g. num_replicates=1]
 # Output: $B/runs/<run_name>/{out,run.log,time.log,guard.log}   (B = tool folder, default /media/brandani/data/tools/rfd4)
+# Config: default is the quickstart preset. To use another config set CONFIG_ARGS, e.g. for the RFD4 nanobody example
+#   CONFIG_ARGS="--config-path $SRC/examples/antibody_design --config-name vhh"  run_guarded.sh <name> <input> compile_lengths=null '~metrics'
 # Layout (storage convention of the machine that wrote this): environment, weights and runs in $B; the RFD4-Proteina code is a
 # pinned clone in $SRC (default /media/brandani/data/third_party/RFD4-Proteina). Override with  B=... SRC=... run_guarded.sh ...
 #
@@ -31,7 +33,7 @@ rm -f "$B/STOP"
 export PYTHONNOUSERSITE=1 HF_HOME=$B/hf TMPDIR=$B/tmp DATA_PATH=$B/data_path DISABLE_CUEQUIVARIANCE=true
 cd "$SRC" || exit 1
 nice -n 10 /usr/bin/time -v "$B/env/bin/rfd4-generate" \
-    inference_experiment=quickstart inputs="$input" out_dir="$R/out" \
+    ${CONFIG_ARGS:-inference_experiment=quickstart} inputs="$input" out_dir="$R/out" \
     precision=32 nn.tri_mult_backend=torch nn.attention_type=torch batch_size=1 "$@" \
     > "$R/run.log" 2> "$R/time.log" &
 PID=$!

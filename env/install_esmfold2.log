@@ -1,0 +1,663 @@
+# ESMFold2 API client environment, 2026-12-03T17:08:55+09:00
+++ /home/brandani/anaconda3/bin/conda create --solver classic -y -p /media/brandani/data/tools/esmfold2/env --override-channels -c conda-forge python=3.12 pip
+Collecting package metadata (current_repodata.json): - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / done
+Solving environment: \ | done
+
+
+==> WARNING: A newer version of conda exists. <==
+  current version: 25.1.1
+  latest version: 26.10.0
+
+Please update conda by running
+
+    $ conda update -n base -c conda-forge conda
+
+Or to minimize the number of packages updated during conda update use
+
+     conda install conda=26.10.0
+
+
+
+## Package Plan ##
+
+  environment location: /media/brandani/data/tools/esmfold2/env
+
+  added / updated specs:
+    - pip
+    - python=3.12
+
+
+The following NEW packages will be INSTALLED:
+
+  _openmp_mutex      conda-forge/linux-64::_openmp_mutex-4.5-20_gnu 
+  bzip2              conda-forge/linux-64::bzip2-1.0.8-hda65f42_10 
+  ca-certificates    conda-forge/noarch::ca-certificates-2026.11.20-hbd8a1cb_0 
+  ld_impl_linux-64   conda-forge/linux-64::ld_impl_linux-64-2.46.1-default_hbd61a6d_103 
+  libexpat           conda-forge/linux-64::libexpat-2.11.0-hd2095e1_0 
+  libffi             conda-forge/linux-64::libffi-3.7.0-h81df57d_1 
+  libgcc             conda-forge/linux-64::libgcc-16.2.0-ha9f2e26_7 
+  libgomp            conda-forge/linux-64::libgomp-16.2.0-he0feb66_7 
+  liblzma            conda-forge/linux-64::liblzma-5.8.3-hb03c661_1 
+  libnsl             conda-forge/linux-64::libnsl-2.0.1-hb9d3cd8_1 
+  libpython          conda-forge/linux-64::libpython-3.12.16-ha57cdbe_0_cpython 
+  libsqlite          conda-forge/linux-64::libsqlite-3.54.1-h0737f62_101 
+  libuuid            conda-forge/linux-64::libuuid-2.42.4-hcfc3c73_1 
+  libxcrypt          conda-forge/linux-64::libxcrypt-4.4.38-h280c20c_0 
+  libzlib            conda-forge/linux-64::libzlib-1.3.2-h25fd6f3_3 
+  ncurses            conda-forge/linux-64::ncurses-6.6-hdb14827_1 
+  openssl            conda-forge/linux-64::openssl-3.6.5-h781a0a9_0 
+  packaging          conda-forge/noarch::packaging-26.4-pyhc364b38_0 
+  pip                conda-forge/noarch::pip-26.3-pyh8b19718_0 
+  python             conda-forge/linux-64::python-3.12.16-h5f976f7_0_cpython 
+  readline           conda-forge/linux-64::readline-8.3-hd6e31c0_1 
+  setuptools         conda-forge/noarch::setuptools-84.2.1-pyhe730653_0 
+  tk                 conda-forge/linux-64::tk-8.6.13-noxft_h1df4ec4_4 
+  tzdata             conda-forge/noarch::tzdata-2026e-h5d301ff_0 
+  wheel              conda-forge/noarch::wheel-0.48.0-pyhd8ed1ab_0 
+  zstd               conda-forge/linux-64::zstd-1.5.7-hb78ec9c_7 
+
+
+
+Downloading and Extracting Packages: ...working... done
+Preparing transaction: - \ done
+Verifying transaction: / - \ | / - \ | / - done
+Executing transaction: | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ | / - \ done
+#
+# To activate this environment, use
+#
+#     $ conda activate /media/brandani/data/tools/esmfold2/env
+#
+# To deactivate an active environment, use
+#
+#     $ conda deactivate
+
+++ /media/brandani/data/tools/esmfold2/env/bin/python -m pip install 'pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70'
+Collecting pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70
+  Using cached pip-26.2.2-py3-none-any.whl (1.8 MB)
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 26.3
+    Uninstalling pip-26.3:
+      Successfully uninstalled pip-26.3
+Successfully installed pip-26.2.2
+++ /media/brandani/data/tools/esmfold2/env/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+Looking in indexes: https://download.pytorch.org/whl/cpu
+Collecting torch
+  Downloading torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (35 kB)
+Collecting filelock (from torch)
+  Downloading filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)
+Collecting typing-extensions>=4.13.0 (from torch)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Requirement already satisfied: setuptools>=77.0.3 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch) (84.2.1)
+Collecting sympy>=1.13.3 (from torch)
+  Using cached sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Collecting networkx>=2.5.1 (from torch)
+  Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting jinja2 (from torch)
+  Using cached jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting fsspec>=0.8.5 (from torch)
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch)
+  Using cached mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting MarkupSafe>=2.0 (from jinja2->torch)
+  Using cached markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Downloading torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (209.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 209.5/209.5 MB 63.8 MB/s  0:00:03
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 53.7 MB/s  0:00:00
+Using cached sympy-1.14.0-py3-none-any.whl (6.3 MB)
+Using cached mpmath-1.3.0-py3-none-any.whl (536 kB)
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading filelock-4.2.4-py3-none-any.whl (162 kB)
+Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
+Using cached markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Installing collected packages: mpmath, typing-extensions, sympy, networkx, MarkupSafe, fsspec, filelock, jinja2, torch
+
+Successfully installed MarkupSafe-3.0.3 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 sympy-1.14.0 torch-2.15.0+cpu typing-extensions-4.16.0
+++ /media/brandani/data/tools/esmfold2/env/bin/python -m pip install --dry-run esm==3.4.1.post1
+Collecting esm==3.4.1.post1
+  Downloading esm-3.4.1.post1-py3-none-any.whl.metadata (24 kB)
+Collecting torch<2.12.0,>=2.11.0 (from esm==3.4.1.post1)
+  Downloading torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (29 kB)
+Collecting transformers<5.0.0,>=4.57.6 (from esm==3.4.1.post1)
+  Downloading transformers-4.57.6-py3-none-any.whl.metadata (43 kB)
+Collecting ipython (from esm==3.4.1.post1)
+  Downloading ipython-9.19.1-py3-none-any.whl.metadata (4.6 kB)
+Collecting einops (from esm==3.4.1.post1)
+  Downloading einops-0.8.2-py3-none-any.whl.metadata (13 kB)
+Collecting biotite>=1.0.0 (from esm==3.4.1.post1)
+  Downloading biotite-2.0.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.7 kB)
+Collecting rdkit (from esm==3.4.1.post1)
+  Downloading rdkit-2026.9.3-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.9 kB)
+Collecting msgpack-numpy (from esm==3.4.1.post1)
+  Downloading msgpack_numpy-0.4.8-py2.py3-none-any.whl.metadata (5.0 kB)
+Collecting biopython (from esm==3.4.1.post1)
+  Downloading biopython-1.88-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (13 kB)
+Collecting scikit-learn (from esm==3.4.1.post1)
+  Downloading scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
+Collecting brotli (from esm==3.4.1.post1)
+  Downloading brotli-1.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.1 kB)
+Collecting attrs (from esm==3.4.1.post1)
+  Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting pandas (from esm==3.4.1.post1)
+  Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+Collecting cloudpathlib (from esm==3.4.1.post1)
+  Downloading cloudpathlib-0.26.0-py3-none-any.whl.metadata (16 kB)
+Collecting httpx (from esm==3.4.1.post1)
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting tenacity (from esm==3.4.1.post1)
+  Downloading tenacity-9.2.1-py3-none-any.whl.metadata (1.4 kB)
+Collecting zstd (from esm==3.4.1.post1)
+  Downloading zstd-1.5.7.2-cp312-cp312-manylinux_2_14_x86_64.whl.metadata (23 kB)
+Collecting ipywidgets (from esm==3.4.1.post1)
+  Downloading ipywidgets-8.1.9-py3-none-any.whl.metadata (2.4 kB)
+Collecting py3dmol (from esm==3.4.1.post1)
+  Using cached py3dmol-3.0.0-py3-none-any.whl.metadata (9.8 kB)
+Collecting pydssp (from esm==3.4.1.post1)
+  Downloading pydssp-0.9.2-py3-none-any.whl.metadata (6.3 kB)
+Collecting boto3 (from esm==3.4.1.post1)
+  Downloading boto3-1.44.18-py3-none-any.whl.metadata (7.6 kB)
+Collecting huggingface_hub (from esm==3.4.1.post1)
+  Downloading huggingface_hub-2.5.0-py3-none-any.whl.metadata (16 kB)
+Collecting safetensors (from esm==3.4.1.post1)
+  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Collecting pygtrie (from esm==3.4.1.post1)
+  Downloading pygtrie-2.6.2-py3-none-any.whl.metadata (12 kB)
+Collecting dna_features_viewer (from esm==3.4.1.post1)
+  Downloading dna_features_viewer-3.1.5-py3-none-any.whl.metadata (2.1 kB)
+Collecting accelerate (from esm==3.4.1.post1)
+  Downloading accelerate-1.16.0-py3-none-any.whl.metadata (19 kB)
+Collecting cuequivariance-torch>=0.8.1 (from esm==3.4.1.post1)
+  Downloading cuequivariance_torch-0.14.0-py3-none-any.whl.metadata (15 kB)
+Collecting cuequivariance-ops-torch-cu13>=0.8.1 (from esm==3.4.1.post1)
+  Downloading cuequivariance_ops_torch_cu13-0.14.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (29 kB)
+Requirement already satisfied: filelock in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (4.2.4)
+Requirement already satisfied: typing-extensions>=4.10.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (4.16.0)
+Collecting setuptools<82 (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading setuptools-81.0.0-py3-none-any.whl.metadata (6.6 kB)
+Requirement already satisfied: sympy>=1.13.3 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (3.7)
+Requirement already satisfied: jinja2 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (3.1.6)
+Requirement already satisfied: fsspec>=0.8.5 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (2026.9.0)
+Collecting cuda-toolkit==13.0.2 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading cuda_toolkit-13.0.2-py2.py3-none-any.whl.metadata (9.4 kB)
+Collecting cuda-bindings<14,>=13.0.3 (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (2.5 kB)
+Collecting nvidia-cudnn-cu13==9.19.0.56 (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cudnn_cu13-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-cusparselt-cu13==0.8.0 (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cusparselt_cu13-0.8.0-py3-none-manylinux2014_x86_64.whl.metadata (12 kB)
+Collecting nvidia-nccl-cu13==2.28.9 (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_nccl_cu13-2.28.9-py3-none-manylinux_2_18_x86_64.whl.metadata (2.0 kB)
+Collecting nvidia-nvshmem-cu13==3.4.5 (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.1 kB)
+Collecting triton==3.6.0 (from torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cublas==13.1.0.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cublas-13.1.0.3-py3-none-manylinux_2_27_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-runtime==13.0.96.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cufft==12.0.0.61.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cufile==1.15.1.6.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-cupti==13.0.85.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-curand==10.4.0.35.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cusolver==12.0.4.66.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cusparse==12.6.3.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-nvjitlink==13.0.88.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-nvrtc==13.0.88.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-nvtx==13.0.85.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl.metadata (1.8 kB)
+Collecting cuda-pathfinder>=1.4.2 (from cuda-bindings<14,>=13.0.3->torch<2.12.0,>=2.11.0->esm==3.4.1.post1)
+  Downloading cuda_pathfinder-1.9.1-py3-none-any.whl.metadata (1.9 kB)
+Collecting huggingface_hub (from esm==3.4.1.post1)
+  Downloading huggingface_hub-0.36.2-py3-none-any.whl.metadata (15 kB)
+Collecting numpy>=1.17 (from transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Requirement already satisfied: packaging>=20.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from transformers<5.0.0,>=4.57.6->esm==3.4.1.post1) (26.4)
+Collecting pyyaml>=5.1 (from transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting regex!=2019.12.17 (from transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading regex-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+Collecting requests (from transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting tokenizers<=0.23.0,>=0.22.0 (from transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+Collecting tqdm>=4.27 (from transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting hf-xet<2.0.0,>=1.1.3 (from huggingface_hub->esm==3.4.1.post1)
+  Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Collecting biotraj<2.0,>=1.0 (from biotite>=1.0.0->esm==3.4.1.post1)
+  Downloading biotraj-1.2.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (32 kB)
+Collecting msgpack>=0.5.6 (from biotite>=1.0.0->esm==3.4.1.post1)
+  Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Collecting scipy>=1.13 (from biotraj<2.0,>=1.0->biotite>=1.0.0->esm==3.4.1.post1)
+  Using cached scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Collecting cuequivariance-ops-cu13==0.14.0 (from cuequivariance-ops-torch-cu13>=0.8.1->esm==3.4.1.post1)
+  Downloading cuequivariance_ops_cu13-0.14.0-py3-none-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (19 kB)
+Collecting nvidia-ml-py (from cuequivariance-ops-cu13==0.14.0->cuequivariance-ops-torch-cu13>=0.8.1->esm==3.4.1.post1)
+  Downloading nvidia_ml_py-13.615.71-py3-none-any.whl.metadata (9.7 kB)
+Collecting platformdirs (from cuequivariance-ops-cu13==0.14.0->cuequivariance-ops-torch-cu13>=0.8.1->esm==3.4.1.post1)
+  Downloading platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+Collecting cuequivariance (from cuequivariance-torch>=0.8.1->esm==3.4.1.post1)
+  Downloading cuequivariance-0.14.0-py3-none-any.whl.metadata (16 kB)
+Collecting charset_normalizer<4,>=2 (from requests->transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests->transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests->transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting certifi>=2023.5.7 (from requests->transformers<5.0.0,>=4.57.6->esm==3.4.1.post1)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from sympy>=1.13.3->torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (1.3.0)
+Collecting psutil (from accelerate->esm==3.4.1.post1)
+  Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting botocore<1.45.0,>=1.44.18 (from boto3->esm==3.4.1.post1)
+  Downloading botocore-1.44.18-py3-none-any.whl.metadata (5.6 kB)
+Collecting jmespath<2.0.0,>=0.7.1 (from boto3->esm==3.4.1.post1)
+  Downloading jmespath-1.1.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting s3transfer<0.20.0,>=0.19.0 (from boto3->esm==3.4.1.post1)
+  Downloading s3transfer-0.19.3-py3-none-any.whl.metadata (1.7 kB)
+Collecting python-dateutil<3.0.0,>=2.1 (from botocore<1.45.0,>=1.44.18->boto3->esm==3.4.1.post1)
+  Using cached python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+Collecting six>=1.5 (from python-dateutil<3.0.0,>=2.1->botocore<1.45.0,>=1.44.18->boto3->esm==3.4.1.post1)
+  Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Collecting opt-einsum (from cuequivariance->cuequivariance-torch>=0.8.1->esm==3.4.1.post1)
+  Using cached opt_einsum-3.4.0-py3-none-any.whl.metadata (6.3 kB)
+Collecting matplotlib>=3 (from dna_features_viewer->esm==3.4.1.post1)
+  Using cached matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting contourpy>=1.0.1 (from matplotlib>=3->dna_features_viewer->esm==3.4.1.post1)
+  Using cached contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler>=0.10 (from matplotlib>=3->dna_features_viewer->esm==3.4.1.post1)
+  Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib>=3->dna_features_viewer->esm==3.4.1.post1)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib>=3->dna_features_viewer->esm==3.4.1.post1)
+  Using cached kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pillow>=9 (from matplotlib>=3->dna_features_viewer->esm==3.4.1.post1)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing>=3 (from matplotlib>=3->dna_features_viewer->esm==3.4.1.post1)
+  Using cached pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting anyio (from httpx->esm==3.4.1.post1)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore==1.* (from httpx->esm==3.4.1.post1)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx->esm==3.4.1.post1)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting ipython-pygments-lexers>=1.0.0 (from ipython->esm==3.4.1.post1)
+  Using cached ipython_pygments_lexers-1.1.1-py3-none-any.whl.metadata (1.1 kB)
+Collecting jedi>=0.18.2 (from ipython->esm==3.4.1.post1)
+  Downloading jedi-0.20.1-py2.py3-none-any.whl.metadata (23 kB)
+Collecting matplotlib-inline>=0.1.6 (from ipython->esm==3.4.1.post1)
+  Using cached matplotlib_inline-0.2.2-py3-none-any.whl.metadata (2.4 kB)
+Collecting pexpect>4.6 (from ipython->esm==3.4.1.post1)
+  Using cached pexpect-4.9.0-py2.py3-none-any.whl.metadata (2.5 kB)
+Collecting prompt_toolkit<3.1.0,>=3.0.41 (from ipython->esm==3.4.1.post1)
+  Using cached prompt_toolkit-3.0.53-py3-none-any.whl.metadata (6.4 kB)
+Collecting pygments>=2.14.0 (from ipython->esm==3.4.1.post1)
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting stack_data>=0.6.0 (from ipython->esm==3.4.1.post1)
+  Using cached stack_data-0.6.3-py3-none-any.whl.metadata (18 kB)
+Collecting traitlets>=5.13.0 (from ipython->esm==3.4.1.post1)
+  Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->ipython->esm==3.4.1.post1)
+  Downloading wcwidth-0.9.5-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (26 kB)
+Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.18.2->ipython->esm==3.4.1.post1)
+  Using cached parso-0.8.7-py2.py3-none-any.whl.metadata (8.2 kB)
+Collecting ptyprocess>=0.5 (from pexpect>4.6->ipython->esm==3.4.1.post1)
+  Using cached ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
+Collecting executing>=1.2.0 (from stack_data>=0.6.0->ipython->esm==3.4.1.post1)
+  Downloading executing-2.3.0-py3-none-any.whl.metadata (9.1 kB)
+Collecting asttokens>=2.1.0 (from stack_data>=0.6.0->ipython->esm==3.4.1.post1)
+  Using cached asttokens-3.0.2-py3-none-any.whl.metadata (5.7 kB)
+Collecting pure-eval (from stack_data>=0.6.0->ipython->esm==3.4.1.post1)
+  Using cached pure_eval-0.2.4-py3-none-any.whl.metadata (6.4 kB)
+Collecting comm>=0.1.3 (from ipywidgets->esm==3.4.1.post1)
+  Using cached comm-0.2.3-py3-none-any.whl.metadata (3.7 kB)
+Collecting widgetsnbextension~=4.0.16 (from ipywidgets->esm==3.4.1.post1)
+  Downloading widgetsnbextension-4.0.16-py3-none-any.whl.metadata (1.6 kB)
+Collecting jupyterlab_widgets~=3.0.17 (from ipywidgets->esm==3.4.1.post1)
+  Downloading jupyterlab_widgets-3.0.17-py3-none-any.whl.metadata (20 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from jinja2->torch<2.12.0,>=2.11.0->esm==3.4.1.post1) (3.0.3)
+Collecting joblib>=1.4.0 (from scikit-learn->esm==3.4.1.post1)
+  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting narwhals>=2.0.1 (from scikit-learn->esm==3.4.1.post1)
+  Downloading narwhals-2.30.0-py3-none-any.whl.metadata (15 kB)
+Collecting threadpoolctl>=3.5.0 (from scikit-learn->esm==3.4.1.post1)
+  Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Collecting cloudpickle>=3.0 (from joblib>=1.4.0->scikit-learn->esm==3.4.1.post1)
+  Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Would install PyYAML-6.0.4 Pygments-2.21.0 accelerate-1.16.0 anyio-4.16.0 asttokens-3.0.2 attrs-26.1.0 biopython-1.88 biotite-2.0.0 biotraj-1.2.2 boto3-1.44.18 botocore-1.44.18 brotli-1.2.1 certifi-2026.11.20 charset-normalizer-3.5.3 cloudpathlib-0.26.0 cloudpickle-3.1.3 comm-0.2.3 contourpy-1.4.0 cuda-bindings-13.5.0 cuda-pathfinder-1.9.1 cuda-toolkit-13.0.2 cuequivariance-0.14.0 cuequivariance-ops-cu13-0.14.0 cuequivariance-ops-torch-cu13-0.14.0 cuequivariance-torch-0.14.0 cycler-0.12.1 dna_features_viewer-3.1.5 einops-0.8.2 esm-3.4.1.post1 executing-2.3.0 fonttools-4.69.1 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface_hub-0.36.2 idna-3.20 ipython-9.19.1 ipython_pygments_lexers-1.1.1 ipywidgets-8.1.9 jedi-0.20.1 jmespath-1.1.0 joblib-1.6.0 jupyterlab_widgets-3.0.17 kiwisolver-1.5.1 matplotlib-3.11.2 matplotlib-inline-0.2.2 msgpack-1.2.4 msgpack-numpy-0.4.8 narwhals-2.30.0 numpy-2.5.5 nvidia-cublas-13.1.0.3 nvidia-cuda-cupti-13.0.85 nvidia-cuda-nvrtc-13.0.88 nvidia-cuda-runtime-13.0.96 nvidia-cudnn-cu13-9.19.0.56 nvidia-cufft-12.0.0.61 nvidia-cufile-1.15.1.6 nvidia-curand-10.4.0.35 nvidia-cusolver-12.0.4.66 nvidia-cusparse-12.6.3.3 nvidia-cusparselt-cu13-0.8.0 nvidia-ml-py-13.615.71 nvidia-nccl-cu13-2.28.9 nvidia-nvjitlink-13.0.88 nvidia-nvshmem-cu13-3.4.5 nvidia-nvtx-13.0.85 opt_einsum-3.4.0 pandas-3.1.2 parso-0.8.7 pexpect-4.9.0 pillow-13.0.0 platformdirs-4.14.9 prompt_toolkit-3.0.53 psutil-7.2.2 ptyprocess-0.7.0 pure_eval-0.2.4 py3Dmol-3.0.0 pydssp-0.9.2 pygtrie-2.6.2 pyparsing-3.3.3 python-dateutil-2.9.0.post0 rdkit-2026.9.3 regex-2026.12.2 requests-2.34.2 s3transfer-0.19.3 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.18.1 setuptools-81.0.0 six-1.17.0 stack-data-0.6.3 tenacity-9.2.1 threadpoolctl-3.8.0 tokenizers-0.22.2 torch-2.11.0 tqdm-4.70.1 traitlets-5.16.1 transformers-4.57.6 triton-3.6.0 urllib3-2.8.0 wcwidth-0.9.5 widgetsnbextension-4.0.16 zstd-1.5.7.2
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /media/brandani/data/tools/esmfold2/env/bin/python -m pip install --upgrade pip
+++ set +x
+# dry run finished 2026-12-03T17:09:50+09:00
+
+# attempt A: CPU torch pinned to esm's range, esm without its CUDA-only dependencies, 2026-12-03T17:10:30+09:00
+++ /media/brandani/data/tools/esmfold2/env/bin/python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+Looking in indexes: https://download.pytorch.org/whl/cpu
+Collecting torch==2.11.0
+  Downloading torch-2.11.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (29 kB)
+Requirement already satisfied: filelock in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch==2.11.0) (4.2.4)
+Requirement already satisfied: typing-extensions>=4.10.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch==2.11.0) (4.16.0)
+Collecting setuptools<82 (from torch==2.11.0)
+  Downloading setuptools-78.1.0-py3-none-any.whl.metadata (6.6 kB)
+Requirement already satisfied: sympy>=1.13.3 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch==2.11.0) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch==2.11.0) (3.7)
+Requirement already satisfied: jinja2 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch==2.11.0) (3.1.6)
+Requirement already satisfied: fsspec>=0.8.5 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch==2.11.0) (2026.9.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from sympy>=1.13.3->torch==2.11.0) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from jinja2->torch==2.11.0) (3.0.3)
+Downloading torch-2.11.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (190.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 190.3/190.3 MB 82.6 MB/s  0:00:02
+Downloading setuptools-78.1.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 35.4 MB/s  0:00:00
+Installing collected packages: setuptools, torch
+  Attempting uninstall: setuptools
+    Found existing installation: setuptools 84.2.1
+    Uninstalling setuptools-84.2.1:
+      Successfully uninstalled setuptools-84.2.1
+  Attempting uninstall: torch
+    Found existing installation: torch 2.15.0+cpu
+    Uninstalling torch-2.15.0+cpu:
+      Successfully uninstalled torch-2.15.0+cpu
+
+Successfully installed setuptools-78.1.0 torch-2.11.0+cpu
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /media/brandani/data/tools/esmfold2/env/bin/python -m pip install --upgrade pip
+++ /media/brandani/data/tools/esmfold2/env/bin/python -m pip install --no-deps esm==3.4.1.post1
+Collecting esm==3.4.1.post1
+  Using cached esm-3.4.1.post1-py3-none-any.whl.metadata (24 kB)
+Using cached esm-3.4.1.post1-py3-none-any.whl (2.8 MB)
+Installing collected packages: esm
+Successfully installed esm-3.4.1.post1
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /media/brandani/data/tools/esmfold2/env/bin/python -m pip install --upgrade pip
+++ /media/brandani/data/tools/esmfold2/env/bin/python -m pip install 'transformers>=4.57.6,<5' einops 'biotite>=1.0.0' rdkit msgpack-numpy biopython scikit-learn brotli attrs pandas cloudpathlib httpx tenacity zstd ipython ipywidgets py3dmol pydssp boto3 huggingface_hub safetensors pygtrie dna_features_viewer accelerate
+Collecting transformers<5,>=4.57.6
+  Using cached transformers-4.57.6-py3-none-any.whl.metadata (43 kB)
+Collecting einops
+  Using cached einops-0.8.2-py3-none-any.whl.metadata (13 kB)
+Collecting biotite>=1.0.0
+  Using cached biotite-2.0.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.7 kB)
+Collecting rdkit
+  Using cached rdkit-2026.9.3-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.9 kB)
+Collecting msgpack-numpy
+  Using cached msgpack_numpy-0.4.8-py2.py3-none-any.whl.metadata (5.0 kB)
+Collecting biopython
+  Using cached biopython-1.88-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (13 kB)
+Collecting scikit-learn
+  Using cached scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
+Collecting brotli
+  Using cached brotli-1.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.1 kB)
+Collecting attrs
+  Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting pandas
+  Using cached pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+Collecting cloudpathlib
+  Using cached cloudpathlib-0.26.0-py3-none-any.whl.metadata (16 kB)
+Collecting httpx
+  Using cached httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting tenacity
+  Using cached tenacity-9.2.1-py3-none-any.whl.metadata (1.4 kB)
+Collecting zstd
+  Using cached zstd-1.5.7.2-cp312-cp312-manylinux_2_14_x86_64.whl.metadata (23 kB)
+Collecting ipython
+  Using cached ipython-9.19.1-py3-none-any.whl.metadata (4.6 kB)
+Collecting ipywidgets
+  Using cached ipywidgets-8.1.9-py3-none-any.whl.metadata (2.4 kB)
+Collecting py3dmol
+  Using cached py3dmol-3.0.0-py3-none-any.whl.metadata (9.8 kB)
+Collecting pydssp
+  Using cached pydssp-0.9.2-py3-none-any.whl.metadata (6.3 kB)
+Collecting boto3
+  Using cached boto3-1.44.18-py3-none-any.whl.metadata (7.6 kB)
+Collecting huggingface_hub
+  Using cached huggingface_hub-2.5.0-py3-none-any.whl.metadata (16 kB)
+Collecting safetensors
+  Using cached safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Collecting pygtrie
+  Using cached pygtrie-2.6.2-py3-none-any.whl.metadata (12 kB)
+Collecting dna_features_viewer
+  Using cached dna_features_viewer-3.1.5-py3-none-any.whl.metadata (2.1 kB)
+Collecting accelerate
+  Using cached accelerate-1.16.0-py3-none-any.whl.metadata (19 kB)
+Requirement already satisfied: filelock in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from transformers<5,>=4.57.6) (4.2.4)
+Collecting huggingface_hub
+  Using cached huggingface_hub-0.36.2-py3-none-any.whl.metadata (15 kB)
+Collecting numpy>=1.17 (from transformers<5,>=4.57.6)
+  Using cached numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Requirement already satisfied: packaging>=20.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from transformers<5,>=4.57.6) (26.4)
+Collecting pyyaml>=5.1 (from transformers<5,>=4.57.6)
+  Using cached pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting regex!=2019.12.17 (from transformers<5,>=4.57.6)
+  Using cached regex-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+Collecting requests (from transformers<5,>=4.57.6)
+  Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting tokenizers<=0.23.0,>=0.22.0 (from transformers<5,>=4.57.6)
+  Using cached tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+Collecting tqdm>=4.27 (from transformers<5,>=4.57.6)
+  Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Requirement already satisfied: fsspec>=2023.5.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from huggingface_hub) (2026.9.0)
+Collecting hf-xet<2.0.0,>=1.1.3 (from huggingface_hub)
+  Using cached hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Requirement already satisfied: typing-extensions>=3.7.4.3 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from huggingface_hub) (4.16.0)
+Collecting biotraj<2.0,>=1.0 (from biotite>=1.0.0)
+  Using cached biotraj-1.2.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (32 kB)
+Collecting msgpack>=0.5.6 (from biotite>=1.0.0)
+  Using cached msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Requirement already satisfied: networkx>=2.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from biotite>=1.0.0) (3.7)
+Collecting scipy>=1.13 (from biotraj<2.0,>=1.0->biotite>=1.0.0)
+  Using cached scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Collecting Pillow (from rdkit)
+  Using cached pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting joblib>=1.4.0 (from scikit-learn)
+  Using cached joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting narwhals>=2.0.1 (from scikit-learn)
+  Using cached narwhals-2.30.0-py3-none-any.whl.metadata (15 kB)
+Collecting threadpoolctl>=3.5.0 (from scikit-learn)
+  Using cached threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Collecting python-dateutil>=2.9.0 (from pandas)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting anyio (from httpx)
+  Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting certifi (from httpx)
+  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting httpcore==1.* (from httpx)
+  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting idna (from httpx)
+  Using cached idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx)
+  Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting ipython-pygments-lexers>=1.0.0 (from ipython)
+  Using cached ipython_pygments_lexers-1.1.1-py3-none-any.whl.metadata (1.1 kB)
+Collecting jedi>=0.18.2 (from ipython)
+  Using cached jedi-0.20.1-py2.py3-none-any.whl.metadata (23 kB)
+Collecting matplotlib-inline>=0.1.6 (from ipython)
+  Using cached matplotlib_inline-0.2.2-py3-none-any.whl.metadata (2.4 kB)
+Collecting pexpect>4.6 (from ipython)
+  Using cached pexpect-4.9.0-py2.py3-none-any.whl.metadata (2.5 kB)
+Collecting prompt_toolkit<3.1.0,>=3.0.41 (from ipython)
+  Using cached prompt_toolkit-3.0.53-py3-none-any.whl.metadata (6.4 kB)
+Collecting psutil>=7 (from ipython)
+  Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting pygments>=2.14.0 (from ipython)
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting stack_data>=0.6.0 (from ipython)
+  Using cached stack_data-0.6.3-py3-none-any.whl.metadata (18 kB)
+Collecting traitlets>=5.13.0 (from ipython)
+  Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->ipython)
+  Using cached wcwidth-0.9.5-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (26 kB)
+Collecting comm>=0.1.3 (from ipywidgets)
+  Using cached comm-0.2.3-py3-none-any.whl.metadata (3.7 kB)
+Collecting widgetsnbextension~=4.0.16 (from ipywidgets)
+  Using cached widgetsnbextension-4.0.16-py3-none-any.whl.metadata (1.6 kB)
+Collecting jupyterlab_widgets~=3.0.17 (from ipywidgets)
+  Using cached jupyterlab_widgets-3.0.17-py3-none-any.whl.metadata (20 kB)
+Requirement already satisfied: torch in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from pydssp) (2.11.0+cpu)
+Collecting botocore<1.45.0,>=1.44.18 (from boto3)
+  Using cached botocore-1.44.18-py3-none-any.whl.metadata (5.6 kB)
+Collecting jmespath<2.0.0,>=0.7.1 (from boto3)
+  Using cached jmespath-1.1.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting s3transfer<0.20.0,>=0.19.0 (from boto3)
+  Using cached s3transfer-0.19.3-py3-none-any.whl.metadata (1.7 kB)
+Collecting python-dateutil>=2.9.0 (from pandas)
+  Using cached python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+Collecting urllib3!=2.2.0,<3,>=1.25.4 (from botocore<1.45.0,>=1.44.18->boto3)
+  Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting six>=1.5 (from python-dateutil>=2.9.0->pandas)
+  Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Collecting matplotlib>=3 (from dna_features_viewer)
+  Using cached matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.18.2->ipython)
+  Using cached parso-0.8.7-py2.py3-none-any.whl.metadata (8.2 kB)
+Collecting cloudpickle>=3.0 (from joblib>=1.4.0->scikit-learn)
+  Using cached cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Collecting contourpy>=1.0.1 (from matplotlib>=3->dna_features_viewer)
+  Using cached contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler>=0.10 (from matplotlib>=3->dna_features_viewer)
+  Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib>=3->dna_features_viewer)
+  Using cached fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib>=3->dna_features_viewer)
+  Using cached kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pyparsing>=3 (from matplotlib>=3->dna_features_viewer)
+  Using cached pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting ptyprocess>=0.5 (from pexpect>4.6->ipython)
+  Using cached ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
+Collecting charset_normalizer<4,>=2 (from requests->transformers<5,>=4.57.6)
+  Using cached charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting executing>=1.2.0 (from stack_data>=0.6.0->ipython)
+  Using cached executing-2.3.0-py3-none-any.whl.metadata (9.1 kB)
+Collecting asttokens>=2.1.0 (from stack_data>=0.6.0->ipython)
+  Using cached asttokens-3.0.2-py3-none-any.whl.metadata (5.7 kB)
+Collecting pure-eval (from stack_data>=0.6.0->ipython)
+  Using cached pure_eval-0.2.4-py3-none-any.whl.metadata (6.4 kB)
+Requirement already satisfied: setuptools<82 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch->pydssp) (78.1.0)
+Requirement already satisfied: sympy>=1.13.3 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch->pydssp) (1.14.0)
+Requirement already satisfied: jinja2 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from torch->pydssp) (3.1.6)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from sympy>=1.13.3->torch->pydssp) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in /media/brandani/data/tools/esmfold2/env/lib/python3.12/site-packages (from jinja2->torch->pydssp) (3.0.3)
+Downloading transformers-4.57.6-py3-none-any.whl (12.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 48.7 MB/s  0:00:00
+Downloading huggingface_hub-0.36.2-py3-none-any.whl (566 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 566.4/566.4 kB 25.2 MB/s  0:00:00
+Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 52.3 MB/s  0:00:00
+Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 55.3 MB/s  0:00:00
+Downloading einops-0.8.2-py3-none-any.whl (65 kB)
+Downloading biotite-2.0.0-cp312-cp312-manylinux_2_28_x86_64.whl (42.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.0/42.0 MB 34.8 MB/s  0:00:01
+Downloading biotraj-1.2.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 16.4 MB/s  0:00:00
+Downloading rdkit-2026.9.3-cp312-cp312-manylinux_2_28_x86_64.whl (29.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.7/29.7 MB 54.8 MB/s  0:00:00
+Downloading msgpack_numpy-0.4.8-py2.py3-none-any.whl (6.9 kB)
+Downloading biopython-1.88-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 51.1 MB/s  0:00:00
+Downloading scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.2/9.2 MB 51.3 MB/s  0:00:00
+Downloading brotli-1.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 44.8 MB/s  0:00:00
+Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 47.7 MB/s  0:00:00
+Downloading cloudpathlib-0.26.0-py3-none-any.whl (66 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading tenacity-9.2.1-py3-none-any.whl (32 kB)
+Downloading zstd-1.5.7.2-cp312-cp312-manylinux_2_14_x86_64.whl (302 kB)
+Downloading ipython-9.19.1-py3-none-any.whl (649 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 649.9/649.9 kB 29.2 MB/s  0:00:00
+Using cached prompt_toolkit-3.0.53-py3-none-any.whl (392 kB)
+Downloading ipywidgets-8.1.9-py3-none-any.whl (140 kB)
+Downloading jupyterlab_widgets-3.0.17-py3-none-any.whl (217 kB)
+Downloading widgetsnbextension-4.0.16-py3-none-any.whl (2.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 49.0 MB/s  0:00:00
+Using cached py3dmol-3.0.0-py3-none-any.whl (11 kB)
+Downloading pydssp-0.9.2-py3-none-any.whl (13 kB)
+Downloading boto3-1.44.18-py3-none-any.whl (140 kB)
+Downloading botocore-1.44.18-py3-none-any.whl (17.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.5/17.5 MB 59.0 MB/s  0:00:00
+Downloading jmespath-1.1.0-py3-none-any.whl (20 kB)
+Using cached python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+Downloading s3transfer-0.19.3-py3-none-any.whl (90 kB)
+Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Downloading pygtrie-2.6.2-py3-none-any.whl (33 kB)
+Downloading dna_features_viewer-3.1.5-py3-none-any.whl (31 kB)
+Downloading accelerate-1.16.0-py3-none-any.whl (389 kB)
+Using cached comm-0.2.3-py3-none-any.whl (7.3 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Using cached ipython_pygments_lexers-1.1.1-py3-none-any.whl (8.1 kB)
+Downloading jedi-0.20.1-py2.py3-none-any.whl (4.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 52.8 MB/s  0:00:00
+Using cached parso-0.8.7-py2.py3-none-any.whl (107 kB)
+Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Using cached matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+Using cached contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Using cached cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 58.4 MB/s  0:00:00
+Using cached kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+Using cached matplotlib_inline-0.2.2-py3-none-any.whl (9.5 kB)
+Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (475 kB)
+Downloading narwhals-2.30.0-py3-none-any.whl (510 kB)
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 53.9 MB/s  0:00:00
+Using cached pexpect-4.9.0-py2.py3-none-any.whl (63 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 49.6 MB/s  0:00:00
+Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Using cached ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Using cached pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 37.1 MB/s  0:00:00
+Downloading regex-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (821 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 821.9/821.9 kB 35.7 MB/s  0:00:00
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Using cached scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+WARNING: Connection interrupted while downloading.
+WARNING: Attempting to resume incomplete download (33.3 MB/35.3 MB, attempt 1)
+Resuming download scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (33.3 MB/35.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 63.0 MB/s  0:00:00
+Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+Using cached stack_data-0.6.3-py3-none-any.whl (24 kB)
+Using cached asttokens-3.0.2-py3-none-any.whl (28 kB)
+Downloading executing-2.3.0-py3-none-any.whl (29 kB)
+Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
+Downloading wcwidth-0.9.5-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (822 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 822.7/822.7 kB 34.0 MB/s  0:00:00
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Using cached pure_eval-0.2.4-py3-none-any.whl (11 kB)
+Installing collected packages: zstd, py3dmol, pure-eval, ptyprocess, brotli, widgetsnbextension, wcwidth, urllib3, traitlets, tqdm, threadpoolctl, tenacity, six, safetensors, regex, pyyaml, pyparsing, pygtrie, pygments, psutil, Pillow, pexpect, parso, numpy, narwhals, msgpack, kiwisolver, jupyterlab_widgets, jmespath, idna, hf-xet, h11, fonttools, executing, einops, cycler, comm, cloudpickle, cloudpathlib, charset_normalizer, certifi, attrs, asttokens, stack_data, scipy, requests, rdkit, python-dateutil, prompt_toolkit, msgpack-numpy, matplotlib-inline, joblib, jedi, ipython-pygments-lexers, httpcore, contourpy, biopython, anyio, scikit-learn, pydssp, pandas, matplotlib, ipython, huggingface_hub, httpx, botocore, biotraj, tokenizers, s3transfer, ipywidgets, dna_features_viewer, biotite, accelerate, transformers, boto3
+
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+esm 3.4.1.post1 requires cuequivariance-ops-torch-cu13>=0.8.1; sys_platform == "linux" and platform_machine == "x86_64", which is not installed.
+esm 3.4.1.post1 requires cuequivariance-torch>=0.8.1; sys_platform == "linux" and platform_machine == "x86_64", which is not installed.
+Successfully installed Pillow-13.0.0 accelerate-1.16.0 anyio-4.16.0 asttokens-3.0.2 attrs-26.1.0 biopython-1.88 biotite-2.0.0 biotraj-1.2.2 boto3-1.44.18 botocore-1.44.18 brotli-1.2.1 certifi-2026.11.20 charset_normalizer-3.5.3 cloudpathlib-0.26.0 cloudpickle-3.1.3 comm-0.2.3 contourpy-1.4.0 cycler-0.12.1 dna_features_viewer-3.1.5 einops-0.8.2 executing-2.3.0 fonttools-4.69.1 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface_hub-0.36.2 idna-3.20 ipython-9.19.1 ipython-pygments-lexers-1.1.1 ipywidgets-8.1.9 jedi-0.20.1 jmespath-1.1.0 joblib-1.6.0 jupyterlab_widgets-3.0.17 kiwisolver-1.5.1 matplotlib-3.11.2 matplotlib-inline-0.2.2 msgpack-1.2.4 msgpack-numpy-0.4.8 narwhals-2.30.0 numpy-2.5.5 pandas-3.1.2 parso-0.8.7 pexpect-4.9.0 prompt_toolkit-3.0.53 psutil-7.2.2 ptyprocess-0.7.0 pure-eval-0.2.4 py3dmol-3.0.0 pydssp-0.9.2 pygments-2.21.0 pygtrie-2.6.2 pyparsing-3.3.3 python-dateutil-2.9.0.post0 pyyaml-6.0.4 rdkit-2026.9.3 regex-2026.12.2 requests-2.34.2 s3transfer-0.19.3 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.18.1 six-1.17.0 stack_data-0.6.3 tenacity-9.2.1 threadpoolctl-3.8.0 tokenizers-0.22.2 tqdm-4.70.1 traitlets-5.16.1 transformers-4.57.6 urllib3-2.8.0 wcwidth-0.9.5 widgetsnbextension-4.0.16 zstd-1.5.7.2
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /media/brandani/data/tools/esmfold2/env/bin/python -m pip install --upgrade pip
+++ set +x
+# done 2026-12-03T17:11:37+09:00

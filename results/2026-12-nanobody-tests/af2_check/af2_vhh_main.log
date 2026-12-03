@@ -1,0 +1,10 @@
+device: cuda:0 | model: ptm | initial guess: True
+{"design": "mzb1_7AAH__h-NbBCII10_cdr123_generated.cif", "binder_len": 124, "target_len": 100, "plddt": 0.642, "ptm": 0.476, "i_ptm": 0.152, "pae_A": 16.6, "i_pae_A": 25.6, "rmsd_to_design": 44.85, "sec_first": 18.9, "sec_next": 5.9}
+{"design": "mzb1_7AAH__VHH_caplacizumab_cdr123_generated.cif", "binder_len": 126, "target_len": 100, "plddt": 0.748, "ptm": 0.523, "i_ptm": 0.178, "pae_A": 14.4, "i_pae_A": 24.0, "rmsd_to_design": 53.72, "sec_first": 18.6, "sec_next": 6.1}
+{"design": "mzb1_7AAH__VHH_ozoralizumab_cdr123_generated.cif", "binder_len": 118, "target_len": 100, "plddt": 0.757, "ptm": 0.492, "i_ptm": 0.145, "pae_A": 15.2, "i_pae_A": 25.0, "rmsd_to_design": 41.52, "sec_first": 18.4, "sec_next": 5.7}
+{"design": "mzb1_7AAH__VHH_vobarilizumab_cdr123_generated.cif", "binder_len": 122, "target_len": 100, "plddt": 0.623, "ptm": 0.456, "i_ptm": 0.116, "pae_A": 17.6, "i_pae_A": 26.9, "rmsd_to_design": 49.87, "sec_first": 19.4, "sec_next": 5.9}
+{"design": "pmvk_3CH4__h-NbBCII10_cdr123_generated.cif", "binder_len": 119, "target_len": 128, "plddt": 0.506, "ptm": 0.506, "i_ptm": 0.103, "pae_A": 20.2, "i_pae_A": 27.7, "rmsd_to_design": 20.85, "sec_first": 20.5, "sec_next": 7.7}
+{"design": "pmvk_3CH4__VHH_caplacizumab_cdr123_generated.cif", "binder_len": 125, "target_len": 128, "plddt": 0.3, "ptm": 0.498, "i_ptm": 0.106, "pae_A": 23.4, "i_pae_A": 28.1, "rmsd_to_design": 21.98, "sec_first": 21.4, "sec_next": 8.0}
+{"design": "pmvk_3CH4__VHH_ozoralizumab_cdr123_generated.cif", "binder_len": 123, "target_len": 128, "plddt": 0.538, "ptm": 0.506, "i_ptm": 0.147, "pae_A": 19.3, "i_pae_A": 26.5, "rmsd_to_design": 56.21, "sec_first": 20.8, "sec_next": 7.9}
+{"design": "pmvk_3CH4__VHH_vobarilizumab_cdr123_generated.cif", "binder_len": 119, "target_len": 128, "plddt": 0.59, "ptm": 0.498, "i_ptm": 0.095, "pae_A": 19.4, "i_pae_A": 27.7, "rmsd_to_design": 40.46, "sec_first": 19.7, "sec_next": 7.7}
+peak JAX GPU memory: 1.02 GiB

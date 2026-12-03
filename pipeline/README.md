@@ -4,12 +4,13 @@ All scripts are plain files you can read before running. Paths inside them point
 
 | Script | What it does | Needs |
 | --- | --- | --- |
-| `run_guarded.sh` | Runs `rfd4-generate` for one input at low priority and **kills it** if whole-GPU memory exceeds a limit (default 7900 MiB), free RAM drops below 3000 MiB, runtime exceeds 3000 s, `nvidia-smi` stops answering, or the file `.../rfd4/STOP` exists. Logs to `guard.log`. Refuses an existing run folder. Only the "never triggered" case has been exercised. | RFD4 environment (`../env/`) |
+| `run_guarded.sh` | Runs `rfd4-generate` for one input at low priority and **kills it** if whole-GPU memory exceeds a limit (default 7900 MiB), free RAM drops below 3000 MiB, runtime exceeds 3000 s, `nvidia-smi` stops answering, or the file `.../rfd4/STOP` exists. Logs to `guard.log`. Optional `CONFIG_ARGS` selects another config (default: the quickstart preset; used for the nanobody example). Refuses an existing run folder. Only the "never triggered" case has been exercised. | RFD4 environment (`../env/`) |
 | `af2_check.py` | AlphaFold2 check of RFD4 designs: target as template, initial guess, binder sequence only, no MSA. Prints and writes pLDDT, interface PAE (Angstrom) and binder RMSD per design. Options `--multimer`, `--no-initial-guess`, `--shuffle-control`, `--target A[,B,C]`, `--binder X`. | JAX + ColabDesign environment (see `../env/README.md`), AF2 parameters |
 | `summarise_runs.py` | Builds one table (`measurements.tsv`) from run folders: peak GPU memory, wall time, sampling time, host RAM, exit status, residues per chain. Reads raw logs only; leaves a column empty when the log lacks the value. | Python 3 (standard library) |
 | `summarise_af2.py` | Tabulates the JSON files of `af2_check.py` (`af2_summary.tsv`) with pass/fail at interface PAE below 10 A. | Python 3 (standard library) |
 | `interface_contacts.py` | Residue counts per chain and binder-to-target minimum distance and contact counts for a design file. | Python with Biopython and numpy (not in the RFD4 environment) |
-| `exploration/` | The scripts of the first tests (`size_tests.sh`, `size_tests2.sh`, `af2_runs.sh`), **kept exactly as they were run** (checksums in `SHA256SUMS`, equal to the originals; the same file explains that `af2_check.py` is the final version, edited during the first day). Do not edit; copy and change instead. | |
+| `crop_target.py` | Clean copy of a binder-target complex for the AF2 check: only the two protein chains, optionally the target cropped to the residues within a radius of the binder (numbering kept, so a crop leaves gaps like the cropped targets of the RFD4 nanobody example). Used for the nanobody positive controls. | Biopython (AF2 environment) |
+| `exploration/` | The scripts of the first tests (`size_tests.sh`, `size_tests2.sh`, `af2_runs.sh`, `vhh_af2_runs.sh`, `fetch_nanobody_controls.sh`, `nanobody_controls_af2_runs.sh`), **kept exactly as they were run** (checksums in `SHA256SUMS`, equal to the originals; the same file explains that `af2_check.py` is the final version, edited during the first day). Do not edit; copy and change instead. | |
 
 Typical use:
 

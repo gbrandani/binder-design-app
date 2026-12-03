@@ -1,0 +1,39 @@
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+/home/brandani/anaconda3/envs/jax-env/lib/python3.11/site-packages/Bio/PDB/PDBIO.py:50: PDBIOWarning: Truncated bfactor nan to 999999 to fit wwPDB spec. Consider using mmCIF instead!
+  warnings.warn(
+	Command being timed: "/media/brandani/data/tools/af2/overlay/bin/python /media/brandani/data/repos/binder-design-app/pipeline/af2_check.py --target A --binder H --shuffle-control --out /media/brandani/data/tools/rfd4/work/vhh/af2_vhh_shuffle.json /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/mzb1_7AAH__h-NbBCII10_cdr123/mzb1_7AAH__h-NbBCII10_cdr123_generated.cif /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/mzb1_7AAH__VHH_caplacizumab_cdr123/mzb1_7AAH__VHH_caplacizumab_cdr123_generated.cif /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/mzb1_7AAH__VHH_ozoralizumab_cdr123/mzb1_7AAH__VHH_ozoralizumab_cdr123_generated.cif /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/mzb1_7AAH__VHH_vobarilizumab_cdr123/mzb1_7AAH__VHH_vobarilizumab_cdr123_generated.cif /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/pmvk_3CH4__h-NbBCII10_cdr123/pmvk_3CH4__h-NbBCII10_cdr123_generated.cif /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/pmvk_3CH4__VHH_caplacizumab_cdr123/pmvk_3CH4__VHH_caplacizumab_cdr123_generated.cif /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/pmvk_3CH4__VHH_ozoralizumab_cdr123/pmvk_3CH4__VHH_ozoralizumab_cdr123_generated.cif /media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out/inference_samples/pmvk_3CH4__VHH_vobarilizumab_cdr123/pmvk_3CH4__VHH_vobarilizumab_cdr123_generated.cif"
+	User time (seconds): 321.55
+	System time (seconds): 37.24
+	Percent of CPU this job got: 161%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:42.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4644116
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 109
+	Minor (reclaiming a frame) page faults: 12182015
+	Voluntary context switches: 632741
+	Involuntary context switches: 70838
+	Swaps: 0
+	File system inputs: 2304
+	File system outputs: 110904
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

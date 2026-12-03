@@ -40,3 +40,4 @@ Date, machine, retroactive or live.
 | 2026-12-03 | [A guarded run with the 438-residue target](2026-12-03_guarded-run-438-residues.md) |
 | 2026-12-03 | [Hosting research (Hugging Face)](2026-12-03_hosting-research.md) |
 | 2026-12-03 | [Move to the tools/ and third_party/ layout, and the RFD4 commit](2026-12-03_move-to-tools-layout.md) |
+| 2026-12-03 | [First nanobody (VHH) tests: generation and the AF2 check](2026-12-03_nanobody-first-tests.md) |

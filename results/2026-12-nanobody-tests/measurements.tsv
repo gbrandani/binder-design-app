@@ -1,0 +1,3 @@
+run	input	num_replicates	batch_size	designs_found	chain_residues	total_tokens	exit_status	wall_s	sampling_progress_s	max_host_ram_GiB	gpu_first_MiB	gpu_peak_MiB
+vhh_8inputs_seed42	vhh	1	1	8	A:100;H:126 (first design)	226	0	1084	1058	5.5	416	4609
+vhh_pilot_mzb1_caplacizumab	mzb1_7AAH__VHH_caplacizumab_cdr123.cif.zst	1	1	1	A:100;H:126 (first design)	226	0	132	112	5.4	417	3626

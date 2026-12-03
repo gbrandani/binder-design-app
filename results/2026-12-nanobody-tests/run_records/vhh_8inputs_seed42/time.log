@@ -1,0 +1,34 @@
+Environment variable CCD_MIRROR_PATH not set. Will not be able to use function requiring this variable. To set it you may:
+  (1) add the line 'export VAR_NAME=path/to/variable' to your .bashrc or .zshrc file
+  (2) set it in your current shell with 'export VAR_NAME=path/to/variable'
+  (3) write it to a .env file in the root of the atomworks.io repository
+Environment variable PDB_MIRROR_PATH not set. Will not be able to use function requiring this variable. To set it you may:
+  (1) add the line 'export VAR_NAME=path/to/variable' to your .bashrc or .zshrc file
+  (2) set it in your current shell with 'export VAR_NAME=path/to/variable'
+  (3) write it to a .env file in the root of the atomworks.io repository
+/media/brandani/data/tools/rfd4/env/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 1050.02it/s]
+	Command being timed: "/media/brandani/data/tools/rfd4/env/bin/rfd4-generate --config-path /media/brandani/data/third_party/RFD4-Proteina/examples/antibody_design --config-name vhh inputs=/media/brandani/data/third_party/RFD4-Proteina/examples/antibody_design/structures/vhh out_dir=/media/brandani/data/tools/rfd4/runs/vhh_8inputs_seed42/out precision=32 nn.tri_mult_backend=torch nn.attention_type=torch batch_size=1 compile_lengths=null ~metrics num_replicates=1 seed=42"
+	User time (seconds): 627.15
+	System time (seconds): 477.02
+	Percent of CPU this job got: 101%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 18:03.95
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 5733296
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2062
+	Minor (reclaiming a frame) page faults: 2801819
+	Voluntary context switches: 218126
+	Involuntary context switches: 37143
+	Swaps: 0
+	File system inputs: 559872
+	File system outputs: 12848
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
