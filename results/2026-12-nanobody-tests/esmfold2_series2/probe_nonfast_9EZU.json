@@ -1,0 +1,27 @@
+{
+ "model": "esmfold2-2026-05",
+ "config": {
+  "include_pae": true,
+  "include_pair_chains_iptm": true
+ },
+ "results": [
+  {
+   "design": "9EZU",
+   "binder_len": 128,
+   "target_len": 118,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.824,
+   "plddt_target": 0.836,
+   "ptm": 0.545,
+   "iptm": 0.131,
+   "i_pae_A": 24.7,
+   "rmsd_to_input": 64.42,
+   "sec": 23.1,
+   "sequence_binder": "QVQLVESGGGLVQAGGSLRLSCAASGRTFSSYGMGWFRQAPGKEREFVAAIGPFGYETYYADSVKGRFTISRDNAKNTVYLQMNSLKPEDTAVYYCAAGRWNRYGFEDQDNFDYWGQGTQVTVSSAAA",
+   "sequence_target": "RPILEVPESVTGPWKGDVNLPCTYDPLQGYTQVLVKWLVQRGSDPVTIFLRDSSGDHIQQAKYQGRLHVSHKVPGDVSLQLSTLEMDDRSHYTCEVTWQTPDGNQVVRDKITELRVQK"
+  }
+ ]
+}

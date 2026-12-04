@@ -1,0 +1,117 @@
+{
+ "model": "esmfold2-2026-05",
+ "config": {
+  "include_pae": true,
+  "include_pair_chains_iptm": true
+ },
+ "results": [
+  {
+   "design": "9EZU",
+   "binder_len": 128,
+   "target_len": 118,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.824,
+   "plddt_target": 0.836,
+   "ptm": 0.545,
+   "iptm": 0.131,
+   "i_pae_A": 24.7,
+   "rmsd_to_input": 64.42,
+   "sec": 1.0,
+   "sequence_binder": "QVQLVESGGGLVQAGGSLRLSCAASGRTFSSYGMGWFRQAPGKEREFVAAIGPFGYETYYADSVKGRFTISRDNAKNTVYLQMNSLKPEDTAVYYCAAGRWNRYGFEDQDNFDYWGQGTQVTVSSAAA",
+   "sequence_target": "RPILEVPESVTGPWKGDVNLPCTYDPLQGYTQVLVKWLVQRGSDPVTIFLRDSSGDHIQQAKYQGRLHVSHKVPGDVSLQLSTLEMDDRSHYTCEVTWQTPDGNQVVRDKITELRVQK"
+  },
+  {
+   "design": "9EZV",
+   "binder_len": 124,
+   "target_len": 118,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.826,
+   "plddt_target": 0.837,
+   "ptm": 0.522,
+   "iptm": 0.081,
+   "i_pae_A": 27.5,
+   "rmsd_to_input": 63.86,
+   "sec": 4.9,
+   "sequence_binder": "VQLVESGGGLVQAGGSLRLSCAASGRTFSSYGMGWFRQAPGKEREFVAAISPFGGNTYYADSVKGRFTISRDNAKNTVYLQMNSLKPEDTAVYYCAAGRWNRYGFEDQDNFDYWGQGTQVTVSS",
+   "sequence_target": "RPILEVPESVTGPWKGDVNLPCTYDPLQGYTQVLVKWLVQRGSDPVTIFLRDSSGDHIQQAKYQGRLHVSHKVPGDVSLQLSTLEMDDRSHYTCEVTWQTPDGNQVVRDKITELRVQK"
+  },
+  {
+   "design": "9EGN",
+   "binder_len": 115,
+   "target_len": 42,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.818,
+   "plddt_target": 0.764,
+   "ptm": 0.757,
+   "iptm": 0.465,
+   "i_pae_A": 11.9,
+   "rmsd_to_input": 39.18,
+   "sec": 3.5,
+   "sequence_binder": "QVQLQESGGGLVQAGGSLRLSCAVSGIRVNVNAMYWYRQAPGKQRELVAIITTFGSTNYADSAKGRFTISRDNTKNTVYLQMDNLKPEDTAVYYCNAPQFTDRYWGQGTQVTVSS",
+   "sequence_target": "LSLLDKIIGAVDQIQLTQAQLEERQAEMEGAVQSIQGELSKL"
+  },
+  {
+   "design": "9FC2",
+   "binder_len": 120,
+   "target_len": 195,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.801,
+   "plddt_target": 0.86,
+   "ptm": 0.619,
+   "iptm": 0.115,
+   "i_pae_A": 26.3,
+   "rmsd_to_input": 60.29,
+   "sec": 8.1,
+   "sequence_binder": "QVQLVESGGGSVQAGGSLRLSCAASGDTGRTCNLVWYRQAPGKELEFVSSISDGSTNYAGSVKGRFTISQDNAKNTVYLQMNSLKPEDTAVYYCAATISRTGSLWCEEYWGQGTQVTVSS",
+   "sequence_target": "TNLCPFGEVFNATRFASVYAWNRKRISNCVADYSVLYNSASFSTFKCYGVSPTKLNDLCFTNVYADSFVIRGDEVRQIAPGQTGKIADYNYKLPDDFTGCVIAWNSNNLDSKVGGNYNYLYRLFRKSNLKPFERDISTEIYQAGSTPCNGVEGFNCYFPLQSYGFQPTNGVGYQPYRVVVLSFELLHAPATVCGP"
+  },
+  {
+   "design": "9VWO",
+   "binder_len": 117,
+   "target_len": 159,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.863,
+   "plddt_target": 0.801,
+   "ptm": 0.495,
+   "iptm": 0.092,
+   "i_pae_A": 27.7,
+   "rmsd_to_input": 42.77,
+   "sec": 11.7,
+   "sequence_binder": "QVQLQESGGGLVQPGGSLRLSCAASGFTFYLSSMSWHRQAPGKERELVAAISTTGSSTDYADSVKGRFTISRDNAKNTLYLQMNSLKSEDTALYYCAKGGYYTGTPAYWGQGTQVTV",
+   "sequence_target": "SCSKEYRVLLGQLQKQTDLMQDTSRLLDPYIRIQGLDVPKLREHCRERPGAFPSEETLRGLGRRGFLQTLNATLGCVLHRLADLEQRLPKAQDLERSGLNIEDLEKLQMARPNILGLRNNIYCMAQLLDDAFQRKLEGCRFLHGYHRFMHSVGRVFSKW"
+  },
+  {
+   "design": "8YBP",
+   "binder_len": 124,
+   "target_len": 231,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.918,
+   "plddt_target": 0.898,
+   "ptm": 0.875,
+   "iptm": 0.773,
+   "i_pae_A": 8.1,
+   "rmsd_to_input": 8.04,
+   "sec": 9.8,
+   "sequence_binder": "QVQLVESGGGSVQAGGSLRLSCAASGSTVSAYYMAWFRQAPGKGREGVAVIGGSGVYADAVKGRFTISQDNAKNTLYLQMNSLKPEDTAMYYCAAYWKGYKYHPKFDDSAYEYWGQGTQVTVSS",
+   "sequence_target": "ESQPDPKPDELHKSSKFTGLMENMKVLYDDNHVSAINVKSIDQFLYFDLIYSIKDTKGNYDNVRVEFKNKDLADKYKDKYVDVFGANYYYQCYFSKKSHQTDKRKTCMYGGVTEHNGNQLDKYRSITVRVFEDGKNLLSFDVQTNKKKVTAQELDYLTRHYLVKNKKLYEFNNSPYETGYIKFIENENSFWYDMMPAPGDKFDQSKYLMMYNDNKMVDSKDVKIEVYLTTK"
+  }
+ ]
+}

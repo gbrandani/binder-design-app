@@ -18,12 +18,13 @@ Per pair, all on C-alpha atoms:
 """
 import argparse, gzip, io, json, os
 import numpy as np
-from Bio.PDB import MMCIFParser, PDBParser, PPBuilder
+from Bio.PDB import MMCIFParser, PDBParser
 
 ap = argparse.ArgumentParser()
 ap.add_argument("pairs", nargs="+", help="ref1 pred1 ref2 pred2 ...")
 ap.add_argument("--target", default="A", help="target chain id in the reference files (the other chain is the binder)")
 ap.add_argument("--contact", type=float, default=8.0, help="C-alpha distance (A) that defines a contact")
+ap.add_argument("--target-map", default=None, help="JSON as written by exploration/vhh_fulllength_prepare.py: when the predicted target is full length, use only the residues listed under \"indices\" (0-based) of the entry named like the reference file")
 ap.add_argument("--out", default=None)
 args = ap.parse_args()
 assert len(args.pairs) % 2 == 0, "give pairs: reference predicted"
@@ -37,8 +38,8 @@ def structure(path):
     return parser.get_structure("s", io.StringIO(text))[0]
 
 
-def ca(chain):
-    return np.array([r["CA"].coord for pp in PPBuilder().build_peptides(chain) for r in pp if "CA" in r])
+def ca(chain):  # all standard residues with a C-alpha, in file order (PPBuilder would drop isolated residues; changed 2026-12-04)
+    return np.array([r["CA"].coord for r in chain if r.id[0] == " " and "CA" in r])
 
 
 def fit(mobile, fixed):
@@ -53,6 +54,7 @@ def rmsd(a, b):
     return float(np.sqrt(((a - b) ** 2).sum(-1).mean()))
 
 
+tmap = json.load(open(args.target_map)) if args.target_map else None
 rows = []
 for ref_path, pred_path in zip(args.pairs[::2], args.pairs[1::2]):
     ref, pred = structure(ref_path), structure(pred_path)
@@ -61,6 +63,9 @@ for ref_path, pred_path in zip(args.pairs[::2], args.pairs[1::2]):
     rt, rb = ca(rchains[args.target]), ca(rchains[rb_id])
     pchains = list(pred)
     pt, pb = ca(pchains[0]), ca(pchains[1])
+    entry = os.path.basename(ref_path).split(".")[0]
+    if tmap and entry in tmap:
+        pt = np.array([r["CA"].coord for r in pchains[0] if "CA" in r])[tmap[entry]["indices"]]
     assert len(rt) == len(pt) and len(rb) == len(pb), f"{pred_path}: lengths ref {len(rt)}/{len(rb)} vs pred {len(pt)}/{len(pb)}"
     f_t = fit(pt, rt)
     d_ref = np.linalg.norm(rt[:, None] - rb[None], axis=-1) < args.contact

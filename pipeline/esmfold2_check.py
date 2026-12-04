@@ -15,7 +15,8 @@ The key is never printed or written; error text is scrubbed of it before printin
 """
 import argparse, gzip, io, json, os, random, sys, time
 import numpy as np
-from Bio.PDB import MMCIFParser, PPBuilder
+from Bio.PDB import MMCIFParser
+from Bio.Data.IUPACData import protein_letters_3to1 as T31
 
 ap = argparse.ArgumentParser()
 ap.add_argument("designs", nargs="+")
@@ -26,6 +27,7 @@ ap.add_argument("--num-loops", type=int, default=None, help="trunk loops (client
 ap.add_argument("--num-sampling-steps", type=int, default=None, help="diffusion steps (client default 100)")
 ap.add_argument("--seed", type=int, default=None, help="not used by the client call; recorded in the JSON only if given")
 ap.add_argument("--shuffle-control", action="store_true", help="scramble each binder sequence (negative control, same seed as af2_check.py)")
+ap.add_argument("--target-seq-json", default=None, help="JSON {design name: {target_sequence, indices}}: fold this (full-length) target sequence instead of the target chain of the file; indices = 0-based positions of the file's target residues in it (see exploration/vhh_fulllength_prepare.py)")
 ap.add_argument("--key-var", default="BIOHUB_API_KEY_KU", help="NAME of the environment variable that holds the API key")
 ap.add_argument("--dry-run", action="store_true", help="read inputs, print what would be sent, send nothing")
 ap.add_argument("--save-dir", default=None, help="save each predicted complex as <design>_esmfold2.cif here")
@@ -40,12 +42,18 @@ def read_chains(path):
     return {c.id: c for c in s[0]}
 
 
+# All standard residues with a C-alpha, in file order. (An earlier version used Biopython's PPBuilder, which silently drops isolated single
+# residues such as those of a cropped target with numbering jumps; fixed 2026-12-04, see the logbook.)
+def residues(chain):
+    return [r for r in chain if r.id[0] == " " and "CA" in r]
+
+
 def seq_of(chain):
-    return "".join(str(pp.get_sequence()) for pp in PPBuilder().build_peptides(chain))
+    return "".join(T31.get(r.get_resname().title(), "X") for r in residues(chain))
 
 
 def ca_coords(chain):
-    return np.array([r["CA"].coord for pp in PPBuilder().build_peptides(chain) for r in pp if "CA" in r])
+    return np.array([r["CA"].coord for r in residues(chain)])
 
 
 def binder_rmsd(ref_t, ref_b, pre_t, pre_b):
@@ -58,16 +66,22 @@ def binder_rmsd(ref_t, ref_b, pre_t, pre_b):
     return float(np.sqrt(((moved - ref_b) ** 2).sum(-1).mean()))
 
 
+override = json.load(open(args.target_seq_json)) if args.target_seq_json else {}
 plan = []
 for path in args.designs:
     chains = read_chains(path)
     assert args.target in chains and args.binder in chains, f"{path}: chains {list(chains)} (want {args.target}, {args.binder})"
     tseq, bseq = seq_of(chains[args.target]), seq_of(chains[args.binder])
+    name = os.path.basename(path).replace(".cif.gz", "").replace(".cif", "")
+    tidx = None
+    if name in override:
+        tseq, tidx = override[name]["target_sequence"], override[name]["indices"]
+        assert len(tidx) == len(ca_coords(chains[args.target])), name
     if args.shuffle_control:
         letters = list(bseq)
         random.Random(0).shuffle(letters)
         bseq = "".join(letters)
-    plan.append(dict(path=path, name=os.path.basename(path).replace(".cif.gz", "").replace(".cif", ""), tseq=tseq, bseq=bseq,
+    plan.append(dict(path=path, name=name, tseq=tseq, bseq=bseq, tidx=tidx,
                      ref_t=ca_coords(chains[args.target]), ref_b=ca_coords(chains[args.binder])))
     print(f"{plan[-1]['name']}: target {len(tseq)} aa, binder {len(bseq)} aa, total {len(tseq) + len(bseq)} tokens", flush=True)
 
@@ -128,7 +142,11 @@ for p in plan:
                i_pae_A=None if pae is None else round(float((pae[:nt, nt:nt + nb].mean() + pae[nt:nt + nb, :nt].mean()) / 2), 1),
                rmsd_to_input=None, sec=round(sec, 1), sequence_binder=p["bseq"], sequence_target=p["tseq"])
     try:
-        row["rmsd_to_input"] = round(binder_rmsd(p["ref_t"], p["ref_b"], ca_coords(pred[ids[0]]), ca_coords(pred[ids[1]])), 2)
+        pt = np.array([r["CA"].coord for r in pred[ids[0]] if "CA" in r])  # all predicted residues, in order
+        assert len(pt) == nt, (len(pt), nt)
+        if p["tidx"] is not None:
+            pt = pt[p["tidx"]]  # the residues of the input structure's target within the full-length target
+        row["rmsd_to_input"] = round(binder_rmsd(p["ref_t"], p["ref_b"], pt, ca_coords(pred[ids[1]])), 2)
     except Exception as e:
         row["rmsd_note"] = scrub(f"{type(e).__name__}: {e}")[:200]
     results.append(row)
