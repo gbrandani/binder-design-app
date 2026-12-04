@@ -114,7 +114,7 @@ for r in todo:
         model.predict(seq=seq, num_models=1, models=[0], num_recycles=args.recycles, verbose=False)
         sec = time.time() - t
         lg = {k: float(v) for k, v in model.aux["log"].items() if np.ndim(v) == 0}
-        pae = np.asarray(model.aux["pae"]).reshape(tl + len(seq), tl + len(seq)) * 31.0  # Angstrom (ColabDesign stores PAE / 31)
+        pae = np.asarray(model.aux["pae"]).reshape(tl + len(seq), tl + len(seq))  # Angstrom already (the scalar log entries are PAE / 31; checked 2026-12-04)
         plddt = np.asarray(model.aux["plddt"]).reshape(-1)
         nb = len(seq)
         model.save_pdb(os.path.join(args.out_dir, "structures", name + ".pdb"), get_best=False)
