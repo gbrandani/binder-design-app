@@ -27,6 +27,7 @@ ap.add_argument("--shuffle", action="store_true", help="scramble each binder seq
 ap.add_argument("--model", default="esmfold2-fast-2026-05")
 ap.add_argument("--key-var", default="BIOHUB_API_KEY_KU", help="NAME of the environment variable that holds the API key")
 ap.add_argument("--workers", type=int, default=1, help="calls in parallel")
+ap.add_argument("--max-per-minute", type=float, default=30.0, help="start at most this many calls per minute over all workers (the service allows 40 per minute for the fast model and answers 429 above that)")
 ap.add_argument("--limit", type=int, default=None, help="at most this many designs (after skipping the done ones)")
 ap.add_argument("--retry-errors", action="store_true")
 ap.add_argument("--max-consecutive-errors", type=int, default=8, help="stop the run after this many failures in a row")
@@ -142,6 +143,18 @@ def run_one(r):
 
 
 lock = threading.Lock()
+rate_lock = threading.Lock()
+next_slot = [0.0]
+
+
+def wait_for_slot():
+    with rate_lock:
+        now = time.time()
+        start = max(now, next_slot[0])
+        next_slot[0] = start + 60.0 / args.max_per_minute
+    time.sleep(max(0.0, start - now))
+
+
 consec = 0
 stop = False
 n_ok = n_err = 0
@@ -152,6 +165,7 @@ def worker(r):
     global consec, stop, n_ok, n_err
     if stop:
         return
+    wait_for_slot()
     out = run_one(r)
     with lock:
         with open(res_path, "a") as fh:
