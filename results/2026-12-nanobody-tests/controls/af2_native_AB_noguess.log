@@ -1,0 +1,8 @@
+device: cuda:0 | model: ptm | initial guess: False
+{"design": "9EZU.cif", "binder_len": 128, "target_len": 118, "plddt": 0.429, "ptm": 0.502, "i_ptm": 0.111, "pae_A": 21.2, "i_pae_A": 27.8, "rmsd_to_design": 32.36, "sec_first": 20.0, "sec_next": 7.2}
+{"design": "9EZV.cif", "binder_len": 124, "target_len": 118, "plddt": 0.409, "ptm": 0.506, "i_ptm": 0.105, "pae_A": 21.8, "i_pae_A": 28.0, "rmsd_to_design": 34.4, "sec_first": 19.8, "sec_next": 7.0}
+{"design": "9EGN.cif", "binder_len": 115, "target_len": 42, "plddt": 0.608, "ptm": 0.467, "i_ptm": 0.094, "pae_A": 14.8, "i_pae_A": 26.1, "rmsd_to_design": 35.28, "sec_first": 16.0, "sec_next": 3.0}
+{"design": "9FC2.cif", "binder_len": 120, "target_len": 195, "plddt": 0.346, "ptm": 0.62, "i_ptm": 0.125, "pae_A": 23.7, "i_pae_A": 28.0, "rmsd_to_design": 28.17, "sec_first": 26.5, "sec_next": 13.2}
+{"design": "9VWO.cif", "binder_len": 117, "target_len": 159, "plddt": 0.416, "ptm": 0.601, "i_ptm": 0.172, "pae_A": 21.2, "i_pae_A": 25.9, "rmsd_to_design": 60.91, "sec_first": 22.3, "sec_next": 9.1}
+{"design": "8YBP.cif", "binder_len": 124, "target_len": 231, "plddt": 0.295, "ptm": 0.658, "i_ptm": 0.148, "pae_A": 24.7, "i_pae_A": 27.9, "rmsd_to_design": 27.91, "sec_first": 31.0, "sec_next": 17.6}
+peak JAX GPU memory: 1.80 GiB

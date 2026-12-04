@@ -1,0 +1,4 @@
+device: cuda:0 | model: ptm | initial guess: False
+{"design": "9HO4.cif", "binder_len": 128, "target_len": 51, "plddt": 0.362, "ptm": 0.295, "i_ptm": 0.08, "pae_A": 20.3, "i_pae_A": 27.8, "rmsd_to_design": 25.98, "sec_first": 16.8, "sec_next": 3.9}
+{"design": "9HO5.cif", "binder_len": 118, "target_len": 51, "plddt": 0.624, "ptm": 0.496, "i_ptm": 0.09, "pae_A": 15.2, "i_pae_A": 26.2, "rmsd_to_design": 23.99, "sec_first": 16.2, "sec_next": 3.6}
+peak JAX GPU memory: 0.63 GiB
