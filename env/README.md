@@ -77,6 +77,22 @@ Traps found (details in `../docs/logbook/2026-12-02_af2-initial-guess-check.md`)
 
 `pipeline/interface_contacts.py` needs Biopython and numpy; they are in the base above.
 
+## ESMFold2 API client (separate, 2026-12-03)
+
+A third, small environment for calling the Biohub ESMFold2 service (`esm` package); the model runs remotely, so no GPU is needed. Location here: `/media/brandani/data/tools/esmfold2/env`. Package list: `esmfold2-env-requirements.txt`; install log: `install_esmfold2.log` (the first lines are the first attempt, a dry run of a plain `pip install esm`).
+
+```bash
+B=/path/to/esmfold2; export PYTHONNOUSERSITE=1
+conda create --solver classic -y -p $B/env --override-channels -c conda-forge python=3.12 pip
+$B/env/bin/python -m pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+$B/env/bin/python -m pip install "torch==2.11.0" --index-url https://download.pytorch.org/whl/cpu     # CPU-only torch, inside the range esm asks for (>=2.11,<2.12)
+$B/env/bin/python -m pip install --no-deps "esm==3.4.1.post1"                                           # version named in the service documentation
+$B/env/bin/python -m pip install "transformers>=4.57.6,<5" einops "biotite>=1.0.0" rdkit msgpack-numpy biopython scikit-learn brotli attrs pandas \
+    cloudpathlib httpx tenacity zstd ipython ipywidgets py3dmol pydssp boto3 huggingface_hub safetensors pygtrie dna_features_viewer accelerate
+```
+
+Why not a plain `pip install esm`: its metadata requires `cuequivariance-torch` and `cuequivariance-ops-torch-cu13` on Linux x86-64; a dry run showed that this pulls the CUDA 13 toolkit and about twenty NVIDIA libraries (several GB) although the service call needs none of them. They were left out by hand (`--no-deps` plus the other declared requirements). The client imports (`from esm.sdk import esmfold2_client`, `StructurePredictionInput`, `ProteinInput`, `FoldingConfig`), and 40 two-chain folding calls (`pipeline/esmfold2_check.py`, 2026-12-04) ran without error in this environment `[verified: results/2026-12-nanobody-tests/esmfold2/]`. The omitted packages are needed only for running the model locally, which is not intended. The key is read from an environment variable and never printed or stored in files. The environment on this machine was built in a slightly different order (torch first installed without a version, giving 2.15.0, then replaced by 2.11.0, as the install log shows); the recipe above, which installs 2.11.0 directly, has **not been re-run from scratch** `[not tested]`.
+
 ## Not examined
 
 RFD4's built-in AF2/AF3 refolding oracle needs a container runtime (Apptainer or Docker); none is installed here and no container-free mode was found, so it is not used; the check in `pipeline/af2_check.py` replaces it. AF3 and OpenFold3 on 8 GB were not examined.

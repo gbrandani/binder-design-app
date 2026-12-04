@@ -13,12 +13,19 @@
 # run_guarded.sh, later on 2026-12-03: optional CONFIG_ARGS to select another config (used for the nanobody example); default unchanged.
 # exploration/vhh_af2_runs.sh, fetch_nanobody_controls.sh, nanobody_controls_af2_runs.sh: as run on 2026-12-03 (nanobody tests).
 # crop_target.py: written and first used 2026-12-03 (nanobody positive controls).
-4266910d669a3886f362392c49558c0a495f9f7670649f3bd695cb45b5999022  af2_check.py
+# af2_check.py: option --save-dir added 2026-12-04 (earlier version in git history, commit fe0cc62 and before).
+# esmfold2_check.py, compare_structures.py, exploration/nanobody_controls_diag_runs.sh, esmfold2_runs.sh, summarise_nanobody_controls.py: written and run 2026-12-04.
+2a141fe8fe267da159d720ffbb63bffe19da50f6d81f86abf0d1adb35f3fb716  af2_check.py
 35ac24df762c76782bf2184497d562076acf61ee00eee71e2512c15e75bf2593  run_guarded.sh
 8a4da66f2c485e4244e9360c86265bfc0b262b0b3ad7c554dc01b2591cf4e4ff  crop_target.py
+001176863a3335764e6b8055b59067a137b8488c80ecdd6e95ec46e825b060a4  esmfold2_check.py
+2e2fd3fcd4e521a94d494bee2ef2379dada37f8f0968f50b1c06b28338c2f000  compare_structures.py
 56e0099bd7e4129a0a6b70bdadb5f49de20b413b97726a1cbbb050685454d78f  exploration/size_tests.sh
 430eb390f0164b2ba2ee31b16103d18f7e87521445c16072a02acf6951b53470  exploration/size_tests2.sh
 e74c3b06ead0980b590817f4c61e27c0e8782b086b2fe184eb309166b925da71  exploration/af2_runs.sh
 11f324787ddfa2fbb0bc48dc940a0ae03cdbabfa318b4bf585d1788d86c07545  exploration/vhh_af2_runs.sh
 dba98f520f1e151390e08a56bfe1f78bfeb89b9ca7a89a838abc1d429e77e3d4  exploration/fetch_nanobody_controls.sh
 9f59580aeabc12371350887e75921f7e0315bc9eb91bff0fb0bc880702b57baa  exploration/nanobody_controls_af2_runs.sh
+f77aa84f59a4f02bca6a283ff27aca957c99ae70ba6a15e18f20f9549117ef11  exploration/nanobody_controls_diag_runs.sh
+9717796c10c5ac56886362620cb32965e8ae5c82bc206458071e4c386d12eb00  exploration/esmfold2_runs.sh
+4b417bcf8842dac902a2b1a82c02909564187b6b0a6c8899b5110f0bd811c2da  exploration/summarise_nanobody_controls.py

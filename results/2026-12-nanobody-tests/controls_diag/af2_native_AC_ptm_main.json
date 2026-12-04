@@ -1,0 +1,30 @@
+[
+ {
+  "design": "9HO4.cif",
+  "binder_len": 128,
+  "target_len": 114,
+  "plddt": 0.535,
+  "ptm": 0.51,
+  "i_ptm": 0.15,
+  "pae_A": 19.0,
+  "i_pae_A": 25.5,
+  "rmsd_to_design": 40.24,
+  "sec_first": 19.4,
+  "sec_next": 6.9,
+  "sequence": "VQLQESGGGLVQPGGSLRLSCAASGSIFSTDAMGWYRQFPGKNRKLVARISSGDYGDYTNYADSVKGRFTISRDNAKNTVYLQMNSLKPEDTAVYYCNSVPPAPGEYGRDYWGAGTQVTVSSAAAYPY"
+ },
+ {
+  "design": "9HO5.cif",
+  "binder_len": 118,
+  "target_len": 121,
+  "plddt": 0.585,
+  "ptm": 0.527,
+  "i_ptm": 0.132,
+  "pae_A": 18.7,
+  "i_pae_A": 26.2,
+  "rmsd_to_design": 43.18,
+  "sec_first": 19.1,
+  "sec_next": 7.1,
+  "sequence": "QVQLQESGGGSVQPGGSLRLSCVARGWDMGWYRQVPGRGRHLVARLNDDGSTNYADSVKGRFTISRDNAKNTLYLQMNSLKPEDTAVYYCNAVPPIVTVNATDYWGQGTQVTVSSAAA"
+ }
+]

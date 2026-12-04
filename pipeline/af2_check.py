@@ -57,8 +57,11 @@ ap.add_argument("--recycles", type=int, default=3)
 ap.add_argument("--data-dir", default=os.environ.get("AF2_DATA_DIR", "/media/brandani/data/tools/af2"), help="folder that contains params/ (default: $AF2_DATA_DIR, else the path on the machine this was written on)")
 ap.add_argument("--workdir", default=os.environ.get("AF2_WORKDIR", "/media/brandani/data/tools/rfd4/work/af2_pdb"), help="scratch folder for converted design files (default: $AF2_WORKDIR, else the path on the machine this was written on)")
 ap.add_argument("--out", default=None, help="write the results as JSON here")
+ap.add_argument("--save-dir", default=None, help="also save each predicted complex as <design>_pred.pdb here (added 2026-12-04; default: not saved)")
 args = ap.parse_args()
 os.makedirs(args.workdir, exist_ok=True)
+if args.save_dir:
+    os.makedirs(args.save_dir, exist_ok=True)
 
 print("device:", jax.devices()[0], "| model:", "multimer_v3" if args.multimer else "ptm", "| initial guess:", not args.no_initial_guess, flush=True)
 results = []
@@ -88,6 +91,8 @@ for path in args.designs:
     t = time.time()
     model.predict(seq=seq, num_models=1, models=[0], num_recycles=args.recycles, verbose=False)  # timing without compile
     again = time.time() - t
+    if args.save_dir:  # prediction of the second (timed) call; same inputs, same result
+        model.save_pdb(os.path.join(args.save_dir, os.path.basename(pdb).replace(".pdb", "") + "_pred.pdb"), get_best=False)
     lg = {k: float(v) for k, v in model.aux["log"].items() if np.ndim(v) == 0}
     row = dict(design=os.path.basename(path), binder_len=len(seq), target_len=int(model._target_len) if hasattr(model, "_target_len") else None,
                plddt=round(lg.get("plddt", float("nan")), 3), ptm=round(lg.get("ptm", float("nan")), 3),

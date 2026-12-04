@@ -1,0 +1,81 @@
+{
+ "model": "esmfold2-fast-2026-05",
+ "config": {
+  "include_pae": true,
+  "include_pair_chains_iptm": true
+ },
+ "results": [
+  {
+   "design": "binder_0_generated",
+   "binder_len": 63,
+   "target_len": 115,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.369,
+   "plddt_target": 0.784,
+   "ptm": 0.633,
+   "iptm": 0.155,
+   "i_pae_A": 22.0,
+   "rmsd_to_input": 16.04,
+   "sec": 2.7,
+   "sequence_binder": "DGLYLKDEVPLVASDELTLVHAQTYSKAAGMTEILIEAAKENKEPAEGLLEVTKSTRTLTVIY",
+   "sequence_target": "NAFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVN"
+  },
+  {
+   "design": "binder_1_generated",
+   "binder_len": 101,
+   "target_len": 115,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.397,
+   "plddt_target": 0.815,
+   "ptm": 0.606,
+   "iptm": 0.384,
+   "i_pae_A": 20.7,
+   "rmsd_to_input": 23.39,
+   "sec": 5.1,
+   "sequence_binder": "CPLLTVTPTDGTTDTPTVCSVTKASPWTSTTLSSTLVTSTGDATELGTYVTTTPILSPSTTTLRTDESKSSYAFGSSKTTVEETTVKTNGLSWVTLTSKVP",
+   "sequence_target": "NAFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVN"
+  },
+  {
+   "design": "binder_2_generated",
+   "binder_len": 88,
+   "target_len": 115,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.341,
+   "plddt_target": 0.792,
+   "ptm": 0.569,
+   "iptm": 0.143,
+   "i_pae_A": 23.3,
+   "rmsd_to_input": 22.59,
+   "sec": 2.4,
+   "sequence_binder": "TIGVVSSVTSTTDSASSTATNGMSPTSSSFLSTEYVISKSCNSTVYNSVQIVSHATVSKTNTTGVVTDVSLKHPFLVTSSTTFSEKTG",
+   "sequence_target": "NAFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVN"
+  },
+  {
+   "design": "binder_3_generated",
+   "binder_len": 109,
+   "target_len": 115,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.359,
+   "plddt_target": 0.802,
+   "ptm": 0.537,
+   "iptm": 0.129,
+   "i_pae_A": 24.4,
+   "rmsd_to_input": 20.22,
+   "sec": 2.7,
+   "sequence_binder": "LAANEGTTANGSNSTTTRPSTEAVKWSLCVPSDVGTLVCISVGESVTTTTSTSAILATSVATKGGMTTTVILFLTVTTYVLWSTTGAVDDASTEEVSASLIPSTKHSRT",
+   "sequence_target": "NAFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVN"
+  }
+ ]
+}

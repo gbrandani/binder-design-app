@@ -42,3 +42,4 @@ Date, machine, retroactive or live.
 | 2026-12-03 | [Move to the tools/ and third_party/ layout, and the RFD4 commit](2026-12-03_move-to-tools-layout.md) |
 | 2026-12-03 | [First nanobody (VHH) tests: generation and the AF2 check](2026-12-03_nanobody-first-tests.md) |
 | 2026-12-03 | [Positive controls for the AF2 check: native nanobody-antigen structures](2026-12-03_nanobody-positive-controls.md) |
+| 2026-12-04 | [Nanobody controls, part 2: AF2 diagnostics and ESMFold2](2026-12-04_nanobody-controls-esmfold2.md) |

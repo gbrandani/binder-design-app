@@ -1,0 +1,82 @@
+[
+ {
+  "entry": "mzb1_7AAH__h-NbBCII10_cdr123_generated",
+  "target_rmsd": 12.11,
+  "binder_fold": 0.81,
+  "binder_placed": 19.17,
+  "fnat": 0.21,
+  "n_contacts": 33,
+  "target_len": 94,
+  "binder_len": 124
+ },
+ {
+  "entry": "mzb1_7AAH__VHH_caplacizumab_cdr123_generated",
+  "target_rmsd": 6.32,
+  "binder_fold": 2.49,
+  "binder_placed": 9.03,
+  "fnat": 0.67,
+  "n_contacts": 36,
+  "target_len": 94,
+  "binder_len": 126
+ },
+ {
+  "entry": "mzb1_7AAH__VHH_ozoralizumab_cdr123_generated",
+  "target_rmsd": 4.8,
+  "binder_fold": 0.65,
+  "binder_placed": 34.62,
+  "fnat": 0.11,
+  "n_contacts": 36,
+  "target_len": 94,
+  "binder_len": 118
+ },
+ {
+  "entry": "mzb1_7AAH__VHH_vobarilizumab_cdr123_generated",
+  "target_rmsd": 4.29,
+  "binder_fold": 0.79,
+  "binder_placed": 22.53,
+  "fnat": 0.0,
+  "n_contacts": 17,
+  "target_len": 94,
+  "binder_len": 122
+ },
+ {
+  "entry": "pmvk_3CH4__h-NbBCII10_cdr123_generated",
+  "target_rmsd": 3.92,
+  "binder_fold": 0.68,
+  "binder_placed": 61.87,
+  "fnat": 0.0,
+  "n_contacts": 50,
+  "target_len": 123,
+  "binder_len": 119
+ },
+ {
+  "entry": "pmvk_3CH4__VHH_caplacizumab_cdr123_generated",
+  "target_rmsd": 6.21,
+  "binder_fold": 0.4,
+  "binder_placed": 7.14,
+  "fnat": 0.89,
+  "n_contacts": 28,
+  "target_len": 123,
+  "binder_len": 125
+ },
+ {
+  "entry": "pmvk_3CH4__VHH_ozoralizumab_cdr123_generated",
+  "target_rmsd": 10.82,
+  "binder_fold": 1.4,
+  "binder_placed": 13.85,
+  "fnat": 0.0,
+  "n_contacts": 41,
+  "target_len": 123,
+  "binder_len": 123
+ },
+ {
+  "entry": "pmvk_3CH4__VHH_vobarilizumab_cdr123_generated",
+  "target_rmsd": 6.08,
+  "binder_fold": 0.8,
+  "binder_placed": 55.0,
+  "fnat": 0.0,
+  "n_contacts": 45,
+  "target_len": 123,
+  "binder_len": 119
+ }
+]

@@ -1,0 +1,8 @@
+binder_0_generated: target 115 aa, binder 63 aa, total 178 tokens
+binder_1_generated: target 115 aa, binder 101 aa, total 216 tokens
+binder_2_generated: target 115 aa, binder 88 aa, total 203 tokens
+binder_3_generated: target 115 aa, binder 109 aa, total 224 tokens
+{"design": "binder_0_generated", "binder_len": 63, "target_len": 115, "chains_returned": ["A", "B"], "plddt_binder": 0.898, "plddt_target": 0.902, "ptm": 0.908, "iptm": 0.852, "i_pae_A": 4.4, "rmsd_to_input": 17.98, "sec": 2.4}
+{"design": "binder_1_generated", "binder_len": 101, "target_len": 115, "chains_returned": ["A", "B"], "plddt_binder": 0.888, "plddt_target": 0.892, "ptm": 0.86, "iptm": 0.761, "i_pae_A": 5.1, "rmsd_to_input": 2.35, "sec": 2.2}
+{"design": "binder_2_generated", "binder_len": 88, "target_len": 115, "chains_returned": ["A", "B"], "plddt_binder": 0.895, "plddt_target": 0.913, "ptm": 0.926, "iptm": 0.893, "i_pae_A": 4.2, "rmsd_to_input": 1.53, "sec": 6.0}
+{"design": "binder_3_generated", "binder_len": 109, "target_len": 115, "chains_returned": ["A", "B"], "plddt_binder": 0.927, "plddt_target": 0.926, "ptm": 0.944, "iptm": 0.922, "i_pae_A": 3.5, "rmsd_to_input": 0.69, "sec": 2.4}

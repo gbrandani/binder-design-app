@@ -1,0 +1,153 @@
+{
+ "model": "esmfold2-fast-2026-05",
+ "config": {
+  "include_pae": true,
+  "include_pair_chains_iptm": true
+ },
+ "results": [
+  {
+   "design": "mzb1_7AAH__h-NbBCII10_cdr123_generated",
+   "binder_len": 124,
+   "target_len": 94,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.283,
+   "plddt_target": 0.568,
+   "ptm": 0.33,
+   "iptm": 0.158,
+   "i_pae_A": 26.5,
+   "rmsd_to_input": 33.7,
+   "sec": 5.8,
+   "sequence_binder": "AYLSWGYTSDLHLSASAGNGVAQNQLINDMYDGGGDLTARVYPFCVKRCWLSFNSNTIGVVEGFSGGYTVQWVVLGGRVNSGQLPSDYRAQAGGARTTTWYQAWFLKDSEDQTANSGMEDYRAP",
+   "sequence_target": "MYSAHMPLRCDACRAVAYQMWQNLAKAETKLLVYTDVLDRSCSRNWQDYGVREKRLTGPGLSEGPESVMVTGGPWPTRLSRTCLHYLGIYLELC"
+  },
+  {
+   "design": "mzb1_7AAH__VHH_caplacizumab_cdr123_generated",
+   "binder_len": 126,
+   "target_len": 94,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.292,
+   "plddt_target": 0.43,
+   "ptm": 0.203,
+   "iptm": 0.086,
+   "i_pae_A": 27.5,
+   "rmsd_to_input": 39.09,
+   "sec": 3.0,
+   "sequence_binder": "LSQTSGGSRSLSLSARDGLGVAQTLRISDNPATGGQAYARVVPYCVMYTWLSYTSVTSGGCQNYFSGGYVEEWVVSGGFTDRPMYPAAADDKEGYTARVAITLQAEFLGSKESQGATVRMETFAAF",
+   "sequence_target": "MYSAHMPLRCDACRAVAYQMWQNLAKAETKLLVYTDVLDRSCSRNWQDYGVREKRLTGPGLSEGPESVMVTGGPWPTRLSRTCLHYLGIYLELC"
+  },
+  {
+   "design": "mzb1_7AAH__VHH_ozoralizumab_cdr123_generated",
+   "binder_len": 118,
+   "target_len": 94,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.403,
+   "plddt_target": 0.494,
+   "ptm": 0.257,
+   "iptm": 0.048,
+   "i_pae_A": 29.3,
+   "rmsd_to_input": 36.68,
+   "sec": 12.3,
+   "sequence_binder": "FGTLLTDASGGVANYSYSQGGRYIAGSSESLSVVYPICGNDWLSQYKSTFYVRFGGAMVLQSWYLVESVVNGGRYSSFLPSTPRPKGCARTTTGYQAVVLKTAEDQPDNSGMESLRYR",
+   "sequence_target": "MYSAHMPLRCDACRAVAYQMWQNLAKAETKLLVYTDVLDRSCSRNWQDYGVREKRLTGPGLSEGPESVMVTGGPWPTRLSRTCLHYLGIYLELC"
+  },
+  {
+   "design": "mzb1_7AAH__VHH_vobarilizumab_cdr123_generated",
+   "binder_len": 122,
+   "target_len": 94,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.314,
+   "plddt_target": 0.529,
+   "ptm": 0.285,
+   "iptm": 0.076,
+   "i_pae_A": 27.8,
+   "rmsd_to_input": 40.42,
+   "sec": 2.4,
+   "sequence_binder": "SRARLSNLSRYLAPTNGMVIQVLTVNKQAQYACYYGLRGYPSCLDYWLSTTSLTTAVAAGGSYSGGNDKEWVVSGGFTSRNYPSVVDDKEGTARLAINLQADYLGVKESQYYSVRMEGGSAA",
+   "sequence_target": "MYSAHMPLRCDACRAVAYQMWQNLAKAETKLLVYTDVLDRSCSRNWQDYGVREKRLTGPGLSEGPESVMVTGGPWPTRLSRTCLHYLGIYLELC"
+  },
+  {
+   "design": "pmvk_3CH4__h-NbBCII10_cdr123_generated",
+   "binder_len": 119,
+   "target_len": 123,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.343,
+   "plddt_target": 0.635,
+   "ptm": 0.49,
+   "iptm": 0.169,
+   "i_pae_A": 24.0,
+   "rmsd_to_input": 50.07,
+   "sec": 3.4,
+   "sequence_binder": "YYRLGASAVGVSATNSRLQTGDGLALALQRLSAIYTPSCQNYWLSECSVVTGGEYGGGYSVMNGGAKQWVVVGGFTSRLYPSFDDDQGTARLAIALQASFLGAKESQYHSVRMEDTSGY",
+   "sequence_target": "PRLVLLFSGKRKSGKDFVTEALQSRLCAVLRLSGFCIVIWLVSDTRRVSDIQWFREAYGAVTQTVRVVALEQSRQQRWVFVDDAESECGLDNFGDFDWVIENHGVEQRLEEQLENLIEFIRSR"
+  },
+  {
+   "design": "pmvk_3CH4__VHH_caplacizumab_cdr123_generated",
+   "binder_len": 125,
+   "target_len": 123,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.286,
+   "plddt_target": 0.668,
+   "ptm": 0.499,
+   "iptm": 0.258,
+   "i_pae_A": 24.1,
+   "rmsd_to_input": 47.04,
+   "sec": 6.2,
+   "sequence_binder": "LCQTSGSTSDLRLSASAGSGVAQRQRINKMYDTGGLLTARVFPFCVKRLWLSFYSNTIGVVEGISGGYAVEWVVLGGRYDSSQVPGDYRPKAGYVARMTTAYQAVFLEAAEDQYSNSGMETDAAT",
+   "sequence_target": "PRLVLLFSGKRKSGKDFVTEALQSRLCAVLRLSGFCIVIWLVSDTRRVSDIQWFREAYGAVTQTVRVVALEQSRQQRWVFVDDAESECGLDNFGDFDWVIENHGVEQRLEEQLENLIEFIRSR"
+  },
+  {
+   "design": "pmvk_3CH4__VHH_ozoralizumab_cdr123_generated",
+   "binder_len": 123,
+   "target_len": 123,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.326,
+   "plddt_target": 0.656,
+   "ptm": 0.488,
+   "iptm": 0.27,
+   "i_pae_A": 24.2,
+   "rmsd_to_input": 49.31,
+   "sec": 4.0,
+   "sequence_binder": "ILALSSNLYRYLAPEKGMVIQVMFVDSLSQTYCTYGLRGLPSCWSYWLSNGSLTFHGANGGFSSGGYDVEVVVSGGRTKSFQLPSSVRPKPGFARTTTAYQAGVLKTAEDQHGNSGMEDRRSA",
+   "sequence_target": "PRLVLLFSGKRKSGKDFVTEALQSRLCAVLRLSGFCIVIWLVSDTRRVSDIQWFREAYGAVTQTVRVVALEQSRQQRWVFVDDAESECGLDNFGDFDWVIENHGVEQRLEEQLENLIEFIRSR"
+  },
+  {
+   "design": "pmvk_3CH4__VHH_vobarilizumab_cdr123_generated",
+   "binder_len": 119,
+   "target_len": 123,
+   "chains_returned": [
+    "A",
+    "B"
+   ],
+   "plddt_binder": 0.305,
+   "plddt_target": 0.657,
+   "ptm": 0.482,
+   "iptm": 0.138,
+   "i_pae_A": 25.0,
+   "rmsd_to_input": 51.97,
+   "sec": 5.0,
+   "sequence_binder": "TYLLGYNAIGVIAFKSLNQNGYGSCRLLLRLSAIGDPKCQDVWLSHYSVVSAGPYGGHTNVQMGLRVEWVVAGGRIYSDLPGGERAKGTARTTTVYQRSYLKTAEDQDADSGMEGTAAY",
+   "sequence_target": "PRLVLLFSGKRKSGKDFVTEALQSRLCAVLRLSGFCIVIWLVSDTRRVSDIQWFREAYGAVTQTVRVVALEQSRQQRWVFVDDAESECGLDNFGDFDWVIENHGVEQRLEEQLENLIEFIRSR"
+  }
+ ]
+}

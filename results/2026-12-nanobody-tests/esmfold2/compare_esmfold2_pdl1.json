@@ -1,0 +1,42 @@
+[
+ {
+  "entry": "binder_0_generated",
+  "target_rmsd": 0.59,
+  "binder_fold": 1.59,
+  "binder_placed": 17.98,
+  "fnat": 0.22,
+  "n_contacts": 18,
+  "target_len": 115,
+  "binder_len": 63
+ },
+ {
+  "entry": "binder_1_generated",
+  "target_rmsd": 0.57,
+  "binder_fold": 0.68,
+  "binder_placed": 2.35,
+  "fnat": 0.48,
+  "n_contacts": 27,
+  "target_len": 115,
+  "binder_len": 101
+ },
+ {
+  "entry": "binder_2_generated",
+  "target_rmsd": 0.54,
+  "binder_fold": 0.78,
+  "binder_placed": 1.53,
+  "fnat": 1.0,
+  "n_contacts": 21,
+  "target_len": 115,
+  "binder_len": 88
+ },
+ {
+  "entry": "binder_3_generated",
+  "target_rmsd": 0.54,
+  "binder_fold": 0.35,
+  "binder_placed": 0.69,
+  "fnat": 0.78,
+  "n_contacts": 45,
+  "target_len": 115,
+  "binder_len": 109
+ }
+]

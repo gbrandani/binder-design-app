@@ -1,0 +1,82 @@
+[
+ {
+  "entry": "9EZU",
+  "target_rmsd": 0.92,
+  "binder_fold": 1.35,
+  "binder_placed": 8.29,
+  "fnat": 0.43,
+  "n_contacts": 30,
+  "target_len": 118,
+  "binder_len": 128
+ },
+ {
+  "entry": "9EZV",
+  "target_rmsd": 0.79,
+  "binder_fold": 0.88,
+  "binder_placed": 19.78,
+  "fnat": 0.0,
+  "n_contacts": 30,
+  "target_len": 118,
+  "binder_len": 124
+ },
+ {
+  "entry": "9HO4",
+  "target_rmsd": 0.41,
+  "binder_fold": 2.81,
+  "binder_placed": 49.5,
+  "fnat": 0.0,
+  "n_contacts": 47,
+  "target_len": 114,
+  "binder_len": 128
+ },
+ {
+  "entry": "9HO5",
+  "target_rmsd": 0.46,
+  "binder_fold": 2.05,
+  "binder_placed": 3.24,
+  "fnat": 1.0,
+  "n_contacts": 47,
+  "target_len": 121,
+  "binder_len": 118
+ },
+ {
+  "entry": "9EGN",
+  "target_rmsd": 1.18,
+  "binder_fold": 1.58,
+  "binder_placed": 40.51,
+  "fnat": 0.0,
+  "n_contacts": 19,
+  "target_len": 42,
+  "binder_len": 115
+ },
+ {
+  "entry": "9FC2",
+  "target_rmsd": 2.97,
+  "binder_fold": 1.55,
+  "binder_placed": 32.58,
+  "fnat": 0.0,
+  "n_contacts": 46,
+  "target_len": 195,
+  "binder_len": 120
+ },
+ {
+  "entry": "9VWO",
+  "target_rmsd": 14.29,
+  "binder_fold": 0.37,
+  "binder_placed": 10.48,
+  "fnat": 0.86,
+  "n_contacts": 29,
+  "target_len": 159,
+  "binder_len": 117
+ },
+ {
+  "entry": "8YBP",
+  "target_rmsd": 2.16,
+  "binder_fold": 1.22,
+  "binder_placed": 51.71,
+  "fnat": 0.0,
+  "n_contacts": 29,
+  "target_len": 231,
+  "binder_len": 124
+ }
+]

@@ -1,0 +1,4 @@
+9HO4: target 114 aa, binder 128 aa, total 242 tokens
+9HO5: target 121 aa, binder 118 aa, total 239 tokens
+{"design": "9HO4", "binder_len": 128, "target_len": 114, "chains_returned": ["A", "B"], "plddt_binder": 0.312, "plddt_target": 0.823, "ptm": 0.505, "iptm": 0.104, "i_pae_A": 25.6, "rmsd_to_input": 39.94, "sec": 3.6}
+{"design": "9HO5", "binder_len": 118, "target_len": 121, "chains_returned": ["A", "B"], "plddt_binder": 0.352, "plddt_target": 0.807, "ptm": 0.539, "iptm": 0.128, "i_pae_A": 24.5, "rmsd_to_input": 44.89, "sec": 3.0}

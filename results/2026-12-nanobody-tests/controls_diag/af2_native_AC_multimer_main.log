@@ -1,0 +1,4 @@
+device: cuda:0 | model: multimer_v3 | initial guess: True
+{"design": "9HO4.cif", "binder_len": 128, "target_len": 114, "plddt": 0.292, "ptm": 0.489, "i_ptm": 0.106, "pae_A": 23.3, "i_pae_A": 26.0, "rmsd_to_design": 36.88, "sec_first": 19.8, "sec_next": 6.9}
+{"design": "9HO5.cif", "binder_len": 118, "target_len": 121, "plddt": 0.292, "ptm": 0.516, "i_ptm": 0.112, "pae_A": 22.9, "i_pae_A": 25.5, "rmsd_to_design": 39.84, "sec_first": 19.6, "sec_next": 7.1}
+peak JAX GPU memory: 1.00 GiB
