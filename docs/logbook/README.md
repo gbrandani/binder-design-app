@@ -45,3 +45,5 @@ Date, machine, retroactive or live.
 | 2026-12-04 | [Nanobody controls, part 2: AF2 diagnostics and ESMFold2](2026-12-04_nanobody-controls-esmfold2.md) |
 | 2026-12-04 | [Literature check: nanobody structure prediction and design](2026-12-04_nanobody-literature-check.md) |
 | 2026-12-04 | [Benchmark of AF2 and ESMFold2-Fast on tested mini-binders: analysis plan (draft)](2026-12-04_binder-benchmark-plan.md) |
+| 2026-12-04 | [Hotspot choice and failure modes: plan (parts A and C drafted, B outline)](2026-12-04_hotspot-and-failure-modes-plan.md) |
+| 2026-12-08 | [Running the pipeline on sets of targets: plan for layer 1](2026-12-08_target-set-plan.md) |
