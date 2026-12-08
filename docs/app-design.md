@@ -1,0 +1,183 @@
+# App design (DRAFT v0.1)
+
+Written on 2026-12-08 from a conversation with the operator. **Status: the operator agreed the main decisions marked [D] in that conversation and has not yet reviewed this text in detail. Nothing described here is built.** It refines `specification.md` (what the app must do) and does not replace it: where the two differ, section 12 lists the differences, and `specification.md` has not been edited yet.
+
+Legend as in `specification.md`: **[D]** decided by the operator; **[R]** recommended, not yet agreed; **[O]** open; **[T]** to be tested before relying on it; **[V]** verified fact (source given). Terms: *operator* runs the app and decides its configuration; *user* submits design jobs. The design context (a course with many beginners) is stated once, in `specification.md` section 1; nothing else here depends on it.
+
+## 1. Principles
+
+1. **Nothing is hidden.** Every setting that reaches the design model is shown, as a plain-language "recipe card" and as the actual specification file; every number says which predictor and which settings produced it. [D]
+2. **Information, not guidance.** The app never says which design is best, never colours a number as good or bad, and has no pass/fail verdict. It gives each number, what it measures, what it does not measure, and (optionally) reference values. The user decides. [D]
+3. **Continuous metrics, all designs kept.** Nothing is filtered out between the design step and the user; the table shows every design with every metric from both predictors. [D]
+4. **Simple first screen, depth on demand.** The common path has few choices with sensible, explained defaults; everything else is one click away in an "Advanced" panel, never in a hidden menu. [R]
+5. **Every job is a folder of plain files** (inputs, settings, seed, versions, timings, designs, metrics), readable without the app and rerunnable from the command line. The demo, the local app and the hosted app all use the same layout. [R]
+6. **Honest about uncertainty.** Metric explanations state known limits (section 6); the help text separates what was measured, what is assumed and what is unverified. [D, from the working principles]
+
+## 2. Architecture
+
+**Decision [D, operator, 2026-12-08]: a plain web page (HTML, CSS, JavaScript) for the front end and Python behind it**, instead of a Gradio app. The operator will not edit the code, so the amount of code is not a cost to them; the reasons, and the costs, are:
+
+| | Gradio (the old app) | Plain page + Python service (chosen) |
+| --- | --- | --- |
+| Layout, linked table / 3D viewer / plots, metric tooltips, login page, queue page, chat panel | possible, but each is a workaround inside Gradio's components | natural |
+| A demo that needs no server | no: needs a running Python Space | yes: the same page reading pre-computed JSON files, as a **Static Space**, which the docs say is free for everyone and which does not need Python [V, below] |
+| One front end for demo, local app and hosted app | no | yes (section 3) |
+| Dependence on a framework version | high (the old app pinned one version) | low (browser standards; a few libraries copied into the repository) |
+| Effort and bug surface | lowest | higher: more code, a login page and an API to write and test |
+| Testing | by hand | scripted browser tests (Chrome and Node are installed on the development machine [V]; browser automation packages are not and would need the operator's approval to install) |
+
+Costs accepted: more code to write and test; no ready-made upload, queue or streaming components, so the service writes them (small, section 4).
+
+**Parts**
+
+- `web/`: the front end. Plain ES modules, **no build step** at first [R]; libraries copied into the repository with their licences recorded in `docs/references.md` (3D viewer: 3Dmol.js is the candidate; plots: a small library or hand-written SVG; both [T]: licences and fit not yet checked).
+- `web/js/backend.js`: the **only** place that fetches data. Two implementations behind one interface: `StaticBackend` (reads JSON files below `data/`) and `HttpBackend` (calls the Python service). A `config.json` selects one. The pages never know which one they use. [R]
+- `server/`: Python service (candidate: FastAPI with uvicorn [R]) and a **worker** process that takes jobs from a queue and runs `pipeline/` scripts. Used for the local app and the hosted app.
+- `pipeline/`: unchanged scripts. The worker only calls them and collects their outputs into a job folder.
+- `data/demo/`: example job folders for the demo (section 9).
+
+**Three deployments from the same code**
+
+| | Demo | Local app | Hosted app |
+| --- | --- | --- | --- |
+| Where | Static Space on free hardware | the development machine (GPU) | one GPU Space |
+| Backend | `StaticBackend` | `HttpBackend` + worker | `HttpBackend` + worker |
+| Computes anything | no | yes | yes |
+| Users | anyone with the link; no login, no user data | the operator | allow-listed users |
+| Purpose | show and test the interface | full testing with the GPU | the real use |
+
+## 3. Job record (the common data format)
+
+A job is a folder `jobs/<job_id>/`:
+
+- `job.json`: id, owner (hosted app only), status, timestamps, target identifier, **inputs** (target file name and sha256, chains, hotspot residues, binder length range, number of designs, seed), the user's rationale, the **recipe** (how the target is given to the model: which atoms, absolute or internal coordinates, which sequence and hotspot conditions; the resolved specification file is stored too), versions (clone commit, environment, checkpoint sha256), timings.
+- `spec.yaml`: the exact specification file given to the design model.
+- `designs/<design_id>/`: `design.cif` (as written by the model), `sequence.json` (binder and target sequences), `metrics.json` (section 6), `esmfold2.cif.gz`, `af2.pdb.gz`, `esmfold2.npz` and `af2.npz` (PAE matrix and per-residue confidence), `log.txt`.
+- `designs.tsv`: one row per design, all metrics (the table the user sees, downloadable).
+- `logs/`: guard log, run log (as today in `run_guarded.sh`).
+
+[R] The S0 pilot already produces most of this (`results/2026-12-target-set/`); the missing parts are small.
+
+## 4. Python service and worker [R unless marked]
+
+- API (JSON): list targets; upload and parse a structure (chains, residues, numbering, size check); preview the recipe for given inputs; submit a job; job status and queue position; list designs of a job with metrics; fetch files; assistant (section 8); admin (section 10).
+- Queue: first come, first served, one design at a time on the GPU (batch size 1) [D]; state in files or SQLite **on persistent storage**, not on the container disk [D, `specification.md` section 7]; designs appear one by one as each finishes [T].
+- Validation per design: ESMFold2-Fast (Biohub API, the operator's key, sent: target and binder sequences) and AF2 initial guess (local), then the failure profile F1 to F6 (`pipeline/target_set/failure_profile.py`). [D for the two predictors; the use of the operator's key by all users is [O] (rate limit 40 calls per minute for the fast model [V, measured earlier], and users must be told that their sequences leave the server).]
+- Uploads: parsed with a safe parser, size and chain limits from configuration, no execution of anything from the file, file names never used as paths. [R]
+- Secrets (Biohub key, assistant provider key, mail credentials) are read from environment variables by the service, never sent to the browser, never written to a job folder or a log. [D]
+
+## 5. Screens
+
+1. **Learn.** The help notes (how the model works, what the inputs are, what the metrics mean, a glossary) as readable pages with search. Source: markdown files in `docs/help/` (the first draft exists as `how_rfd4_proteina_works.md` in the operator's notes; to be moved into the repository after the operator reviews it). The same files feed the assistant.
+2. **Targets.** Optional list of operator-curated targets (picture, one paragraph, references, size, which residues are available), and "bring your own". In the demo: four real targets.
+3. **New job**, as one page of steps (not a hidden wizard), each step explained and each choice shown in the recipe card on the right:
+   1. Target: choose from the list or upload; viewer with chains and residue numbers; sequence strip.
+   2. Hotspot: type a residue range; shown in blue on grey in the viewer and on the sequence strip [D]. Information shown (never warnings): number of residues and atoms, whether contiguous, spread in Å, relative burial of the selected residues (computed by us), distance to the chain termini. [R]
+   3. Binder length and number of designs: a range or a fixed length (`80-80`); the page states how the length is used (drawn at random from the range for each design; the model is never told the range; section 6.1 of the help notes) and shows the total size against the limit with the measured time and memory for that size. [D for the controls; the numbers come from measurements]
+   4. Advanced (closed by default, every item documented): how the target is given (recommended default: backbone atoms only as internal coordinates, plus the full target sequence and the hotspots; the alternative: absolute coordinates), the number of recycling passes ("thinking" level), sampling steps, seed. [R] Only options we have tested are offered. [R]
+   5. Rationale: free text, stored with the job and exported with the results. [D; whether it is required is [O]]
+   6. Review: the recipe card in plain language, the exact specification file, the validators that will run, **what leaves the server** (sequences to the validation service, text to the assistant provider if used), expected waiting time. Submit.
+4. **Jobs and queue.** Own jobs, status, position, estimated waiting time (from measured times), timeline and logs, the portable settings file for download. [D]
+5. **Results** (section 6).
+6. **Assistant panel** (section 8), available on every screen.
+7. **Admin** (operator only): all jobs, stop a job, reset a user's limit, move a job in the queue, outbox and queue health, switch the assistant on or off. [D]
+
+## 6. Results screen
+
+**Table** (the centre of the screen): one row per design with every metric from both predictors, sortable by any column, filterable, with a column of the design's binder length; no verdict column, no colour scale that implies good or bad (a neutral sequential scale for magnitude is allowed [R]). Selecting rows highlights them in the plots and the viewer.
+
+**Plots**: for each metric a strip plot of all the job's designs (every point visible), a scatter plot with any two metrics on the axes (default: interface PAE against binder length), and the reference overlay (section 7). Points link to the table and the viewer.
+
+**3D viewer** for the selected design: the design (cartoon), toggles for the ESMFold2 and AF2 predictions superposed on the target, binder and hotspot residues highlighted, residues in contact (4.5 Å heavy-atom rule, as in F6) shown, per-residue confidence colouring, ChimeraX session or structure download.
+
+**Design page**: sequence with per-residue confidence, PAE matrix as a heat map for each predictor, contact list, the full metric list with explanations, provenance (seed, settings, versions, times), downloads (structure, FASTA, `metrics.json`).
+
+**Disagreement is shown, not resolved.** When the two predictors differ strongly for a design (for example one places the binder where it was designed and the other moves it away), the page shows both side by side with a neutral sentence saying that they differ, and explains that the predictors have different inputs: AF2 is given the designed pose as a starting guess, ESMFold2 sees only the sequences. [D in spirit; wording [R]]
+
+**Shortlist**: the user marks designs and writes a short justification; exported with the summary. [D, from `specification.md` section 2]
+
+**Metrics dictionary** (`server/metrics.json`, also used by the front end and the assistant): for each metric the name, unit, range, what it measures, what it does not, known limits and a pointer to the help text. Content, from our measurements (`docs/logbook/2026-12-08_s0-validation.md`):
+
+| Metric | Says | Known limit (measured unless marked) |
+| --- | --- | --- |
+| Binder pLDDT (0 to 1) | the predictor's confidence in the binder's own fold | high for most designs even when the complex is not recovered |
+| Binder fold RMSD (Å) | whether the sequence folds into the designed binder | says nothing about where the binder sits |
+| Binder placement RMSD (Å) | whether the binder sits where designed, after superposing the target | for AF2 depends on the design pose given as the initial guess |
+| Target RMSD (Å) | whether the predictor changed the target | for a multi-chain target the predictor may arrange the chains differently |
+| Mean interface PAE (Å) | the predictor's expected position error between the two proteins | saturates at about 31 Å in AF2: failed designs sit between 22 and 29 Å and the value then carries little information |
+| Minimum interface PAE (Å) | the smallest single entry of the cross blocks | our definition; one entry, noisy |
+| ipSAE, ipTM | interface confidence scores | ipTM averages over chain pairs, so a multi-chain target can give a high ipTM with a poor interface PAE [hypothesis, not tested] |
+| Epitope recovery (0 to 1) | share of the designed contact residues that also touch in the prediction | can be high with a wrong binder orientation |
+| Hotspot contacts | hotspot atoms within 4.5 Å of the binder in the design | the design, not a prediction |
+
+## 7. Reference values [D by the operator: reference values for experimentally tested binders; R for the form]
+
+The operator asked for the metrics to come with reference values for experimentally tested binders, as mean and standard deviation. Recommended form [R, to be confirmed]:
+
+1. **Show the distribution, not only mean and SD**: the metrics are bounded, skewed and often two-humped (PAE saturates, pLDDT is bounded), so mean ± SD can mislead; show the median, the 10th to 90th percentile range and the individual reference points beside the user's designs; the mean and SD can be listed in the tooltip.
+2. **Show binders and non-binders** from the same experiment, so that the reader sees how much the two overlap and that no range is a guarantee.
+3. **Match the predictor**: ESMFold2 references only against ESMFold2 numbers, AF2 against AF2, with the same settings.
+4. **State the source and its limits** on the overlay: the experimental set, its size, how its designs were made (not necessarily by this design model), and the stratum (binder size, target) used.
+5. **Switchable, off by default** [D, recommendation accepted]; the overlay never changes the table, the sorting or the colours.
+
+Data source: the benchmark of `logbook/2026-12-04_binder-benchmark-plan.md` (3,611 experimentally tested designs). ESMFold2-Fast has been run on all of them; **the full AF2 run (about 13 h on the development GPU) has not been done**, so AF2 reference values do not exist yet. The reference values will be produced by the registered analysis of that plan, not computed ad hoc beforehand, and stored as `data/reference/*.json` with the analysis version.
+
+## 8. Assistant [D: option (b), optional and removable; mainly an experiment at present]
+
+- **What it does:** answers questions about the interface, the inputs and the metrics, in simple language, using (a) the help notes and the metrics dictionary, handed over as context (they are short enough to include whole, so no search index at first [R]), and (b) a summary of the user's own job (inputs, settings, metrics of the designs). It explains; it does not say which design to choose or whether a design is good; it says when the documents do not cover a question and names the section it used; it declines unrelated requests. [D for the behaviour]
+- **What it does not do:** no access to files other than those two sources; no code execution; no memory across users. [R]
+- **Provider-neutral:** the service talks to any chat endpoint in the common chat-completions format; base URL, model name and the *name* of the environment variable that holds the key are configuration. The operator has keys for two providers for local tests: Together AI and the Sakura AI Engine (free plan, up to 10,000 calls a month, as stated by the operator). The model the operator mentioned for Together AI, and the compatibility of both services with the common format, are **not verified yet** [T]. A fixed list of test questions with expected facts is run against each candidate and the answers are recorded in the logbook before one is chosen. [R]
+- **Privacy:** what leaves the server is the user's question, the help text and the job summary (no name, no email). The review step of a new job and the assistant panel say so. Which provider is acceptable for this is the operator's decision [O]; a provider whose servers are in the operator's own country is an option to weigh.
+- **Limits:** a per-user cap on calls and tokens per day, a maximum question length, a global cap, a kill switch in the admin screen. [R]
+- **Demo:** the panel is shown, disabled, with a sentence saying why (no server). [R]
+
+## 9. Demo [D: simplified version on the existing Space, for showing and testing the interface; real inference stays local]
+
+- **Content:** the four S0 targets (CD45, PD-L1, BHRF1, TNFalpha) with the 28 real designs, their predictions and metrics, built into job folders (`data/demo/`). Submitting a "new job" in the demo opens the pre-computed job of the chosen target and variant; the typed hotspot and length are displayed but do not change the result. A banner on every page says: *Demo. Nothing is computed here. The results shown are real outputs of earlier runs for four targets.* [R]
+- **Hosting:** the operator's existing Space is replaced [D]. The Space is a git repository whose README header names the Space type; the documented types are `gradio`, `docker` and `static`, and a static Space serves an `index.html` [V]. The operator states that the existing app was created in March, before Hugging Face made creating Gradio and Docker Spaces a paid-plan feature, on a free account, and that it is still running (it answers on its public address [V]); the docs say the paid plan is needed "to create", so whether it can still be updated freely is not documented [T]. Whether the type of an existing Space can be changed to `static` by editing the header is [T] (the documentation describes the field but not the change); the fallback is a new Static Space under another name (Static Spaces are free for everyone [V]).
+- **Procedure** [R]: (1) set up access (section 11); (2) clone the existing Space into a scratch folder, **tag its final state** and keep a copy outside the clone, so the old app can be restored; (3) a deploy script builds the demo into a folder and copies it to the Space clone; (4) look at it locally in a browser; (5) the operator is asked before every push; (6) after the push, open the public URL and check it.
+- **Gate before the first public push:** the designs and the target structures are published. Check the licence text shipped with the model weights and the terms of the structures used [T], and that the files carry no personal information (the design files written by the model contain the operator's login name in a header; it must be removed in the demo copy) [V, seen in the S0 outputs].
+
+## 10. Access, hosting and administration of the hosted app
+
+Unchanged from `specification.md` sections 5 and 7 (allow-list with a one-time code, queue, per-user view, admin, outbox for mail, persistent storage). One consequence of the facts checked on 2026-12-08: the hosted app runs Python, so it cannot be a Static Space; the Hugging Face docs say Gradio and Docker Spaces require a paid plan to be **created**. The hosted app would be a Docker Space (the type that runs our own server) [R]. Whether the operator's credits count as a paid plan for creation, and the price of the paid plan if not, are **not checked** [O]. Running our own server inside the existing Gradio Space is not documented (the port setting `app_port` applies to Docker Spaces only [V]); untested [T].
+
+## 11. Access to Hugging Face from the development machine
+
+No Hugging Face token or credential exists on this machine as of 2026-12-08 [V: no environment variable, no cached token]. Options:
+
+1. **SSH key (recommended [R])**: Hugging Face accepts git over SSH (`git@hf.co:...`) with a public key added in the account settings [V, docs]. The machine already has an SSH key used for GitHub; adding its *public* half to the Hugging Face account is one paste in the browser; no secret is stored anywhere new. Limit: git only (clone, push, tags); not the API calls that pause or restart a Space or change its hardware.
+2. **Access token**: created in the account settings, ideally fine-grained and limited to one Space; used by `huggingface_hub` (installed in two of our environments) for API calls. A token is a secret file or variable; it would be passed in the environment of a process and never written into the repository or a log.
+3. Both: the SSH key for pushes now, a limited token later for pausing and restarting the hosted Space.
+
+## 12. Differences from `specification.md` (not yet edited there)
+
+- Section 1 and 2.6, 6.4 and 9 step 4 of the specification speak of pass/fail against thresholds. Superseded by principle 2 and 3 here: bare metrics, no verdict; thresholds, if ever shown, only as a summary the user can switch on [O]. (The threshold analysis of `2026-12-04_binder-benchmark-plan.md` stays as a registered summary analysis.)
+- Section 2.7 and 2.8 ("everyone gets a design that can be taken forward", "failing is hard") are not contradicted but depend on what the user is shown; the shortlist (section 6) replaces "the most promising design".
+- Section 7 does not name the front end; this document chooses a plain web page with a Python service, and adds a demo on a Static Space.
+- New: reference values (section 7), the assistant (section 8), the recipe card, the disagreement display.
+
+## 13. Build order and how each step is verified [R]
+
+| Step | What | Verified by |
+| --- | --- | --- |
+| M0 | This document reviewed by the operator | the operator's comments recorded here |
+| M1 | Job folder format; metrics dictionary; convert the S0 results into `data/demo/` | a script that rebuilds the demo data from the raw runs and compares checksums |
+| M2 | Front end with `StaticBackend`: Learn, Targets, New job, Results | scripted browser run in Chrome (click-through, console free of errors, screenshots kept in `results/`); a human look |
+| M3 | Deploy the demo to the Space | the operator is asked before each push; open the public URL afterwards |
+| M4 | Python service and worker locally: a real job from the browser to designs and metrics | a real run on the GPU; compare the job folder with a direct pipeline run |
+| M5 | Assistant locally with each candidate provider | test questions, answers recorded in the logbook |
+| M6 | Reference overlay | after the registered benchmark analysis exists (needs the full AF2 run for AF2) |
+| M7 | Hosted app on a GPU Space | the test list in `specification.md` section 9 step 6 |
+
+Every step is recorded in the logbook with exact commands, versions and results, like the pipeline steps.
+
+## 14. Open items
+
+[O] whether the rationale is required; [O] whether all users' jobs are visible to the operator; [O] whose Biohub key validates users' designs and how users are told; [O] the assistant provider and its privacy implications; [O] whether the operator's credits allow creating the hosted Docker Space, or a paid plan is needed; [T] whether an existing Gradio Space can be switched to `static`; [T] licences of the front-end libraries and of the model weights for a public demo; [T] incremental display of designs; [T] numbering with gaps in targets; [R] reference values in the form of section 7 and the full AF2 benchmark run they need; [O] where the help texts live (`docs/help/`) and when they are moved from the operator's notes.
+
+## 15. Facts checked on 2026-12-08
+
+- Hugging Face docs (`huggingface.co/docs/hub/main/spaces-overview.md`, `spaces-config-reference.md`, `spaces-sdks-static.md`, `security-git-ssh.md`): Gradio and Docker Spaces need a paid plan to create, Static Spaces are free for everyone, free hardware has 2 vCPU and 16 GB, the free disk is not persistent, free Spaces sleep after a period without use (the page gives no number); the `sdk` field takes `gradio`, `docker` or `static`; `app_port` is for Docker; git over SSH uses `git@hf.co`.
+- The operator's existing Space answers on its public address (HTTP 200) and is a Gradio app.
+- Development machine: Google Chrome, Firefox and Node are installed; `huggingface_hub` is installed in the RFD4 and ESMFold2 environments; no Hugging Face credential exists; environment variables with keys for the Biohub service and for two assistant providers exist (names only checked; values never read).

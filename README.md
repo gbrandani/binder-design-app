@@ -25,6 +25,7 @@ The repository is generic: it contains the tools and the record of how they were
 | Path | Content |
 | --- | --- |
 | `docs/specification.md` | What the app and pipeline should do (draft; tagged decided / recommended / open / to test / verified) |
+| `docs/app-design.md` | How the app is built: architecture, screens, results view, reference values, assistant, demo (draft v0.1) |
 | `docs/logbook/` | Dated record of every step, with exact commands and results (the first entries are retroactive) |
 | `docs/references.md` | Sources, versions, licences |
 | `env/` | Recipe and package list for the RFD4-Proteina environment |
