@@ -48,3 +48,4 @@ Date, machine, retroactive or live.
 | 2026-12-04 | [Hotspot choice and failure modes: plan (parts A and C drafted, B outline)](2026-12-04_hotspot-and-failure-modes-plan.md) |
 | 2026-12-08 | [Running the pipeline on sets of targets: plan for layer 1](2026-12-08_target-set-plan.md) |
 | 2026-12-08 | [Building and checking the recommended-recipe input for PD-L1 (no generation)](2026-12-08_recipe-input-check-pdl1.md) |
+| 2026-12-08 | [S0 pilot of the target-set plan: generation of 32 designs (recipe and shipped absolute inputs)](2026-12-08_s0-pilot-generation.md) |
