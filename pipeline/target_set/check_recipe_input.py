@@ -2,7 +2,7 @@
 See docs/logbook/2026-12-08_target-set-plan.md ("Construction of the recipe input").
 
 Usage (python of the RFD4 environment, PYTHONNOUSERSITE=1 and -I):
-    python check_recipe_input.py SHIPPED.cif.zst BUILT.cif [--target-chain B]
+    python check_recipe_input.py SHIPPED.cif.zst BUILT.cif [--target-chain B]     # several chains: --target-chain B,C,D
 
 Reads both files with the model's own parser and prints what differs. Then runs the model's own step that computes the internal
 coordinates (materialize_internal_coords) twice on the built input and checks that the group is only moved as a rigid body:
@@ -19,7 +19,7 @@ from rfproteina.conditions import C_CRDGRP, C_HOT, C_HB, C_INTCRD
 from rfproteina.transforms.utils.conditioning_utils import materialize_internal_coords
 
 ap = argparse.ArgumentParser()
-ap.add_argument("shipped"); ap.add_argument("built"); ap.add_argument("--target-chain", default="B")
+ap.add_argument("shipped"); ap.add_argument("built"); ap.add_argument("--target-chain", default="B", help="chain id of the target; several chains as a comma-separated list, e.g. B,C,D")
 a = ap.parse_args()
 def sha(p):
     with open(p, "rb") as fh:
@@ -35,7 +35,7 @@ def check(name, ok, detail=""):
 key = lambda aa: [(str(c), int(r), str(n)) for c, r, n in zip(aa.chain_id, aa.res_id, aa.atom_name)]
 check("same atoms in the same order", key(S) == key(B), f"{len(S)} atoms")
 check("file coordinates unchanged", np.allclose(S.coord, B.coord, equal_nan=True))
-tgt = lambda aa: (aa.chain_id == a.target_chain)
+tgt = lambda aa: np.isin(aa.chain_id, a.target_chain.split(","))
 bb = lambda aa: tgt(aa) & np.isin(aa.atom_name, ["N", "CA", "C", "O"])
 crd = lambda aa: np.isfinite(C_CRD.annotation(aa, default="generate")).all(axis=1)
 grp = lambda aa: np.asarray(C_CRDGRP.annotation(aa, default="generate"))

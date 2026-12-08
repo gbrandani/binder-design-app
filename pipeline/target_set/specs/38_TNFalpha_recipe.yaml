@@ -1,0 +1,10 @@
+# Recommended recipe for protein binders (RFD4-Proteina docs: concepts/conditioning.md, how-to/input_prep/yaml-json.md) built on the
+# shipped benchmark input ppi_bb_only/38_TNFalpha.cif.zst: backbone-only internal coordinates of the target (one coordinate group), sequence
+# and hotspots kept from the shipped file. Chain A is the one-residue placeholder of the binder, target chain(s): B,C,D.
+# Written by pipeline/target_set/make_recipe_spec.py. Plan: docs/logbook/2026-12-08_target-set-plan.md
+38_TNFalpha_recipe:
+  input: /media/brandani/data/third_party/RFD4-Proteina/data/benchmarks/ppi/ppi_bb_only/38_TNFalpha.cif.zst
+  input_as_annotated_cif: true
+  conditions:
+    C_CRD:    {false: [{select: "sel('B/*/*/[N,CA,C,O]')"}, {select: "sel('C/*/*/[N,CA,C,O]')"}, {select: "sel('D/*/*/[N,CA,C,O]')"}]}
+    C_CRDGRP: {1:     [{select: "sel('B/*/*/[N,CA,C,O]')"}, {select: "sel('C/*/*/[N,CA,C,O]')"}, {select: "sel('D/*/*/[N,CA,C,O]')"}]}
