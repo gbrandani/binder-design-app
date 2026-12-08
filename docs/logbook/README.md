@@ -47,3 +47,4 @@ Date, machine, retroactive or live.
 | 2026-12-04 | [Benchmark of AF2 and ESMFold2-Fast on tested mini-binders: analysis plan (draft)](2026-12-04_binder-benchmark-plan.md) |
 | 2026-12-04 | [Hotspot choice and failure modes: plan (parts A and C drafted, B outline)](2026-12-04_hotspot-and-failure-modes-plan.md) |
 | 2026-12-08 | [Running the pipeline on sets of targets: plan for layer 1](2026-12-08_target-set-plan.md) |
+| 2026-12-08 | [Building and checking the recommended-recipe input for PD-L1 (no generation)](2026-12-08_recipe-input-check-pdl1.md) |

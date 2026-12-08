@@ -1,0 +1,11 @@
+# Recommended recipe for protein binders (RFD4-Proteina docs, concepts/conditioning.md and how-to/input_prep/yaml-json.md),
+# built on the shipped benchmark input ppi_bb_only/pdl1: backbone-only internal coordinates of the target (one coordinate group),
+# full target sequence and the three shipped hotspots (those two come from the shipped file and are kept).
+# In the shipped file chain A is the one-residue placeholder of the binder (length range 50-120) and chain B is the target.
+# Plan: docs/logbook/2026-12-08_target-set-plan.md
+pdl1_recipe:
+  input: /media/brandani/data/third_party/RFD4-Proteina/data/benchmarks/ppi/ppi_bb_only/pdl1.cif.zst
+  input_as_annotated_cif: true
+  conditions:
+    C_CRD:    {false: [{select: "sel('B/*/*/[N,CA,C,O]')"}]}   # clear the absolute coordinate condition of the target backbone
+    C_CRDGRP: {1:     [{select: "sel('B/*/*/[N,CA,C,O]')"}]}   # the same atoms become one rigid group with free placement
