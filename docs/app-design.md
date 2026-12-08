@@ -1,6 +1,6 @@
 # App design (DRAFT v0.1)
 
-Written on 2026-12-08 from a conversation with the operator. **Status: the operator agreed the main decisions marked [D] in that conversation and has not yet reviewed this text in detail. Nothing described here is built.** It refines `specification.md` (what the app must do) and does not replace it: where the two differ, section 12 lists the differences, and `specification.md` has not been edited yet.
+Written on 2026-12-08 from a conversation with the operator. **Status: the operator agreed the main decisions marked [D] in that conversation, then reported having read this text and found it fine (2026-12-08, verbal; no change requested) and decided the validator question (section 4). Nothing described here is built.** It refines `specification.md` (what the app must do) and does not replace it: where the two differ, section 12 lists the differences, and `specification.md` has not been edited yet.
 
 Legend as in `specification.md`: **[D]** decided by the operator; **[R]** recommended, not yet agreed; **[O]** open; **[T]** to be tested before relying on it; **[V]** verified fact (source given). Terms: *operator* runs the app and decides its configuration; *user* submits design jobs. The design context (a course with many beginners) is stated once, in `specification.md` section 1; nothing else here depends on it.
 
@@ -8,7 +8,7 @@ Legend as in `specification.md`: **[D]** decided by the operator; **[R]** recomm
 
 1. **Nothing is hidden.** Every setting that reaches the design model is shown, as a plain-language "recipe card" and as the actual specification file; every number says which predictor and which settings produced it. [D]
 2. **Information, not guidance.** The app never says which design is best, never colours a number as good or bad, and has no pass/fail verdict. It gives each number, what it measures, what it does not measure, and (optionally) reference values. The user decides. [D]
-3. **Continuous metrics, all designs kept.** Nothing is filtered out between the design step and the user; the table shows every design with every metric from both predictors. [D]
+3. **Continuous metrics, all designs kept.** Nothing is filtered out between the design step and the user; the table shows every design with every metric from the active validator (and from the backup validator when it is switched on, section 4). [D]
 4. **Simple first screen, depth on demand.** The common path has few choices with sensible, explained defaults; everything else is one click away in an "Advanced" panel, never in a hidden menu. [R]
 5. **Every job is a folder of plain files** (inputs, settings, seed, versions, timings, designs, metrics), readable without the app and rerunnable from the command line. The demo, the local app and the hosted app all use the same layout. [R]
 6. **Honest about uncertainty.** Metric explanations state known limits (section 6); the help text separates what was measured, what is assumed and what is unverified. [D, from the working principles]
@@ -62,7 +62,8 @@ A job is a folder `jobs/<job_id>/`:
 
 - API (JSON): list targets; upload and parse a structure (chains, residues, numbering, size check); preview the recipe for given inputs; submit a job; job status and queue position; list designs of a job with metrics; fetch files; assistant (section 8); admin (section 10).
 - Queue: first come, first served, one design at a time on the GPU (batch size 1) [D]; state in files or SQLite **on persistent storage**, not on the container disk [D, `specification.md` section 7]; designs appear one by one as each finishes [T].
-- Validation per design: ESMFold2-Fast (Biohub API, the operator's key, sent: target and binder sequences) and AF2 initial guess (local), then the failure profile F1 to F6 (`pipeline/target_set/failure_profile.py`). [D for the two predictors; the use of the operator's key by all users is [O] (rate limit 40 calls per minute for the fast model [V, measured earlier], and users must be told that their sequences leave the server).]
+- Validation per design: **ESMFold2-Fast through the Biohub API is the validator** [D, operator, 2026-12-08] (the operator's key; sent: target and binder sequences; it needs no GPU, about 4 s per design in our S0 run), then the failure profile F1 to F6 (`pipeline/target_set/failure_profile.py`). **AF2 initial guess (local, GPU) is the backup** [D]: it stays in `pipeline/`, is switched on by configuration and is not run by default. **Trigger for the backup:** the Biohub service is unavailable or the key is no longer usable; then AF2 is switched on and a proper benchmark of AF2 (the full AF2 run of the benchmark plan, about 13 h) is done before its numbers or reference values are relied on [D]. Risks of the primary choice, to be stated to users where relevant: dependence on one service and one key (rate limit 40 calls per minute for the fast model [V, measured earlier]), the service may change the model behind the name (model name and date are recorded with every design), and users' sequences leave the server [O: whose key and how users are told].
+- **Why ESMFold2 first** (what is and is not shown): in our scores-only comparisons ESMFold2 gave the lower interface PAE more often (19 of 24 designs in the earlier pilot, 16 of 28 in S0) and folded nanobodies that AF2 single-sequence did not; AF2 gave the higher binder pLDDT. **None of this compares a predictor with experimental results**, so it does not show that ESMFold2 is more accurate; that comparison is the registered benchmark analysis, not yet run (section 7).
 - Uploads: parsed with a safe parser, size and chain limits from configuration, no execution of anything from the file, file names never used as paths. [R]
 - Secrets (Biohub key, assistant provider key, mail credentials) are read from environment variables by the service, never sent to the browser, never written to a job folder or a log. [D]
 
@@ -84,15 +85,15 @@ A job is a folder `jobs/<job_id>/`:
 
 ## 6. Results screen
 
-**Table** (the centre of the screen): one row per design with every metric from both predictors, sortable by any column, filterable, with a column of the design's binder length; no verdict column, no colour scale that implies good or bad (a neutral sequential scale for magnitude is allowed [R]). Selecting rows highlights them in the plots and the viewer.
+**Table** (the centre of the screen): one row per design with every metric of the active validator, sortable by any column, filterable, with a column of the design's binder length; no verdict column, no colour scale that implies good or bad (a neutral sequential scale for magnitude is allowed [R]). Selecting rows highlights them in the plots and the viewer.
 
 **Plots**: for each metric a strip plot of all the job's designs (every point visible), a scatter plot with any two metrics on the axes (default: interface PAE against binder length), and the reference overlay (section 7). Points link to the table and the viewer.
 
-**3D viewer** for the selected design: the design (cartoon), toggles for the ESMFold2 and AF2 predictions superposed on the target, binder and hotspot residues highlighted, residues in contact (4.5 Å heavy-atom rule, as in F6) shown, per-residue confidence colouring, ChimeraX session or structure download.
+**3D viewer** for the selected design: the design (cartoon), toggle for the predicted complex superposed on the target (ESMFold2; AF2 too when the backup is on), binder and hotspot residues highlighted, residues in contact (4.5 Å heavy-atom rule, as in F6) shown, per-residue confidence colouring, ChimeraX session or structure download.
 
 **Design page**: sequence with per-residue confidence, PAE matrix as a heat map for each predictor, contact list, the full metric list with explanations, provenance (seed, settings, versions, times), downloads (structure, FASTA, `metrics.json`).
 
-**Disagreement is shown, not resolved.** When the two predictors differ strongly for a design (for example one places the binder where it was designed and the other moves it away), the page shows both side by side with a neutral sentence saying that they differ, and explains that the predictors have different inputs: AF2 is given the designed pose as a starting guess, ESMFold2 sees only the sequences. [D in spirit; wording [R]]
+**Disagreement is shown, not resolved (only when the backup validator is switched on).** When the two predictors differ strongly for a design (for example one places the binder where it was designed and the other moves it away), the page shows both side by side with a neutral sentence saying that they differ, and explains that the predictors have different inputs: AF2 is given the designed pose as a starting guess, ESMFold2 sees only the sequences. [D in spirit; wording [R]]
 
 **Shortlist**: the user marks designs and writes a short justification; exported with the summary. [D, from `specification.md` section 2]
 
@@ -120,7 +121,7 @@ The operator asked for the metrics to come with reference values for experimenta
 4. **State the source and its limits** on the overlay: the experimental set, its size, how its designs were made (not necessarily by this design model), and the stratum (binder size, target) used.
 5. **Switchable, off by default** [D, recommendation accepted]; the overlay never changes the table, the sorting or the colours.
 
-Data source: the benchmark of `logbook/2026-12-04_binder-benchmark-plan.md` (3,611 experimentally tested designs). ESMFold2-Fast has been run on all of them; **the full AF2 run (about 13 h on the development GPU) has not been done**, so AF2 reference values do not exist yet. The reference values will be produced by the registered analysis of that plan, not computed ad hoc beforehand, and stored as `data/reference/*.json` with the analysis version.
+Data source: the benchmark of `logbook/2026-12-04_binder-benchmark-plan.md` (3,611 experimentally tested designs). ESMFold2-Fast has been run on all of them, which is the reference set the app needs [D, 2026-12-08]; the full AF2 run (about 13 h) is **not** done and is deferred until the backup is needed (section 4). The reference values will be produced by the registered analysis of that plan restricted to ESMFold2 (a recorded deviation: the plan's primary contrast between the two predictors cannot be made without the AF2 run), not computed ad hoc beforehand, and stored as `data/reference/*.json` with the analysis version and the ESMFold2 model name and run date. Caveat from the plan: ESMFold2 may have been used in filters when the designs were chosen for ordering [not checked], which would bias its reference distributions.
 
 ## 8. Assistant [D: option (b), optional and removable; mainly an experiment at present]
 
@@ -141,6 +142,20 @@ Data source: the benchmark of `logbook/2026-12-04_binder-benchmark-plan.md` (3,6
 ## 10. Access, hosting and administration of the hosted app
 
 Unchanged from `specification.md` sections 5 and 7 (allow-list with a one-time code, queue, per-user view, admin, outbox for mail, persistent storage). One consequence of the facts checked on 2026-12-08: the hosted app runs Python, so it cannot be a Static Space; the Hugging Face docs say Gradio and Docker Spaces require a paid plan to be **created**. The hosted app would be a Docker Space (the type that runs our own server) [R]. Whether the operator's credits count as a paid plan for creation, and the price of the paid plan if not, are **not checked** [O]. Running our own server inside the existing Gradio Space is not documented (the port setting `app_port` applies to Docker Spaces only [V]); untested [T].
+
+## 10.1 Where the Python code runs, phase by phase [R unless marked]
+
+A Static Space runs no Python: it serves files to the browser. Python runs only where we put a server, and only the **generation** step (RFD4) needs a GPU; the validation is an API call made by the service, so the service itself is light.
+
+| Phase | Python runs on | Real designs | Cost |
+| --- | --- | --- | --- |
+| Demo (collaborator looks at the interface) | nowhere: the page runs in the browser on pre-computed files | no, pre-computed | free [V: Static Spaces are free for everyone] |
+| Local testing | the development machine (its GPU) | yes | free |
+| Tests with real jobs from a distance, and the course | a GPU Space (Docker), started for the test and paused afterwards | yes | T4 small $0.40/h while it runs [V]; paused time is not billed [V] |
+
+- **Billing is by the time a Space is running, not by computation.** An upgraded Space is billed while it runs, also when idle, and does not sleep by default; pausing it stops the billing, and a sleep time can be set so that it stops itself [V, `specification.md` section 8 and the docs]. The credits therefore buy hours of running time (at $0.40/h about 475 hours of a T4 small, a hand calculation).
+- **Free options that do not fit.** (a) A free CPU Space cannot run generation. (b) ZeroGPU is a free GPU for Gradio Spaces only: shared GPUs allocated per function call, a daily quota per visitor, a free account may host two such Spaces [V, docs]. It would force a Gradio front end, and RFD4 on it is untested; not recommended. (c) Running the Python service on the development machine and exposing it to the internet through a tunnel: free, but the machine must be on and is exposed; not recommended.
+- **Optional, only if the collaborator must submit real jobs before a paid test:** a *pull worker*: a light Python service on the Space (page, queue, files) and the development machine as the GPU worker that fetches jobs over outbound connections, runs them and posts the results back. It needs a Python server on the Space (a Docker Space, which needs a paid plan to be created, or a custom server inside the Gradio Space, undocumented and untested [T]); the free disk is not persistent, so job state would have to live on the worker or in a store. Not built unless the operator wants it. [O]
 
 ## 11. Access to Hugging Face from the development machine
 
@@ -167,14 +182,14 @@ No Hugging Face token or credential exists on this machine as of 2026-12-08 [V: 
 | M3 | Deploy the demo to the Space | the operator is asked before each push; open the public URL afterwards |
 | M4 | Python service and worker locally: a real job from the browser to designs and metrics | a real run on the GPU; compare the job folder with a direct pipeline run |
 | M5 | Assistant locally with each candidate provider | test questions, answers recorded in the logbook |
-| M6 | Reference overlay | after the registered benchmark analysis exists (needs the full AF2 run for AF2) |
+| M6 | Reference overlay | after the registered benchmark analysis has been run on the ESMFold2 data (code tested first with the permuted-label control of the plan) |
 | M7 | Hosted app on a GPU Space | the test list in `specification.md` section 9 step 6 |
 
 Every step is recorded in the logbook with exact commands, versions and results, like the pipeline steps.
 
 ## 14. Open items
 
-[O] whether the rationale is required; [O] whether all users' jobs are visible to the operator; [O] whose Biohub key validates users' designs and how users are told; [O] the assistant provider and its privacy implications; [O] whether the operator's credits allow creating the hosted Docker Space, or a paid plan is needed; [T] whether an existing Gradio Space can be switched to `static`; [T] licences of the front-end libraries and of the model weights for a public demo; [T] incremental display of designs; [T] numbering with gaps in targets; [R] reference values in the form of section 7 and the full AF2 benchmark run they need; [O] where the help texts live (`docs/help/`) and when they are moved from the operator's notes.
+[O] whether the rationale is required; [O] whether all users' jobs are visible to the operator; [O] whose Biohub key validates users' designs and how users are told; [O] the assistant provider and its privacy implications; [O] whether the operator's credits allow creating the hosted Docker Space, or a paid plan is needed; [T] whether an existing Gradio Space can be switched to `static`; [T] licences of the front-end libraries and of the model weights for a public demo; [T] incremental display of designs; [T] numbering with gaps in targets; [R] reference values in the form of section 7 (the ESMFold2-only analysis awaits the operator's go-ahead); [O] where the help texts live (`docs/help/`) and when they are moved from the operator's notes.
 
 ## 15. Facts checked on 2026-12-08
 
