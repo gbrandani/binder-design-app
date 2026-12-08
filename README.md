@@ -1,17 +1,17 @@
 # binder-design-app
 
-Web app and reproducible pipeline for designing protein binders with RFD4-Proteina, with AlphaFold2-based validation.
+Web app and reproducible pipeline for designing protein binders with RFD4-Proteina, validated with ESMFold2 (AlphaFold2 as backup).
 
 **Status: early development.** The pipeline has been run and measured on a single 8 GB GPU; the web app does not exist yet. Nothing here is deployed.
 
 ## What this repository is for
 
-1. **A pipeline** that takes a target structure and a hotspot, designs binders with [RFD4-Proteina](https://github.com/RosettaCommons/RFD4-Proteina), and checks each design with AlphaFold2 (target as template, initial guess from the design, single sequence, no MSA; success = interface PAE below 10 A, after Bennett et al. 2023).
+1. **A pipeline** that takes a target structure and a hotspot, designs binders with [RFD4-Proteina](https://github.com/RosettaCommons/RFD4-Proteina), and checks each design with an independent structure predictor: ESMFold2-Fast through the Biohub API (the validator of the app) or, as a backup, AlphaFold2 (target as template, initial guess from the design, single sequence, no MSA, after Bennett et al. 2023). Every design is kept and reported with continuous metrics; there is no pass/fail verdict.
 2. **A web app** (planned, to be hosted on Hugging Face) in which users upload a target, choose a hotspot and settings, join a queue, and receive designs one by one with their metrics.
 
 The repository is generic: it contains the tools and the record of how they were built and tested, and no teaching material.
 
-**Design context.** The app is designed so that it can be used by students in a university course: many beginners at the same time, one small shared GPU, a fixed budget and a limited time window. Several design choices follow from this (per-user limits, a queue, designs delivered one by one with explained metrics, a hard cap on cost, results that can be taken forward even when the metrics are poor). The numbers (size limit, jobs per user, designs per job, submission window) are configuration, not code, so the same app can be run with other limits.
+**Design context.** The app is general: anyone who wants to design a binder against a target they supply can use it. It is built so that it can also serve many beginners at the same time on one small shared GPU, with a fixed budget and a limited time window (for example in a teaching setting); several design choices follow from this (per-user limits, a queue, designs delivered one by one with explained metrics, a hard cap on cost). The numbers (size limit, jobs per user, designs per job, submission window) are configuration, not code, so the same app can be run with other limits.
 
 ## Principles
 
@@ -34,7 +34,7 @@ The repository is generic: it contains the tools and the record of how they were
 
 ## Measured so far (details: `docs/logbook/`, `results/2026-12-initial-tests/`)
 
-On an RTX 2080 SUPER (8 GB, Turing), batch size 1, fp32 with fallback kernels: RFD4 binder design fits up to about 530 residues in total (target plus binder), using 3.4 GB at 215 residues and 7.7 GB at 529, with roughly 1 minute per design at 190 residues and 7 minutes at 529. The AlphaFold2 check takes 5 to 55 seconds per design. Sample sizes are tiny: these numbers show that the pipeline runs, not how often designs succeed.
+On an RTX 2080 SUPER (8 GB, Turing), batch size 1, fp32 with fallback kernels: RFD4 binder design fits up to about 530 residues in total (target plus binder), using 3.4 GB at 215 residues and 7.7 GB at 529, with roughly 1 minute per design at 190 residues and 7 minutes at 529. The AlphaFold2 check takes 5 to 55 seconds per design; ESMFold2-Fast through the API about 4 seconds per design (first target-set pilot). Sample sizes are tiny: these numbers show that the pipeline runs, not how often designs succeed.
 
 ## Licence
 
