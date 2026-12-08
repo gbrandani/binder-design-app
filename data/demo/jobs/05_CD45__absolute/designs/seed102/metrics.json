@@ -1,0 +1,32 @@
+{
+ "job": "05_CD45__absolute",
+ "design": "seed102",
+ "seed": 102,
+ "validator": "ESMFold2-Fast",
+ "metrics": {
+  "plddt_binder": 0.8573,
+  "binder_fold_rmsd": 0.294,
+  "binder_placement_rmsd": 43.14,
+  "target_rmsd": 1.796,
+  "ipae_mean": 29.353,
+  "ipae_min_pair": 25.547,
+  "ipsae_d0res": 0.0,
+  "ipsae_d0chn": 0.0,
+  "ipsae_d0dom": 0.0,
+  "iptm": 0.0535,
+  "ptm": 0.6023,
+  "epitope_recovery": 0.25,
+  "contact_residues_designed": 12,
+  "contact_residues_predicted": 15,
+  "binder_length": 146,
+  "hotspot_atoms_total": 7,
+  "hotspot_atoms_within_4p5_designed": 5,
+  "design_contact_target_atoms": 43,
+  "design_min_distance": 2.69
+ },
+ "generation": {
+  "wall_s": 102,
+  "gpu_peak_MiB": 3657,
+  "total_tokens": 234
+ }
+}

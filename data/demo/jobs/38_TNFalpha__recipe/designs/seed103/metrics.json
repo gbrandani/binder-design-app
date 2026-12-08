@@ -1,0 +1,32 @@
+{
+ "job": "38_TNFalpha__recipe",
+ "design": "seed103",
+ "seed": 103,
+ "validator": "ESMFold2-Fast",
+ "metrics": {
+  "plddt_binder": 0.7758,
+  "binder_fold_rmsd": 0.442,
+  "binder_placement_rmsd": 56.467,
+  "target_rmsd": 22.066,
+  "ipae_mean": 27.278,
+  "ipae_min_pair": 20.516,
+  "ipsae_d0res": 0.0,
+  "ipsae_d0chn": 0.0,
+  "ipsae_d0dom": 0.0,
+  "iptm": 0.7176,
+  "ptm": 0.8124,
+  "epitope_recovery": 0.0,
+  "contact_residues_designed": 20,
+  "contact_residues_predicted": 17,
+  "binder_length": 71,
+  "hotspot_atoms_total": 12,
+  "hotspot_atoms_within_4p5_designed": 5,
+  "design_contact_target_atoms": 57,
+  "design_min_distance": 2.84
+ },
+ "generation": {
+  "wall_s": 415,
+  "gpu_peak_MiB": 7282,
+  "total_tokens": 509
+ }
+}

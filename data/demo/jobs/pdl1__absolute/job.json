@@ -1,0 +1,106 @@
+{
+ "format_version": 1,
+ "id": "pdl1__absolute",
+ "kind": "demo",
+ "target": "pdl1",
+ "variant": "absolute",
+ "title": "PD-L1 (programmed cell death 1 ligand 1, CD274): Target given as backbone, absolute coordinates (the benchmark input as shipped)",
+ "recipe": {
+  "label": "Target given as backbone, absolute coordinates (the benchmark input as shipped)",
+  "atoms_given": "backbone atoms N, CA, C, O of every target residue",
+  "coordinates": "absolute: the target stays in the frame of the input",
+  "target_sequence_given": true,
+  "hotspots": "as in the benchmark input"
+ },
+ "inputs": {
+  "binder_length_range": "50-120",
+  "target_chains": [
+   {
+    "id": "B",
+    "residues": 115
+   }
+  ],
+  "hotspots": [
+   {
+    "chain": "B",
+    "res_id": 40,
+    "res_name": "TYR",
+    "atoms": [
+     "CG",
+     "OH"
+    ]
+   },
+   {
+    "chain": "B",
+    "res_id": 99,
+    "res_name": "MET",
+    "atoms": [
+     "CG",
+     "SD"
+    ]
+   },
+   {
+    "chain": "B",
+    "res_id": 107,
+    "res_name": "TYR",
+    "atoms": [
+     "CD2",
+     "OH"
+    ]
+   }
+  ],
+  "hotspot_atoms": 6,
+  "input_file_sha256": "ecbf0995d90836f1caeddcffd4aab28926dd4e3c98642e61c0921658004c209b",
+  "seeds": [
+   101,
+   102,
+   103,
+   104
+  ],
+  "designs_per_call": 1
+ },
+ "settings": {
+  "preset": "quickstart (no inline metrics, no torch.compile warm-up)",
+  "precision": "fp32",
+  "attention": "torch implementation",
+  "batch_size": 1,
+  "sampling_steps": 60,
+  "recycling": "180 trunk passes (schedule 5x6, 10x5, 5x4, 10x3, 20x2, 10x1)",
+  "source": "resolved configuration of the runs and docs/logbook/2026-12-08_target-set-plan.md, amendment 1"
+ },
+ "versions": {
+  "design_model": "RFD4-Proteina, clone commit db115afc6ebd",
+  "checkpoint_revision": "a06e2509c7033b010fc43614e9fd840303588502",
+  "checkpoint_sha256": "5b549dd61adb2f6c6b5cb95bda13f40f5e31556b4e6c755edc0ca6f011c68fb0",
+  "validator": "ESMFold2-Fast through the Biohub API, model name esmfold2-fast-2026-05, run 2026-12-08; one prediction per design, target and binder sequences as one complex, no MSA, no template"
+ },
+ "designs": [
+  {
+   "id": "seed101",
+   "seed": 101,
+   "binder_length": 113,
+   "path": "jobs/pdl1__absolute/designs/seed101"
+  },
+  {
+   "id": "seed102",
+   "seed": 102,
+   "binder_length": 89,
+   "path": "jobs/pdl1__absolute/designs/seed102"
+  },
+  {
+   "id": "seed103",
+   "seed": 103,
+   "binder_length": 71,
+   "path": "jobs/pdl1__absolute/designs/seed103"
+  },
+  {
+   "id": "seed104",
+   "seed": 104,
+   "binder_length": 104,
+   "path": "jobs/pdl1__absolute/designs/seed104"
+  }
+ ],
+ "failed_calls": [],
+ "rationale": null,
+ "demo_note": "Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo."
+}

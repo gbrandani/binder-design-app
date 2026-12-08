@@ -1,0 +1,9 @@
+{
+  "note": "Short identity text for the targets of the demo. DRAFT, not reviewed by the operator; no references and no structure identifiers yet (the benchmark's README does not name all of them; see docs/logbook/2026-12-08_target-set-plan.md). Names as in the design model's shipped benchmark inputs.",
+  "targets": {
+    "05_CD45": {"title": "CD45 (receptor-type tyrosine-protein phosphatase C, PTPRC)", "text": "A receptor-type protein tyrosine phosphatase on the surface of white blood cells. The demo uses the 88-residue fragment given in the benchmark input.", "pdb_ids": null, "references": []},
+    "pdl1": {"title": "PD-L1 (programmed cell death 1 ligand 1, CD274)", "text": "A cell-surface protein that binds the receptor PD-1 on T cells. The demo uses a 115-residue fragment of its extracellular domain (the target of the design model's own documentation example).", "pdb_ids": null, "references": []},
+    "29_BHRF1": {"title": "BHRF1 (Epstein-Barr virus Bcl-2 homolog)", "text": "A viral protein related to the human Bcl-2 family of cell-death regulators. The demo uses the 157-residue fragment given in the benchmark input.", "pdb_ids": null, "references": []},
+    "38_TNFalpha": {"title": "TNF-alpha (tumour necrosis factor alpha)", "text": "A signalling protein that acts as a trimer of three identical chains. The demo uses the trimer (3 x 146 residues), the largest target of the pilot.", "pdb_ids": null, "references": []}
+  }
+}

@@ -1,0 +1,32 @@
+{
+ "job": "29_BHRF1__absolute",
+ "design": "seed104",
+ "seed": 104,
+ "validator": "ESMFold2-Fast",
+ "metrics": {
+  "plddt_binder": 0.6536,
+  "binder_fold_rmsd": 1.544,
+  "binder_placement_rmsd": 49.448,
+  "target_rmsd": 1.285,
+  "ipae_mean": 25.448,
+  "ipae_min_pair": 14.328,
+  "ipsae_d0res": 0.0,
+  "ipsae_d0chn": 0.0,
+  "ipsae_d0dom": 0.0,
+  "iptm": 0.1043,
+  "ptm": 0.5426,
+  "epitope_recovery": 0.0,
+  "contact_residues_designed": 13,
+  "contact_residues_predicted": 9,
+  "binder_length": 111,
+  "hotspot_atoms_total": 23,
+  "hotspot_atoms_within_4p5_designed": 12,
+  "design_contact_target_atoms": 43,
+  "design_min_distance": 2.43
+ },
+ "generation": {
+  "wall_s": 126,
+  "gpu_peak_MiB": 3876,
+  "total_tokens": 268
+ }
+}

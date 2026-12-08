@@ -1,0 +1,32 @@
+{
+ "job": "pdl1__recipe",
+ "design": "seed102",
+ "seed": 102,
+ "validator": "ESMFold2-Fast",
+ "metrics": {
+  "plddt_binder": 0.8209,
+  "binder_fold_rmsd": 1.022,
+  "binder_placement_rmsd": 13.47,
+  "target_rmsd": 0.699,
+  "ipae_mean": 7.224,
+  "ipae_min_pair": 2.391,
+  "ipsae_d0res": 0.4068,
+  "ipsae_d0chn": 0.5508,
+  "ipsae_d0dom": 0.5439,
+  "iptm": 0.718,
+  "ptm": 0.8409,
+  "epitope_recovery": 0.812,
+  "contact_residues_designed": 16,
+  "contact_residues_predicted": 20,
+  "binder_length": 89,
+  "hotspot_atoms_total": 6,
+  "hotspot_atoms_within_4p5_designed": 4,
+  "design_contact_target_atoms": 51,
+  "design_min_distance": 1.86
+ },
+ "generation": {
+  "wall_s": 73,
+  "gpu_peak_MiB": 3317,
+  "total_tokens": 204
+ }
+}

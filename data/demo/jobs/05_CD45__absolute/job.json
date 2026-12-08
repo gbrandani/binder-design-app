@@ -1,0 +1,93 @@
+{
+ "format_version": 1,
+ "id": "05_CD45__absolute",
+ "kind": "demo",
+ "target": "05_CD45",
+ "variant": "absolute",
+ "title": "CD45 (receptor-type tyrosine-protein phosphatase C, PTPRC): Target given as backbone, absolute coordinates (the benchmark input as shipped)",
+ "recipe": {
+  "label": "Target given as backbone, absolute coordinates (the benchmark input as shipped)",
+  "atoms_given": "backbone atoms N, CA, C, O of every target residue",
+  "coordinates": "absolute: the target stays in the frame of the input",
+  "target_sequence_given": true,
+  "hotspots": "as in the benchmark input"
+ },
+ "inputs": {
+  "binder_length_range": "80-200",
+  "target_chains": [
+   {
+    "id": "B",
+    "residues": 88
+   }
+  ],
+  "hotspots": [
+   {
+    "chain": "B",
+    "res_id": 1,
+    "res_name": "PRO",
+    "atoms": [
+     "N",
+     "CA",
+     "C",
+     "O",
+     "CB",
+     "CG",
+     "CD"
+    ]
+   }
+  ],
+  "hotspot_atoms": 7,
+  "input_file_sha256": "58ff6e4f48496f15b20d71c49c3e447fb50713ada7084c06fe9715fbfa626249",
+  "seeds": [
+   101,
+   102,
+   103,
+   104
+  ],
+  "designs_per_call": 1
+ },
+ "settings": {
+  "preset": "quickstart (no inline metrics, no torch.compile warm-up)",
+  "precision": "fp32",
+  "attention": "torch implementation",
+  "batch_size": 1,
+  "sampling_steps": 60,
+  "recycling": "180 trunk passes (schedule 5x6, 10x5, 5x4, 10x3, 20x2, 10x1)",
+  "source": "resolved configuration of the runs and docs/logbook/2026-12-08_target-set-plan.md, amendment 1"
+ },
+ "versions": {
+  "design_model": "RFD4-Proteina, clone commit db115afc6ebd",
+  "checkpoint_revision": "a06e2509c7033b010fc43614e9fd840303588502",
+  "checkpoint_sha256": "5b549dd61adb2f6c6b5cb95bda13f40f5e31556b4e6c755edc0ca6f011c68fb0",
+  "validator": "ESMFold2-Fast through the Biohub API, model name esmfold2-fast-2026-05, run 2026-12-08; one prediction per design, target and binder sequences as one complex, no MSA, no template"
+ },
+ "designs": [
+  {
+   "id": "seed101",
+   "seed": 101,
+   "binder_length": 187,
+   "path": "jobs/05_CD45__absolute/designs/seed101"
+  },
+  {
+   "id": "seed102",
+   "seed": 102,
+   "binder_length": 146,
+   "path": "jobs/05_CD45__absolute/designs/seed102"
+  },
+  {
+   "id": "seed103",
+   "seed": 103,
+   "binder_length": 116,
+   "path": "jobs/05_CD45__absolute/designs/seed103"
+  },
+  {
+   "id": "seed104",
+   "seed": 104,
+   "binder_length": 172,
+   "path": "jobs/05_CD45__absolute/designs/seed104"
+  }
+ ],
+ "failed_calls": [],
+ "rationale": null,
+ "demo_note": "Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo."
+}

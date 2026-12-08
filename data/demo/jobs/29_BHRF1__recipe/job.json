@@ -1,0 +1,144 @@
+{
+ "format_version": 1,
+ "id": "29_BHRF1__recipe",
+ "kind": "demo",
+ "target": "29_BHRF1",
+ "variant": "recipe",
+ "title": "BHRF1 (Epstein-Barr virus Bcl-2 homolog): Target given as backbone, internal coordinates (the documented default)",
+ "recipe": {
+  "label": "Target given as backbone, internal coordinates (the documented default)",
+  "atoms_given": "backbone atoms N, CA, C, O of every target residue",
+  "coordinates": "internal: the target is given as one rigid group; its placement in the output is arbitrary",
+  "target_sequence_given": true,
+  "hotspots": "as in the benchmark input"
+ },
+ "inputs": {
+  "binder_length_range": "80-120",
+  "target_chains": [
+   {
+    "id": "B",
+    "residues": 157
+   }
+  ],
+  "hotspots": [
+   {
+    "chain": "B",
+    "res_id": 64,
+    "res_name": "PHE",
+    "atoms": [
+     "CG",
+     "CD1",
+     "CD2",
+     "CE1",
+     "CE2",
+     "CZ"
+    ]
+   },
+   {
+    "chain": "B",
+    "res_id": 73,
+    "res_name": "THR",
+    "atoms": [
+     "CB",
+     "OG1"
+    ]
+   },
+   {
+    "chain": "B",
+    "res_id": 76,
+    "res_name": "GLU",
+    "atoms": [
+     "CG",
+     "CD",
+     "OE1",
+     "OE2"
+    ]
+   },
+   {
+    "chain": "B",
+    "res_id": 81,
+    "res_name": "ASP",
+    "atoms": [
+     "CB",
+     "CG",
+     "OD1",
+     "OD2"
+    ]
+   },
+   {
+    "chain": "B",
+    "res_id": 84,
+    "res_name": "SER",
+    "atoms": [
+     "CB",
+     "OG"
+    ]
+   },
+   {
+    "chain": "B",
+    "res_id": 92,
+    "res_name": "ARG",
+    "atoms": [
+     "CD",
+     "NE",
+     "CZ",
+     "NH1",
+     "NH2"
+    ]
+   }
+  ],
+  "hotspot_atoms": 23,
+  "input_file_sha256": "4041202ca8d07da31e1fc89270e7f9f4ecc2f408425e891bd3f54c7cb7a80df7",
+  "seeds": [
+   101,
+   102,
+   103,
+   104
+  ],
+  "designs_per_call": 1
+ },
+ "settings": {
+  "preset": "quickstart (no inline metrics, no torch.compile warm-up)",
+  "precision": "fp32",
+  "attention": "torch implementation",
+  "batch_size": 1,
+  "sampling_steps": 60,
+  "recycling": "180 trunk passes (schedule 5x6, 10x5, 5x4, 10x3, 20x2, 10x1)",
+  "source": "resolved configuration of the runs and docs/logbook/2026-12-08_target-set-plan.md, amendment 1"
+ },
+ "versions": {
+  "design_model": "RFD4-Proteina, clone commit db115afc6ebd",
+  "checkpoint_revision": "a06e2509c7033b010fc43614e9fd840303588502",
+  "checkpoint_sha256": "5b549dd61adb2f6c6b5cb95bda13f40f5e31556b4e6c755edc0ca6f011c68fb0",
+  "validator": "ESMFold2-Fast through the Biohub API, model name esmfold2-fast-2026-05, run 2026-12-08; one prediction per design, target and binder sequences as one complex, no MSA, no template"
+ },
+ "designs": [
+  {
+   "id": "seed101",
+   "seed": 101,
+   "binder_length": 116,
+   "path": "jobs/29_BHRF1__recipe/designs/seed101"
+  },
+  {
+   "id": "seed102",
+   "seed": 102,
+   "binder_length": 102,
+   "path": "jobs/29_BHRF1__recipe/designs/seed102"
+  },
+  {
+   "id": "seed103",
+   "seed": 103,
+   "binder_length": 92,
+   "path": "jobs/29_BHRF1__recipe/designs/seed103"
+  },
+  {
+   "id": "seed104",
+   "seed": 104,
+   "binder_length": 111,
+   "path": "jobs/29_BHRF1__recipe/designs/seed104"
+  }
+ ],
+ "failed_calls": [],
+ "rationale": null,
+ "demo_note": "Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo."
+}

@@ -1,0 +1,295 @@
+{
+ "format_version": 1,
+ "kind": "demo",
+ "banner": "Demo. Nothing is computed here. The results shown are real outputs of earlier runs for four targets.",
+ "source": "S0 pilot of docs/logbook/2026-12-08_target-set-plan.md (generation) and 2026-12-08_s0-validation.md (ESMFold2-Fast)",
+ "validator": {
+  "name": "ESMFold2-Fast",
+  "model": "esmfold2-fast-2026-05",
+  "run": "2026-12-08"
+ },
+ "builder": {
+  "script": "server/tools/make_demo_data.py",
+  "script_sha256": "6e76f0323da688b69c560faf324f9b71ad560fa361787382132f014ad075a6fd"
+ },
+ "targets": [
+  {
+   "id": "05_CD45",
+   "title": "CD45 (receptor-type tyrosine-protein phosphatase C, PTPRC)",
+   "text": "A receptor-type protein tyrosine phosphatase on the surface of white blood cells. The demo uses the 88-residue fragment given in the benchmark input.",
+   "pdb_ids": null,
+   "references": [],
+   "text_status": "draft, not reviewed by the operator",
+   "binder_length_range": "80-200",
+   "chains": [
+    {
+     "id": "B",
+     "residues": 88
+    }
+   ],
+   "hotspots": [
+    {
+     "chain": "B",
+     "res_id": 1,
+     "res_name": "PRO",
+     "atoms": [
+      "N",
+      "CA",
+      "C",
+      "O",
+      "CB",
+      "CG",
+      "CD"
+     ]
+    }
+   ],
+   "hotspot_atoms": 7
+  },
+  {
+   "id": "pdl1",
+   "title": "PD-L1 (programmed cell death 1 ligand 1, CD274)",
+   "text": "A cell-surface protein that binds the receptor PD-1 on T cells. The demo uses a 115-residue fragment of its extracellular domain (the target of the design model's own documentation example).",
+   "pdb_ids": null,
+   "references": [],
+   "text_status": "draft, not reviewed by the operator",
+   "binder_length_range": "50-120",
+   "chains": [
+    {
+     "id": "B",
+     "residues": 115
+    }
+   ],
+   "hotspots": [
+    {
+     "chain": "B",
+     "res_id": 40,
+     "res_name": "TYR",
+     "atoms": [
+      "CG",
+      "OH"
+     ]
+    },
+    {
+     "chain": "B",
+     "res_id": 99,
+     "res_name": "MET",
+     "atoms": [
+      "CG",
+      "SD"
+     ]
+    },
+    {
+     "chain": "B",
+     "res_id": 107,
+     "res_name": "TYR",
+     "atoms": [
+      "CD2",
+      "OH"
+     ]
+    }
+   ],
+   "hotspot_atoms": 6
+  },
+  {
+   "id": "29_BHRF1",
+   "title": "BHRF1 (Epstein-Barr virus Bcl-2 homolog)",
+   "text": "A viral protein related to the human Bcl-2 family of cell-death regulators. The demo uses the 157-residue fragment given in the benchmark input.",
+   "pdb_ids": null,
+   "references": [],
+   "text_status": "draft, not reviewed by the operator",
+   "binder_length_range": "80-120",
+   "chains": [
+    {
+     "id": "B",
+     "residues": 157
+    }
+   ],
+   "hotspots": [
+    {
+     "chain": "B",
+     "res_id": 64,
+     "res_name": "PHE",
+     "atoms": [
+      "CG",
+      "CD1",
+      "CD2",
+      "CE1",
+      "CE2",
+      "CZ"
+     ]
+    },
+    {
+     "chain": "B",
+     "res_id": 73,
+     "res_name": "THR",
+     "atoms": [
+      "CB",
+      "OG1"
+     ]
+    },
+    {
+     "chain": "B",
+     "res_id": 76,
+     "res_name": "GLU",
+     "atoms": [
+      "CG",
+      "CD",
+      "OE1",
+      "OE2"
+     ]
+    },
+    {
+     "chain": "B",
+     "res_id": 81,
+     "res_name": "ASP",
+     "atoms": [
+      "CB",
+      "CG",
+      "OD1",
+      "OD2"
+     ]
+    },
+    {
+     "chain": "B",
+     "res_id": 84,
+     "res_name": "SER",
+     "atoms": [
+      "CB",
+      "OG"
+     ]
+    },
+    {
+     "chain": "B",
+     "res_id": 92,
+     "res_name": "ARG",
+     "atoms": [
+      "CD",
+      "NE",
+      "CZ",
+      "NH1",
+      "NH2"
+     ]
+    }
+   ],
+   "hotspot_atoms": 23
+  },
+  {
+   "id": "38_TNFalpha",
+   "title": "TNF-alpha (tumour necrosis factor alpha)",
+   "text": "A signalling protein that acts as a trimer of three identical chains. The demo uses the trimer (3 x 146 residues), the largest target of the pilot.",
+   "pdb_ids": null,
+   "references": [],
+   "text_status": "draft, not reviewed by the operator",
+   "binder_length_range": "50-120",
+   "chains": [
+    {
+     "id": "B",
+     "residues": 146
+    },
+    {
+     "id": "C",
+     "residues": 146
+    },
+    {
+     "id": "D",
+     "residues": 146
+    }
+   ],
+   "hotspots": [
+    {
+     "chain": "B",
+     "res_id": 102,
+     "res_name": "PRO",
+     "atoms": [
+      "N",
+      "CA",
+      "C",
+      "O",
+      "CB",
+      "CG",
+      "CD"
+     ]
+    },
+    {
+     "chain": "D",
+     "res_id": 62,
+     "res_name": "HIS",
+     "atoms": [
+      "CG",
+      "ND1",
+      "CD2",
+      "CE1",
+      "NE2"
+     ]
+    }
+   ],
+   "hotspot_atoms": 12
+  }
+ ],
+ "jobs": [
+  {
+   "id": "05_CD45__recipe",
+   "target": "05_CD45",
+   "variant": "recipe",
+   "n_designs": 4,
+   "n_failed_calls": 0,
+   "path": "jobs/05_CD45__recipe/job.json"
+  },
+  {
+   "id": "05_CD45__absolute",
+   "target": "05_CD45",
+   "variant": "absolute",
+   "n_designs": 4,
+   "n_failed_calls": 0,
+   "path": "jobs/05_CD45__absolute/job.json"
+  },
+  {
+   "id": "pdl1__recipe",
+   "target": "pdl1",
+   "variant": "recipe",
+   "n_designs": 4,
+   "n_failed_calls": 0,
+   "path": "jobs/pdl1__recipe/job.json"
+  },
+  {
+   "id": "pdl1__absolute",
+   "target": "pdl1",
+   "variant": "absolute",
+   "n_designs": 4,
+   "n_failed_calls": 0,
+   "path": "jobs/pdl1__absolute/job.json"
+  },
+  {
+   "id": "29_BHRF1__recipe",
+   "target": "29_BHRF1",
+   "variant": "recipe",
+   "n_designs": 4,
+   "n_failed_calls": 0,
+   "path": "jobs/29_BHRF1__recipe/job.json"
+  },
+  {
+   "id": "29_BHRF1__absolute",
+   "target": "29_BHRF1",
+   "variant": "absolute",
+   "n_designs": 4,
+   "n_failed_calls": 0,
+   "path": "jobs/29_BHRF1__absolute/job.json"
+  },
+  {
+   "id": "38_TNFalpha__recipe",
+   "target": "38_TNFalpha",
+   "variant": "recipe",
+   "n_designs": 2,
+   "n_failed_calls": 2,
+   "path": "jobs/38_TNFalpha__recipe/job.json"
+  },
+  {
+   "id": "38_TNFalpha__absolute",
+   "target": "38_TNFalpha",
+   "variant": "absolute",
+   "n_designs": 2,
+   "n_failed_calls": 2,
+   "path": "jobs/38_TNFalpha__absolute/job.json"
+  }
+ ]
+}
