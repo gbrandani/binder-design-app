@@ -10,7 +10,7 @@
  },
  "builder": {
   "script": "server/tools/make_demo_data.py",
-  "script_sha256": "6e76f0323da688b69c560faf324f9b71ad560fa361787382132f014ad075a6fd"
+  "script_sha256": "88c37039a976432cb062d9ac95f5d402eefe9d505b1f6e837c2124a2eafdd31a"
  },
  "targets": [
   {

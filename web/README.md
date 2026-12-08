@@ -1,0 +1,10 @@
+# web/: the page of the app
+
+A plain web page: HTML, CSS and JavaScript modules, no build step. The only library is 3Dmol.js (`vendor/3dmol/`, BSD-3-Clause, copied unchanged; see its README).
+
+- `index.html`, `css/style.css`, `config.json` (`backend: static`, `dataRoot`: the folder with the data to show).
+- `js/backend.js`: the only place that reads data (`StaticBackend`: files of a data folder). A later backend for the Python service must offer the same methods.
+- `js/main.js` router; `js/pages.js` Targets, Jobs, New job, Learn; `js/results.js` job page and design page; `js/viewer.js` 3D view; `js/plots.js` plots drawn as SVG; `js/common.js` shared pieces; `js/util.js` helpers, structure-file parsing and superposition.
+- Look at it locally: from the repository root run `python3 -m http.server 8000`, open `http://localhost:8000/web/index.html`. (Modules and data files need a web server; opening the file directly does not work.)
+- Tests: `node tests/browser_check.mjs <screenshot folder>` (headless Chrome, no packages), `node tests/superposition_check.mjs data/demo` (structure code against the stored metrics). See `docs/logbook/2026-12-08_web-page-m2.md`.
+- The page makes no request outside its own server (checked by the browser test) and has no dark theme yet.

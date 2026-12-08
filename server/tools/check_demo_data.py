@@ -27,6 +27,7 @@ def fail(msg):
     bad.append(msg)
 
 dic = {m["id"]: m for m in json.load(open(mpath))["metrics"]}
+same = open(os.path.join(demo, "metrics.json"), "rb").read() == open(mpath, "rb").read()
 allfiles = sorted(os.path.relpath(os.path.join(dp, f), demo) for dp, _, fs in os.walk(demo) for f in fs)
 sums = {}
 for line in open(os.path.join(demo, "SHA256SUMS")):
@@ -36,6 +37,7 @@ listed, present = set(sums), set(allfiles) - {"SHA256SUMS"}
 (ok if listed == present else fail)(f"SHA256SUMS lists the {len(present)} files of the folder" + ("" if listed == present else f" (differences: {sorted(listed ^ present)[:5]})"))
 mism = [f for f in sums if f in present and hashlib.sha256(open(os.path.join(demo, f), "rb").read()).hexdigest() != sums[f]]
 (ok if not mism else fail)("all checksums match" + ("" if not mism else f": {mism[:5]}"))
+(ok if same else fail)("metrics.json in the data folder is identical to the dictionary given")
 big = [f for f in allfiles if os.path.getsize(os.path.join(demo, f)) >= 10_000_000]
 (ok if not big else fail)("every file is below 10 MB" + ("" if not big else f": {big}"))
 

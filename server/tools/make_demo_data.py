@@ -10,7 +10,7 @@ Inputs (all produced earlier, see docs/logbook/2026-12-08_s0-pilot-generation.md
   s0_designs.tsv    per call: time, GPU memory, design-side numbers (hotspots touched, contacts)
   profile.tsv       failure profile of the 28 designs (esm_* columns are the ESMFold2-Fast metrics)
 
-Output: <out_dir>/ with index.json, jobs/<job>/job.json and jobs/<job>/designs/<design>/{design.pdb, sequence.json, metrics.json,
+Output: <out_dir>/ with index.json, metrics.json (copy of server/metrics.json), jobs/<job>/job.json and jobs/<job>/designs/<design>/{design.pdb, sequence.json, metrics.json,
 esmfold2.cif.gz, esmfold2.json, esmfold2_pae.u8}, and SHA256SUMS. A job is one target and one way of giving it (recipe = backbone as
 internal coordinates, absolute = backbone as absolute coordinates). Only ESMFold2-Fast numbers are used (the app's validator); the AF2
 results of the pilot stay in the logbook. Refuses to write into an existing <out_dir>.
@@ -186,6 +186,7 @@ tg = []
 for t, ti in target_info.items():
     tg.append(dict(id=t, title=targets_text[t]["title"], text=targets_text[t]["text"], pdb_ids=targets_text[t]["pdb_ids"], references=targets_text[t]["references"],
                    text_status="draft, not reviewed by the operator", **ti))
+copy(os.path.join(HERE, "..", "metrics.json"), "metrics.json")  # the metrics dictionary, so that the data folder is self-contained
 put("index.json", jdump(dict(format_version=1, kind="demo", banner="Demo. Nothing is computed here. The results shown are real outputs of earlier runs for four targets.",
                              source="S0 pilot of docs/logbook/2026-12-08_target-set-plan.md (generation) and 2026-12-08_s0-validation.md (ESMFold2-Fast)",
                              validator=dict(name="ESMFold2-Fast", model="esmfold2-fast-2026-05", run="2026-12-08"),

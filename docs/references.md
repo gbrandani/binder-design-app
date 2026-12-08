@@ -37,6 +37,10 @@ https://github.com/nrbennet/dl_binder_design: the Baker lab's AF2 initial-guess 
 
 **R10. Hugging Face documentation and forum, consulted 2026-12-03.** Listed with each finding in `logbook/2026-12-03_hosting-research.md`.
 
+## Front-end library
+
+**R11. 3Dmol.js 3.0.0** (Rego N, Koes D. *3Dmol.js: molecular visualization with WebGL.* Bioinformatics 31(8), 1322-1324, 2015). BSD-3-Clause; npm package `3dmol` 3.0.0, tarball sha256 `d1b5e401c24d97816c5d2d7b381b735ed5ada38cc1aae5a6e836a0d707ac953c`; the file `3Dmol-min.js` is vendored unchanged in `web/vendor/3dmol/` with its licence. The licences of the packages bundled inside it (pako, upng-js, iobuffer, netcdfjs) have not been checked individually `[open]`. The citation was written from memory and has not been checked against the journal `[unverified]`.
+
 ## Software environment (as installed 2026-12-02/03)
 
 Python 3.12.16, torch 2.14.1+cu126, numpy 2.5.5, atomworks 3.0.4, biotite 1.6.0 for RFD4 (full list: `env/rfd4-env-requirements.txt`); Python 3.11, jax 0.10.1, dm-haiku 0.0.17, colabdesign 1.1.1 for the AF2 check. Hardware: NVIDIA RTX 2080 SUPER 8192 MiB (Turing, compute capability 7.5), driver 580.178.04, Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic.

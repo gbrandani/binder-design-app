@@ -1,0 +1,257 @@
+// Click-through test of the web page in headless Chrome, with no packages: a small static server plus the Chrome DevTools protocol.
+// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|learn ...]
+// (the temporary Chrome profile is created below TMPDIR; CHROME_GL="<flags>" replaces the software-GL flags, e.g. to try the real GPU)
+// Checks per page what is on it; records every request (all must go to the local server), every console message and every failed request.
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const outDir = path.resolve(process.argv[2] || path.join(os.tmpdir(), "binder-shots"));
+fs.mkdirSync(outDir, { recursive: true });
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".pdb": "text/plain", ".u8": "application/octet-stream", ".gz": "application/gzip", ".md": "text/plain" };
+
+// ---- static server on the repository folder ----
+const requests = [];
+const server = http.createServer((req, res) => {
+  const p = decodeURIComponent(req.url.split("?")[0]);
+  const f = path.join(repo, p);
+  requests.push(p);
+  if (!f.startsWith(repo) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end("not found"); return; }
+  res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+// ---- Chrome ----
+const dbgPort = 9300 + Math.floor(Math.random() * 500);
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "chrome-profile-"));
+const chrome = spawn("google-chrome", ["--headless=new", `--remote-debugging-port=${dbgPort}`, `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check",
+  ...(process.env.CHROME_GL !== undefined ? process.env.CHROME_GL.split(" ").filter(Boolean) : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]), "--window-size=1400,1100", "about:blank"], { stdio: "ignore" });
+let wsUrl = null;
+for (let i = 0; i < 100 && !wsUrl; i++) {
+  try { const l = await (await fetch(`http://127.0.0.1:${dbgPort}/json/list`)).json(); wsUrl = (l.find((t) => t.type === "page") || {}).webSocketDebuggerUrl; } catch { /* not up yet */ }
+  if (!wsUrl) await new Promise((r) => setTimeout(r, 100));
+}
+if (!wsUrl) { console.log("FAIL could not start Chrome"); process.exit(2); }
+const ws = new WebSocket(wsUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let nextId = 1;
+const pending = new Map();
+const consoleMsgs = [], failedReq = [], extReq = [];
+ws.addEventListener("message", (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result); return; }
+  if (m.method === "Runtime.consoleAPICalled") consoleMsgs.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description ?? "").join(" ")}`);
+  else if (m.method === "Runtime.exceptionThrown") consoleMsgs.push("exception: " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  else if (m.method === "Log.entryAdded") consoleMsgs.push(`log-${m.params.entry.level}: ${m.params.entry.text} ${m.params.entry.url || ""}`);
+  else if (m.method === "Network.requestWillBeSent") { if (!m.params.request.url.startsWith(base) && !m.params.request.url.startsWith("blob:") && !m.params.request.url.startsWith("data:")) extReq.push(m.params.request.url); }
+  else if (m.method === "Network.responseReceived" && m.params.response.status >= 400) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
+});
+const send = (method, params = {}) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
+const evalJs = async (expr) => {
+  const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error("eval failed: " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text) + " in " + expr.slice(0, 80));
+  return r.result.value;
+};
+const waitFor = async (expr, what, ms = 15000) => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { try { if (await evalJs(`!!(${expr})`)) return; } catch { /* page still loading */ } await new Promise((r) => setTimeout(r, 100)); }
+  throw new Error("timeout waiting for: " + what);
+};
+if (process.env.TRACE_GL) { // diagnostic: report a stack trace whenever a draw call leaves a WebGL error behind
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) for (const fn of ["drawArrays", "drawElements"]) { const orig = C.prototype[fn]; C.prototype[fn] = function (...a) { const r = orig.apply(this, a); const e = this.getError(); if (e) console.warn("GLTRACE " + fn + " error " + e + "\\n" + new Error().stack); return r; }; }` });
+}
+await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 1400, height: 1100, deviceScaleFactor: 1, mobile: false });
+
+let bad = 0;
+const ok = (c, msg) => { console.log((c ? "ok   " : "FAIL ") + msg); if (!c) bad++; };
+const shot = async (name) => { const r = await send("Page.captureScreenshot", { format: "png" }); fs.writeFileSync(path.join(outDir, name + ".png"), Buffer.from(r.data, "base64")); };
+const note = (label) => { if (process.env.VERBOSE) console.log(`  [${label}] console messages so far: ${consoleMsgs.length}`); };
+const go = async (hash, readyExpr, what) => {
+  await send("Page.navigate", { url: `${base}/web/index.html${hash}` });
+  await waitFor(`document.readyState === 'complete'`, "load");
+  await waitFor(readyExpr, what);
+  note(`after loading ${hash}`);
+};
+const q = (sel) => `document.querySelectorAll(${JSON.stringify(sel)}).length`;
+// Counts pixels of a PNG (8 bit, RGB or RGBA, not interlaced) that satisfy a test on (r, g, b).
+function countPixels(png, test) {
+  let pos = 8, w = 0, hgt = 0, ct = 0; const idat = [];
+  while (pos < png.length) {
+    const len = png.readUInt32BE(pos), type = png.toString("ascii", pos + 4, pos + 8), body = png.subarray(pos + 8, pos + 8 + len);
+    if (type === "IHDR") { w = body.readUInt32BE(0); hgt = body.readUInt32BE(4); ct = body[9]; if (body[8] !== 8 || body[12] !== 0) throw new Error("unsupported PNG"); }
+    if (type === "IDAT") idat.push(body);
+    pos += 12 + len;
+  }
+  const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = zlib.inflateSync(Buffer.concat(idat)), out = Buffer.alloc(stride * hgt);
+  for (let y = 0; y < hgt; y++) {
+    const f = raw[y * (stride + 1)], row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+      let v = row[x];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      out[y * stride + x] = v & 255;
+    }
+  }
+  let n = 0;
+  for (let i = 0; i < w * hgt; i++) if (test(out[i * bpp], out[i * bpp + 1], out[i * bpp + 2])) n++;
+  return { n, total: w * hgt };
+}
+// screenshot of the 3D view only, as pixel counts
+const viewerPixels = async (test) => {
+  const r = await evalJs(`(() => { const e = document.querySelector('.viewer-canvas'); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; })()`);
+  await new Promise((res) => setTimeout(res, 400));
+  const shotData = await send("Page.captureScreenshot", { format: "png", clip: { ...r, scale: 1 } });
+  return countPixels(Buffer.from(shotData.data, "base64"), test);
+};
+const isOrange = (r, g, b) => r > 220 && g > 90 && g < 150 && b < 90;      // binder, #f47230
+const isAqua = (r, g, b) => g > 140 && g > r + 50 && b > r + 30 && b <= g + 10; // predicted binder, #00b894 (lit, so lighter)
+const isGrey = (r, g, b) => Math.abs(r - g) < 8 && Math.abs(g - b) < 8 && r > 100 && r < 215;  // target
+const isBlue = (r, g, b) => r < 80 && g > 90 && g < 170 && b > 190;        // hotspot, #257de0
+const settle = (ms = 800) => new Promise((r) => setTimeout(r, ms));
+// the app gives information, not verdicts: no page may call a design passed, best, top, recommended ... (the plain statement "good or bad" is allowed)
+const noVerdict = async (name) => {
+  const t = (await evalJs(`document.getElementById('app').innerText`)).replace(/good or bad/gi, "");
+  const m = t.match(/\b(pass|passed|success|successful|best|worst|top[- ]?(ranked|design)|recommended|promising|winner|reject(ed)?)\b/gi);
+  ok(!m, `${name}: no verdict words${m ? " (found: " + [...new Set(m)].join(", ") + ")" : ""}`);
+};
+const NMETRICS = JSON.parse(fs.readFileSync(path.join(repo, "server", "metrics.json"), "utf8")).metrics.length;
+const only = process.argv.slice(3);
+const want = (n) => !only.length || only.includes(n);
+
+try {
+  if (want("targets")) {
+    await go("#/targets", `${q(".card.target")} >= 5`, "targets");
+    ok((await evalJs(`${q(".card.target:not(.disabled)")}`)) === 4, "Targets: four target cards plus the disabled 'bring your own' card");
+    ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Demo. Nothing is computed here."), "banner text from the data");
+    await noVerdict("targets");
+    await shot("01-targets");
+  }
+  if (want("jobs")) {
+    await go("#/jobs", `${q("table.designs tbody tr")} >= 8`, "jobs");
+    ok((await evalJs(q("table.designs tbody tr"))) === 8, "Jobs: eight pre-computed jobs listed");
+    await noVerdict("jobs");
+    await shot("02-jobs");
+  }
+  if (want("job")) {
+    await go("#/job/pdl1__recipe", `${q("table.designs tbody tr")} === 4 && document.querySelector('.viewer-canvas canvas')`, "job page");
+    ok((await evalJs(q("table.designs tbody tr"))) === 4, "Job page: four designs in the table (PD-L1, recipe)");
+    ok((await evalJs(q("svg.plot:not(.strips) .hit"))) === 4, "scatter plot: one hit area per design");
+    ok((await evalJs(q("svg.strips .hit"))) === 4 * 10, "strip plots: one dot per design for each of the 10 default columns");
+    await settle(1500);
+    note("viewer first drawn");
+    if (process.env.EVAL) {
+      const before = consoleMsgs.length;
+      const result = await evalJs(`(async () => { const v = document.querySelector('.viewer-canvas').v3d; ${process.env.EVAL} })()`);
+      await settle(600);
+      console.log(`  EVAL result: ${JSON.stringify(result)}; new console messages: ${consoleMsgs.length - before}`);
+    }
+    ok((await evalJs(`document.querySelector('.viewer-status').textContent`)) === "", "3D viewer started without a message");
+    ok((await evalJs(`document.querySelector('.error')`)) == null, "no error message on the page");
+    const nAtoms = (await (await fetch(`${base}/data/demo/jobs/pdl1__recipe/designs/seed101/design.pdb`)).text()).split("\n").filter((l) => l.startsWith("ATOM")).length;
+    await waitFor(`document.querySelector('.viewer-canvas').dataset.atoms`, "scene built");
+    ok((await evalJs(`Number(document.querySelector('.viewer-canvas').dataset.atoms)`)) === nAtoms, `3D scene holds all ${nAtoms} atoms of the design file`);
+    const px = { orange: await viewerPixels(isOrange), grey: await viewerPixels(isGrey), blue: await viewerPixels(isBlue) };
+    ok(px.orange.n > 300 && px.grey.n > 300 && px.blue.n > 30, `3D view shows binder (orange ${px.orange.n} px), target (grey ${px.grey.n} px) and hotspot (blue ${px.blue.n} px)`);
+    await noVerdict("job page");
+    await shot("03-job-pdl1-recipe");
+    // sorting
+    const firstBefore = await evalJs(`document.querySelector('table.designs tbody tr').dataset.design`);
+    await evalJs(`[...document.querySelectorAll('.th-btn')].find((b) => b.textContent.startsWith('Mean interface PAE')).click()`);
+    const sortedIds = await evalJs(`[...document.querySelectorAll('table.designs tbody tr')].map((r) => r.dataset.design)`);
+    const sortedVals = await evalJs(`(() => { const th = [...document.querySelectorAll('table.designs thead th')]; const i = th.findIndex((x) => x.textContent.startsWith('Mean interface PAE')); return [...document.querySelectorAll('table.designs tbody tr')].map((r) => parseFloat(r.children[i].textContent)); })()`);
+    ok(sortedVals.every((v, i) => i === 0 || v >= sortedVals[i - 1]), `sorting by mean interface PAE ascending: ${sortedVals.join(", ")} (order ${sortedIds.join(", ")}; first before: ${firstBefore})`);
+    // selection by clicking a row
+    await evalJs(`document.querySelectorAll('table.designs tbody tr')[2].click()`);
+    const sel = await evalJs(`document.querySelector('table.designs tbody tr[aria-selected=true]').dataset.design`);
+    ok(sel === sortedIds[2], `clicking a row selects it (${sel})`);
+    ok((await evalJs(`document.querySelector('.job-side .card h3').textContent`)).includes(sel), "the side panel names the selected design");
+    note("row clicked");
+    // viewer options
+    await evalJs(`[...document.querySelectorAll('.viewer-controls input')].find((i) => i.parentElement.textContent.includes('predicted complex')).click()`);
+    await settle(2500);
+    note("predicted on");
+    ok((await evalJs(`document.querySelector('.viewer-status').textContent`)) === "", "predicted complex placed and drawn without a message");
+    ok((await evalJs(`document.querySelector('.legend').textContent`)).includes("predicted binder"), "legend lists the predicted binder");
+    ok((await evalJs(`document.querySelector('.error')`)) == null, "no error message after switching the prediction on");
+    const aq = await viewerPixels(isAqua);
+    ok(aq.n > 150, `predicted binder drawn in aqua (${aq.n} px)`);
+    await evalJs(`[...document.querySelectorAll('.viewer-controls input')].find((i) => i.parentElement.textContent.includes('contact residues')).click()`);
+    await settle(1200);
+    note("contacts on");
+    await shot("04-job-viewer-predicted-contacts");
+    // shortlist survives a reload
+    await evalJs(`document.querySelector('table.designs tbody tr input[type=checkbox]').click()`);
+    ok((await evalJs(`Object.keys(JSON.parse(localStorage.getItem('binder-design-demo:shortlist:pdl1__recipe') || '{}')).length`)) === 1, "shortlist: one design stored in the browser");
+    await go("#/job/pdl1__recipe", `${q("table.designs tbody tr")} === 4`, "reload");
+    ok((await evalJs(q("table.designs tbody tr input:checked"))) === 1, "shortlist kept after reload");
+    await evalJs(`localStorage.clear()`);
+    // column chooser
+    await evalJs(`(() => { const cb = [...document.querySelectorAll('.columns input')].find((i) => i.parentElement.textContent.includes('Contact residues (prediction)')); cb.click(); })()`);
+    ok((await evalJs(q("table.designs thead th"))) === 2 + 11, "column chooser adds one column");
+  }
+  if (want("failed")) {
+    await go("#/job/38_TNFalpha__recipe", `${q("table.designs tbody tr")} === 2`, "tnf job");
+    ok((await evalJs(`document.body.innerText`)).includes("2 of 4 calls produced no design"), "TNF-alpha: the two failed calls are shown with their reason");
+    ok((await evalJs(`document.body.innerText`)).includes("CUDA out-of-memory"), "the reason names the out-of-memory error");
+  }
+  if (want("design")) {
+    await go("#/job/pdl1__recipe/seed104", `${q("canvas.pae")} === 1 && ${q("table.metrics tbody tr")} === ${NMETRICS}`, "design page");
+    ok((await evalJs(q("table.metrics tbody tr"))) === NMETRICS, `Design page: all ${NMETRICS} metrics of the dictionary listed with explanations`);
+    ok((await evalJs(`document.querySelector('canvas.pae').width`)) === (await evalJs(`document.querySelectorAll('.seq .aa').length`)), "PAE matrix size equals the number of residues in the sequence strips");
+    const nonblank = await evalJs(`(() => { const c = document.querySelector('canvas.pae'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] !== 255 || d[i + 1] !== 255 || d[i + 2] !== 255) n++; return n / (d.length / 4); })()`);
+    ok(nonblank > 0.99, `PAE canvas fully painted (${(nonblank * 100).toFixed(1)} % of pixels)`);
+    await evalJs(`(() => { const e = document.querySelector('canvas.pae'); const r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + 10, clientY: r.top + 10, bubbles: true })); })()`);
+    ok(!(await evalJs(`document.querySelector('.tip').hidden`)), "hovering the PAE matrix shows a tooltip");
+    await settle(1500);
+    await noVerdict("design page");
+    await shot("05-design-pdl1-seed104");
+  }
+  if (want("new")) {
+    await go("#/new?target=38_TNFalpha", `${q(".new-grid .seq")} === 3 && document.querySelector('.viewer-canvas canvas')`, "new job page");
+    ok((await evalJs(q(".new-grid .seq"))) === 3, "New job: three sequence strips for the TNF-alpha trimer");
+    ok((await evalJs(`document.body.innerText`)).includes("2 of 4 calls ran out of GPU memory"), "New job: measured memory failure is stated");
+    await settle(1500);
+    await noVerdict("new job page");
+    await shot("06-new-job-tnf");
+    await evalJs(`(() => { const i = [...document.querySelectorAll('.step input[type=text]')].find((x) => x.value === '50-120'); i.value = '60-90'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    ok((await evalJs(`document.querySelector('.notice') && document.querySelector('.notice').textContent`)).includes('you typed "60-90"'), "typed length differing from the pre-computed job is reported");
+    await evalJs(`document.querySelector('a.button.primary').click()`);
+    await waitFor(`location.hash === '#/job/38_TNFalpha__recipe'`, "navigate to the job");
+    ok(true, "the submit button opens the pre-computed job");
+  }
+  if (want("learn")) {
+    await go("#/learn", `${q("article.metric")} === ${NMETRICS}`, "learn");
+    ok((await evalJs(q("article.metric"))) === NMETRICS, `Learn: ${NMETRICS} metrics explained`);
+    await noVerdict("learn page");
+    await shot("07-learn");
+  }
+  // whole-session checks
+  ok(extReq.length === 0, "no request left the local server" + (extReq.length ? ": " + [...new Set(extReq)].join(", ") : ""));
+  ok(failedReq.length === 0, "no request failed" + (failedReq.length ? ": " + failedReq.join(", ") : ""));
+  const bad2 = consoleMsgs.filter((m) => !m.startsWith("debug") && !m.startsWith("info"));
+  ok(bad2.length === 0, "console is free of warnings and errors" + (bad2.length ? ":\n    " + [...new Set(bad2)].slice(0, 8).join("\n    ") : ""));
+} catch (e) {
+  console.log("FAIL " + e.message);
+  if (consoleMsgs.length) console.log("  console during the run:\n    " + [...new Set(consoleMsgs)].slice(0, 10).join("\n    "));
+  if (failedReq.length) console.log("  failed requests: " + failedReq.join(", "));
+  try { console.log("  page state: " + JSON.stringify(await evalJs(`({ hash: location.hash, threeDmol: typeof window.$3Dmol, viewerHtml: (document.querySelector('.viewer-canvas') || {}).innerHTML?.slice(0, 300), status: (document.querySelector('.viewer-status') || {}).textContent, h1: (document.querySelector('h1') || {}).textContent })`))); } catch { /* page not available */ }
+  bad++;
+  try { await shot("failure"); } catch { /* ignore */ }
+}
+if (consoleMsgs.length) console.log("console messages seen:\n    " + [...new Set(consoleMsgs)].join("\n    "));
+console.log(`${bad} problems; ${requests.length} requests served; screenshots in ${outDir}`);
+ws.close(); server.close();
+const exited = new Promise((r) => chrome.on("exit", r));
+chrome.kill();
+await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { console.log("note: could not remove the temporary Chrome profile " + profile); }
+process.exit(bad ? 1 : 0);
