@@ -118,3 +118,8 @@ canvas.pae { width: min(520px, 100%); aspect-ratio: 1; image-rendering: pixelate
 .steps .step { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 4px 16px 12px; margin: 12px 0; }
 .steps .step > h2 { margin-top: 10px; }
 article.metric h3 { margin-bottom: 2px; }
+
+/* shown only if the page has not replaced it within 3 s (e.g. opened as a file) */
+.start-help { opacity: 0; animation: show-late 0s 3s forwards; }
+.start-help pre { background: #f0f0f0; padding: 8px 12px; border-radius: 4px; overflow-x: auto; }
+@keyframes show-late { to { opacity: 1; } }

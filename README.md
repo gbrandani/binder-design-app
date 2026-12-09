@@ -4,6 +4,8 @@ Web app and reproducible pipeline for designing protein binders with RFD4-Protei
 
 **Status: early development.** The pipeline has been run and measured on a single 8 GB GPU; the page of the app exists as a demo that reads pre-computed results; the Python service does not exist yet. Nothing here is deployed.
 
+**See the demo page on your computer.** In a terminal, in this folder: `python3 -m http.server 8000`, then open `http://localhost:8000/` in a browser (it forwards to `web/index.html`). Do not double-click `index.html`: opened as a file the browser blocks the scripts and the page stays empty (the page then says so after a few seconds). Stop the server with Ctrl+C.
+
 ## What this repository is for
 
 1. **A pipeline** that takes a target structure and a hotspot, designs binders with [RFD4-Proteina](https://github.com/RosettaCommons/RFD4-Proteina), and checks each design with an independent structure predictor: ESMFold2-Fast through the Biohub API (the validator of the app) or, as a backup, AlphaFold2 (target as template, initial guess from the design, single sequence, no MSA, after Bennett et al. 2023). Every design is kept and reported with continuous metrics; there is no pass/fail verdict.

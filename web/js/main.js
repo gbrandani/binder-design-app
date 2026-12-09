@@ -61,7 +61,8 @@ async function start() {
     await route();
   } catch (e) {
     console.error(e);
-    document.getElementById("app").replaceChildren(h("div", { class: "card error", role: "alert" }, h("h1", {}, "The page could not start"), h("p", {}, e.message)));
+    document.getElementById("app").replaceChildren(h("div", { class: "card error", role: "alert" }, h("h1", {}, "The page could not start"), h("p", {}, e.message),
+      h("p", {}, "Most likely the page is not served from the repository folder. Stop the web server, start it again in the folder that contains ", h("code", {}, "web/"), " and ", h("code", {}, "data/"), " (", h("code", {}, "python3 -m http.server 8000"), "), and open ", h("code", {}, "http://localhost:8000/web/index.html"), ".")));
   }
 }
 start();

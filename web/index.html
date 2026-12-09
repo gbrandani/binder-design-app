@@ -15,7 +15,17 @@
     <a class="brand" href="#/targets">Binder design</a>
     <nav id="nav" aria-label="main"></nav>
   </header>
-  <main id="app"><noscript>This page needs JavaScript.</noscript></main>
+  <main id="app">
+    <noscript>This page needs JavaScript.</noscript>
+    <!-- Removed by the page as soon as it starts. It becomes visible only after 3 s, i.e. if the page did not start. -->
+    <div class="card start-help" role="note">
+      <h1>The page has not started</h1>
+      <p>If you see this text for more than a few seconds, the browser blocked the scripts. This happens when <code>index.html</code> is opened as a file (the address starts with <code>file://</code>): browsers do not allow modules and data files to load that way.</p>
+      <p>Open the page through a small web server instead. In a terminal, in the repository folder (the one that contains <code>web/</code> and <code>data/</code>):</p>
+      <pre>python3 -m http.server 8000</pre>
+      <p>then open <code>http://localhost:8000/web/index.html</code> in the browser. Leave the terminal open while you use the page.</p>
+    </div>
+  </main>
   <footer class="foot">Everything on this page is computed in your browser from files; no data are sent anywhere. 3D view: 3Dmol.js (BSD-3-Clause).</footer>
 </body>
 </html>

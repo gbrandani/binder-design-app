@@ -1,5 +1,5 @@
 // Click-through test of the web page in headless Chrome, with no packages: a small static server plus the Chrome DevTools protocol.
-// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|learn ...]
+// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|learn|start ...]
 // (the temporary Chrome profile is created below TMPDIR; CHROME_GL="<flags>" replaces the software-GL flags, e.g. to try the real GPU)
 // Checks per page what is on it; records every request (all must go to the local server), every console message and every failed request.
 import http from "node:http";
@@ -15,16 +15,18 @@ const outDir = path.resolve(process.argv[2] || path.join(os.tmpdir(), "binder-sh
 fs.mkdirSync(outDir, { recursive: true });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".pdb": "text/plain", ".u8": "application/octet-stream", ".gz": "application/gzip", ".md": "text/plain" };
 
-// ---- static server on the repository folder ----
+// ---- static server on a folder (like `python3 -m http.server`: a folder URL serves its index.html) ----
 const requests = [];
-const server = http.createServer((req, res) => {
+const makeServer = (root, log) => http.createServer((req, res) => {
   const p = decodeURIComponent(req.url.split("?")[0]);
-  const f = path.join(repo, p);
-  requests.push(p);
-  if (!f.startsWith(repo) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end("not found"); return; }
+  let f = path.join(root, p);
+  if (log) log.push(p);
+  if (f.startsWith(root) && fs.existsSync(f) && fs.statSync(f).isDirectory() && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html");
+  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end("not found"); return; }
   res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" });
   fs.createReadStream(f).pipe(res);
 });
+const server = makeServer(repo, requests);
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
@@ -132,6 +134,7 @@ try {
     await go("#/targets", `${q(".card.target")} >= 5`, "targets");
     ok((await evalJs(`${q(".card.target:not(.disabled)")}`)) === 4, "Targets: four target cards plus the disabled 'bring your own' card");
     ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Demo. Nothing is computed here."), "banner text from the data");
+    ok((await evalJs(`document.querySelector('.start-help')`)) == null, "the 'page has not started' help is gone once the page runs");
     await noVerdict("targets");
     await shot("01-targets");
   }
@@ -239,6 +242,29 @@ try {
   ok(failedReq.length === 0, "no request failed" + (failedReq.length ? ": " + failedReq.join(", ") : ""));
   const bad2 = consoleMsgs.filter((m) => !m.startsWith("debug") && !m.startsWith("info"));
   ok(bad2.length === 0, "console is free of warnings and errors" + (bad2.length ? ":\n    " + [...new Set(bad2)].slice(0, 8).join("\n    ") : ""));
+  // ways of starting the page that go wrong (run last: they leave errors in the console on purpose)
+  if (want("start")) {
+    // (a) opened as a file: scripts are blocked, so the explanation must appear
+    await send("Page.navigate", { url: `file://${repo}/web/index.html` });
+    await waitFor(`document.readyState === 'complete'`, "file load");
+    await settle(3600);
+    const sh = await evalJs(`(() => { const e = document.querySelector('.start-help'); return e ? { opacity: getComputedStyle(e).opacity, text: e.innerText } : null; })()`);
+    ok(sh && sh.opacity === "1" && sh.text.includes("python3 -m http.server 8000") && sh.text.includes("file://"), "opened as a file: the page explains why it is empty and how to start it");
+    await shot("08-opened-as-file");
+    // (b) the repository root opens the page
+    await send("Page.navigate", { url: `${base}/` });
+    await waitFor(`location.pathname === '/web/index.html' && ${q(".card.target")} >= 5`, "redirect from the repository root");
+    ok(true, "the repository root redirects to web/index.html and the page starts");
+    // (c) a server started inside web/ cannot see data/: the error must say what to do
+    const inner = makeServer(path.join(repo, "web"));
+    await new Promise((r) => inner.listen(0, "127.0.0.1", r));
+    await send("Page.navigate", { url: `http://127.0.0.1:${inner.address().port}/index.html` });
+    await waitFor(`document.querySelector('.card.error h1')`, "start error");
+    const t = await evalJs(`document.querySelector('.card.error').innerText`);
+    ok(t.includes("The page could not start") && t.includes("python3 -m http.server 8000") && t.includes("web/"), "server started inside web/: the error says to start it in the repository folder");
+    await shot("09-server-inside-web");
+    inner.close();
+  }
 } catch (e) {
   console.log("FAIL " + e.message);
   if (consoleMsgs.length) console.log("  console during the run:\n    " + [...new Set(consoleMsgs)].slice(0, 10).join("\n    "));
