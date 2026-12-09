@@ -4,7 +4,6 @@ question: Are my data sent anywhere?
 topic: This page
 also: privacy; does the page upload my sequences; does anything leave my computer; is my shortlist stored on a server; tracking and cookies
 keywords: privacy; upload; send; server; data; local storage; sequences
-source: this page; browser test of the demo
 status: draft
 see: shortlist, why-second-predictor
 ---

@@ -11,6 +11,7 @@ One file per piece of work, named `YYYY-MM-DD_short-title.md`. The logbook exist
 - **Retroactive entries** (written after the fact from logs, saved scripts and the working session) say so at the top. Anything that could not be reconstructed is listed under "Gaps".
 - **Mistakes and dead ends are recorded**, with how they were found and fixed.
 - **Paths.** Entries dated before 2026-12-03 name the first folder layout of the machine (`/media/brandani/data/rfd4`, `.../rfd3`, `.../af2`, and the RFD4 code at `.../rfd4/src`). On 2026-12-03 these became `/media/brandani/data/tools/<tool>` (environment, weights, runs) and `/media/brandani/data/third_party/<name>` (code of other projects, pinned to a commit); see the entry of that day. Old entries are not rewritten.
+- **Sources.** A measurement is recorded here with the command or script and the files it used. Which statement of the app or of a page rests on which source or measurement, and how far it was checked, is kept outside this repository, in the operator's project folder (rule of the operator, 2026-12-09); a statement of fact in an entry should still name where it comes from (`R<n>` of `docs/references.md`, a file, or another entry) or say `our reading` or `not checked`.
 - **Never record** secrets (keys, tokens, passwords) or personal data.
 
 ## Entry template
@@ -55,3 +56,4 @@ Date, machine, retroactive or live.
 | 2026-12-08 | [Build step M2: the page of the app with the static backend; tests and the problems they found](2026-12-08_web-page-m2.md) |
 | 2026-12-09 | [Help notes (question-sized pages) and word-matching search: pilot; the page that stayed empty when opened as a file](2026-12-09_help-search-pilot.md) |
 | 2026-12-09 | [M4 step 1 (in progress): a design from any uploaded target; the numbering trap and the reader that refuses real PDB files](2026-12-09_job-runner-step1.md) |
+| 2026-12-09 | [Which atoms of a chosen residue should be flagged as hotspots: what the sources say, four measurements, a discrepancy found](2026-12-09_hotspot-atoms.md) |

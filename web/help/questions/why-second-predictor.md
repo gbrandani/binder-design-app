@@ -4,7 +4,7 @@ question: Why are the designs checked with ESMFold2, and what does it get as inp
 topic: Checking designs
 also: what is the validator; what is refolding or self-consistency; does the validator see the designed structure; why not trust the design model itself; which program predicts the complex
 keywords: ESMFold2; validator; refolding; self-consistency; predictor; AlphaFold2; Biohub; template
-source: RFD4 note, section 10; Learn page
+refs: R5; R13
 status: draft
 see: design-vs-prediction, score-is-not-proof
 ---

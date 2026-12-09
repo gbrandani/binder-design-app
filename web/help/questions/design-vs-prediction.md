@@ -4,7 +4,6 @@ question: What is the difference between the designed structure and the predicte
 topic: Checking designs
 also: why are there two binders in the viewer; how are the two structures overlaid; what is compared in placement RMSD; is the predicted complex placed on the designed target
 keywords: designed; predicted; superposition; overlay; RMSD; placement; fold
-source: this page; Learn page (metrics)
 status: draft
 see: metric-binder_placement_rmsd, metric-binder_fold_rmsd, metric-target_rmsd, why-second-predictor
 ---

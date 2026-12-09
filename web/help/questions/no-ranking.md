@@ -4,7 +4,6 @@ question: Why does the page not tell me which design is best?
 topic: This page
 also: which design should I choose; why is there no score or ranking; is there a pass or fail threshold; why are all designs shown even bad ones; can I sort the designs
 keywords: best; ranking; threshold; pass; fail; verdict; sort; filter; choose
-source: specification of the app; Learn page
 status: draft
 see: score-is-not-proof
 ---

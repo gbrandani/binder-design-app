@@ -16,7 +16,10 @@ async function load(app) {
   return cache;
 }
 
-const statusLine = (n) => n.status === "draft" ? "Draft: written from the source named here and not yet reviewed." : "Reviewed.";
+const statusLine = (n) => n.status === "draft" ? "Draft: not yet reviewed." : "Reviewed.";
+
+// A source is an entry of docs/references.md (R1, R2 ...); it is shown as a link to the paper or the documentation.
+const refItem = (r) => h("li", {}, r.url ? h("a", { href: r.url, target: "_blank", rel: "noopener" }, `${r.id}: ${r.label}`) : `${r.id}: ${r.label}`);
 
 export async function helpPage(app, id, query) {
   const { help, index, byId } = await load(app);
@@ -62,7 +65,7 @@ export async function helpPage(app, id, query) {
       h("p", {}, h("strong", {}, "It cannot: "), "find a note through a word the note does not contain (\"big\" will not find a note that says \"size\" unless the note lists both), notice a spelling mistake, take word order or meaning into account, or tell you that no note answers your question: with common words it always offers something, so read the found words."),
       h("p", {}, "Nothing you type leaves your browser.")),
     h("h2", {}, "All questions"),
-    h("p", { class: "muted" }, `${help.notes.length} notes; ${drafts} of them are drafts (written from the source named on the note, not yet reviewed).`),
+    h("p", { class: "muted" }, `${help.notes.length} notes; ${drafts} of them are drafts (not yet reviewed).`),
     ...topics.flatMap((t) => [h("h3", {}, t), h("ul", { class: "help-all" }, ...help.notes.filter((n) => n.topic === t).map((n) => h("li", {}, h("a", { href: `#/help/${encodeURIComponent(n.id)}` }, n.question))))]));
 }
 
@@ -74,8 +77,9 @@ function notePage(byId, id) {
   return h("div", { class: "help-note" },
     h("p", {}, h("a", { href: "#/help" }, "← Help")),
     h("h1", {}, n.question),
-    h("p", { class: "muted" }, `${n.topic} · ${statusLine(n)} Source: ${n.source}.`),
+    h("p", { class: "muted" }, `${n.topic} · ${statusLine(n)}`),
     h("div", { class: "card" }, ...renderMarkdown(n.body, titleOf)),
+    ...(n.refs.length ? [h("h2", {}, "Sources"), h("ul", { class: "help-refs" }, ...n.refs.map(refItem))] : []),
     ...(n.learn ? [h("p", {}, "This metric is also listed with all others on the ", h("a", { href: `#/learn/${n.learn}` }, "Learn page"), ".")] : []),
     ...(related.length ? [h("h2", {}, "Related questions"), h("ul", {}, ...related.map((i) => h("li", {}, h("a", { href: `#/help/${encodeURIComponent(i)}` }, byId.get(i).question))))] : []));
 }

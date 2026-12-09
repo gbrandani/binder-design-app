@@ -11,8 +11,9 @@ Standard library only. Run from anywhere:
   python3 server/tools/build_help.py --check    # exit 1 if help.json is not what the sources give, or a source is invalid
 
 The checks are the rules of the format (required fields, unique ids, id = file name, 'see' targets exist,
-a note is question-sized). They do not check that an answer is true: that is the job of the reviewer
-(every page carries its status and its source).
+a note is question-sized, every R-number in 'refs' is an entry of docs/references.md). They do not check that
+an answer is true: that is the job of the reviewer (every page carries its status). Which statement rests on
+which source, and how far it was checked, is kept outside this repository, in the operator's project folder.
 """
 import hashlib
 import json
@@ -24,10 +25,11 @@ REPO = Path(__file__).resolve().parents[2]
 QDIR = REPO / "web" / "help" / "questions"
 METRICS = REPO / "server" / "metrics.json"
 OUT = REPO / "web" / "help" / "help.json"
+REFERENCES = REPO / "docs" / "references.md"
 
-REQUIRED = ["id", "question", "topic", "also", "keywords", "source", "status"]
-OPTIONAL = ["see"]
-LISTS = {"also", "keywords"}          # separated by ';'
+REQUIRED = ["id", "question", "topic", "also", "keywords", "status"]
+OPTIONAL = ["see", "refs"]
+LISTS = {"also", "keywords", "refs"}   # separated by ';'
 STATUSES = {"draft", "reviewed"}
 MAX_WORDS = 300                        # a note is question-sized
 MAX_SHORT_WORDS = 90                   # the first paragraph is the short answer
@@ -38,7 +40,46 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def parse_page(path, problems):
+def read_references():
+    """{'R1': {'label': 'RFD4-Proteina, code and documentation', 'url': 'https://github.com/...'}, ...} from docs/references.md.
+    An entry starts with a line '**R<n>. title**'; its link is the first http(s) address in the entry, or, if there is none,
+    https://doi.org/ followed by the first 'DOI 10.xxxx/...' of the entry (no link if it has neither)."""
+    found, cur, doi = {}, None, {}
+    for ln in REFERENCES.read_text(encoding="utf-8").split("\n"):
+        m = re.match(r"^\*\*(R\d+)\.\s+(.+?)\*\*", ln)
+        if m:
+            cur = m.group(1)
+            found[cur] = {"label": m.group(2).replace("`", "").strip().rstrip("."), "url": ""}
+            doi[cur] = ""
+        elif ln.startswith("#") or not ln.strip():
+            cur = None
+        if cur and not found[cur]["url"]:
+            u = re.search(r"https?://[^\s`)>\]]+", ln)
+            if u:
+                found[cur]["url"] = u.group(0).rstrip(".,;:")
+        if cur and not doi[cur]:
+            d = re.search(r"DOI\s+(10\.\d{4,9}/[^\s`,;)]+)", ln)
+            if d:
+                doi[cur] = d.group(1).rstrip(".")
+    for k, v in found.items():
+        if not v["url"] and doi[k]:
+            v["url"] = "https://doi.org/" + doi[k]
+    return found
+
+
+def resolve_refs(page, items, references, problems):
+    """'refs' lists the sources a page draws on, as R-numbers of docs/references.md (for example 'R1; R2').
+       The page shows each as a link; nothing else is kept here. Returns the list that goes into help.json."""
+    out = []
+    for item in items:
+        if not re.fullmatch(r"R\d+", item) or item not in references:
+            problems.append(f"{page}: refs names {item!r}, which is not an entry (R<n>) of docs/references.md")
+            continue
+        out.append({"id": item, "label": references[item]["label"], "url": references[item]["url"]})
+    return out
+
+
+def parse_page(path, problems, references):
     text = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
     if not m:
@@ -78,8 +119,9 @@ def parse_page(path, problems):
     if len(short.split()) > MAX_SHORT_WORDS:
         problems.append(f"{path.name}: short answer has {len(short.split())} words; at most {MAX_SHORT_WORDS}")
     meta["see"] = [x.strip() for x in meta.get("see", "").split(",") if x.strip()]
+    refs = resolve_refs(path.name, meta.get("refs", []), references, problems)
     return {"id": meta.get("id", path.stem), "kind": "page", "question": meta.get("question", ""), "topic": meta.get("topic", ""),
-            "also": meta.get("also", []), "keywords": meta.get("keywords", []), "source": meta.get("source", ""),
+            "also": meta.get("also", []), "keywords": meta.get("keywords", []), "refs": refs,
             "status": meta.get("status", ""), "see": meta["see"], "short": short, "body": body}
 
 
@@ -97,15 +139,17 @@ def metric_note(m):
     words = m["id"].replace("_", " ")
     return {"id": "metric-" + m["id"], "kind": "metric", "question": f"What does \"{label}\" mean?", "topic": "Reading the numbers",
             "also": [f"how do I read {label}", f"what is {words}", f"what is {label}"], "keywords": [label, words, m["id"]],
-            "source": "metrics dictionary (server/metrics.json)", "status": "draft", "see": [], "short": parts[0], "body": "\n\n".join(parts),
+            "refs": [],
+            "status": "draft", "see": [], "short": parts[0], "body": "\n\n".join(parts),
             "learn": m["id"]}
 
 
 def build():
     problems = []
     notes = []
+    references = read_references()
     for p in sorted(QDIR.glob("*.md")):
-        n = parse_page(p, problems)
+        n = parse_page(p, problems, references)
         if n:
             notes.append(n)
     dictionary = json.loads(METRICS.read_text(encoding="utf-8"))
@@ -124,7 +168,7 @@ def build():
             if ref not in known:
                 problems.append(f"{n['id']}: body links to an unknown note '{ref}'")
     out = {"format_version": 1,
-           "built_from": {"questions": {p.name: sha256(p) for p in sorted(QDIR.glob("*.md"))}, "server/metrics.json": sha256(METRICS)},
+           "built_from": {"questions": {p.name: sha256(p) for p in sorted(QDIR.glob("*.md"))}, "server/metrics.json": sha256(METRICS), "docs/references.md": sha256(REFERENCES)},
            "notes": notes}
     return out, problems
 

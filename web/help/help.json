@@ -2,24 +2,25 @@
  "format_version": 1,
  "built_from": {
   "questions": {
-   "batch-lengths.md": "41b13c0e04ab6fdff73dd40758c5e31a68f86d4c12effa29d84a3621c928692f",
-   "binder-length.md": "1ca8b1d4f20804b3909b156d591fc3a0d361b0bb4aebd21d45589cbfe82c4d32",
-   "colours-3d.md": "93999c8a3bb05d5986c7890cb2b9f319bd5c2e634d2c10df256bc6a8ad0e2e46",
-   "data-sent.md": "2b605785cf39a69bcc5e3f09c1ed1ebb230bb42f1d27a91d0ab52e7a3f31bd2d",
-   "design-vs-prediction.md": "a21a9ccc215ba18b2bcbe63e5cf25e53a642f92f4ba07610234d4fa02fd4d98b",
-   "failed-calls.md": "ff4f7056ddf4aa8d7fb48c45fd44381eb8987d2a42a60894c4f533674e3188f8",
-   "hotspots.md": "a08671559de23329e08d506540b291c9b457914a2bc75215689047de8f8015ed",
-   "how-it-works.md": "351632b387a5e21e2bb6e9fc300dd21e9f44fda4e8a5c1147e4b7103753d48cf",
-   "internal-coordinates.md": "6e9ec3543eb0f0de81c6939002b541aa6d459b2a17bc910a20f2d5f00d208fc3",
-   "needs-proteinmpnn.md": "1771714a1c559950cbf6c4bdea76c192c845cb49c417276f68e27364f83018dd",
-   "no-ranking.md": "7da7c694f476384b9ca939914eda4cb41429a55d9382018878852bb74289d0ab",
-   "score-is-not-proof.md": "a1c2dfe0b13e6b6939f13cb2d5af6d67f2222f7988949c07d5f524184d599ff6",
-   "shortlist.md": "e0943331dca866254ec9f37ec3a35691dfccdb8c2d986f05a10efbbda1dbe5cd",
-   "target-atoms-given.md": "d49044af36d1b9e4bad2012aa2aa3edcfd6cefe60f0ba8526ed76e6bd7e22fe3",
-   "what-can-it-design.md": "178407c04862217da040fccde8b121c78c0b83aefd0f4228a92e6861c45f8cdd",
-   "why-second-predictor.md": "517cc0052720ce5b93d21c2cbdc9e8e76f544aa4a4cca3df725d4409492d525c"
+   "batch-lengths.md": "ae053afce570b0578428a1a625eec577d8ed22120ce597d2c5855d00aa17050d",
+   "binder-length.md": "533390bd2a269a7c1b2d9c443104bd4802b0f0bad67585913457d156a297db6a",
+   "colours-3d.md": "7a86d64e266696c5cdf1951a274c02ed190d5fb52832c9122bf4ec0fdc6088ee",
+   "data-sent.md": "159290effbbda30eb5ff4b2206fe8e44b5aa372bc23c3defc7e07f13a0027764",
+   "design-vs-prediction.md": "8f5491e5ac224d88e667a35766a09fea9259bcaf173dec51677aa76782a4cf00",
+   "failed-calls.md": "e8373e2ca57a7ae38f062e663e402727c43b404681b8088692f62442702ca76d",
+   "hotspots.md": "18d77c026765c3aea24e49165a888d8f567d3310512c44ead4f7a2cf4d8a19f0",
+   "how-it-works.md": "41ef4aebad18908eb1d4706aca2fc0d3f432f158777fda69c98f1ffad68b0248",
+   "internal-coordinates.md": "c24eb407262d62e18b82e21f193bb2c31db2e97f10f0c75f7dc9426927d0c2d0",
+   "needs-proteinmpnn.md": "052f9c5ce2db056e11c2a3f9bf92a03214290ac976ee8bdfc3d7d04afc030dab",
+   "no-ranking.md": "781aac1b3e21505587d2c752c77fe6a62d74f931eda6e30e830b54f96a13bb4f",
+   "score-is-not-proof.md": "f689e84bdb1f3da84496a3a9db517fb63d0b7ebebbb91c8ef1b7342ba97347ad",
+   "shortlist.md": "fd280272b07b7c0ea491824ff518f76cda5fbd683852e25e56eb891481fdfba1",
+   "target-atoms-given.md": "2603fd0e6349f59f71e11258716acfc4ab58b500b36a113000d8350196a9f93c",
+   "what-can-it-design.md": "71bf4991fb79034f9540294ba45c944e3dd63fdb1dcbebe2e73ef8fcd1624427",
+   "why-second-predictor.md": "599448dfc99c1b281a68acfb8deb4b7d6986c76fee94055266e4a2687074c283"
   },
-  "server/metrics.json": "a497809e3f19ff32b75a303163f0c2f7c878154871f0ea0c577c340e80cc550c"
+  "server/metrics.json": "a497809e3f19ff32b75a303163f0c2f7c878154871f0ea0c577c340e80cc550c",
+  "docs/references.md": "d27edbe77952cd07c0133a7456ad2b88f4fc739b80c33eebcd0d7a3ff5af83e5"
  },
  "notes": [
   {
@@ -39,7 +40,23 @@
     "seed",
     "several designs"
    ],
-   "source": "RFD4 note, section 6.1 (batches)",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    },
+    {
+     "id": "R14",
+     "label": "AtomWorks 3.0.4",
+     "url": "https://github.com/RosettaCommons/atomworks"
+    }
+   ],
    "status": "draft",
    "see": [
     "binder-length"
@@ -70,7 +87,23 @@
     "stop",
     "fixed length"
    ],
-   "source": "RFD4 note, section 6.1",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    },
+    {
+     "id": "R14",
+     "label": "AtomWorks 3.0.4",
+     "url": "https://github.com/RosettaCommons/atomworks"
+    }
+   ],
    "status": "draft",
    "see": [
     "batch-lengths",
@@ -103,7 +136,7 @@
     "contact",
     "legend"
    ],
-   "source": "this page (3D view, legend under the picture)",
+   "refs": [],
    "status": "draft",
    "see": [
     "design-vs-prediction"
@@ -132,7 +165,7 @@
     "local storage",
     "sequences"
    ],
-   "source": "this page; browser test of the demo",
+   "refs": [],
    "status": "draft",
    "see": [
     "shortlist",
@@ -161,7 +194,7 @@
     "placement",
     "fold"
    ],
-   "source": "this page; Learn page (metrics)",
+   "refs": [],
    "status": "draft",
    "see": [
     "metric-binder_placement_rmsd",
@@ -193,13 +226,13 @@
     "TNF-alpha",
     "trimer"
    ],
-   "source": "demo data (job TNF-alpha, both variants), RFD4 note section 6",
+   "refs": [],
    "status": "draft",
    "see": [
     "binder-length"
    ],
    "short": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.",
-   "body": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.\n\n- Measured: a batch of one design fits up to about 530 residues in total (target plus binder) on this card.\n- The binder length of the two failed calls was not recorded, so we cannot say which lengths failed."
+   "body": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.\n\n- Measured: a batch of one design fits up to about 530 residues in total (target plus binder) on this card.\n- The binder length of the two failed calls was not recorded (no file was written). From the pattern that the same seed gives the same length we infer 113 (seed 101) and 104 (seed 104); this is our reading, not a measurement."
   },
   {
    "id": "hotspots",
@@ -221,13 +254,24 @@
     "4.5 Angstrom",
     "atoms"
    ],
-   "source": "RFD4 note, section 6 (step 5)",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "status": "draft",
    "see": [
     "metric-hotspot_atoms_within_4p5_designed"
    ],
    "short": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.",
-   "body": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.\n\n- In training, a hotspot is a target atom within 4.5 Å of any binder atom. The number given per example was drawn from a geometric distribution (p = 0.2), capped at 10% of the eligible atoms, and in 5% of the examples no hotspot was given (code documentation and preprint SI S2.1.1).\n- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given.\n- A hotspot far from any possible interface, or very many hotspots, is outside the training. What the model does then is not known; it is the subject of a study that is planned and not yet run.\n- After the design, the page shows how many hotspot atoms the designed binder actually comes within 4.5 Å of."
+   "body": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.\n\n- In training, a hotspot is a target atom within 4.5 Å of any binder atom, and only a subset of those atoms is given to the model (preprint SI S2.1.1). The documentation adds that the number given was drawn from a geometric distribution (p = 0.2), capped at 10% of the eligible atoms, with no hotspot in 5% of the examples. In the code we found that the number can be drawn from a geometric or from a uniform distribution, uniform being the default, and the training settings are not in the code we use: those figures are the documentation's statement and are not checked.\n- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given. The authors' own benchmark inputs do this: of the 204 flagged atoms we counted in them, 192 (94%) are side-chain atoms.\n- The documentation does not say which atoms of a chosen residue to flag. How the app will choose them is not settled yet (logbook 2026-12-09_hotspot-atoms).\n- A hotspot far from any possible interface, or very many hotspots, is outside the training. What the model does then is not known; it is the subject of a study that is planned and not yet run.\n- After the design, the page shows how many hotspot atoms the designed binder actually comes within 4.5 Å of."
   },
   {
    "id": "how-it-works",
@@ -252,7 +296,13 @@
     "steps",
     "generation"
    ],
-   "source": "RFD4 note, sections 1 and 8",
+   "refs": [
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "status": "draft",
    "see": [
     "needs-proteinmpnn"
@@ -281,13 +331,24 @@
     "placement",
     "absolute coordinates"
    ],
-   "source": "RFD4 note, section 3",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "status": "draft",
    "see": [
     "target-atoms-given"
    ],
    "short": "No, you never type them. You mark a group of target atoms; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.",
-   "body": "No, you never type them. You mark a group of target atoms; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.\n\nAn analogy (ours, only an aid): absolute coordinates are a molecular model glued to a board at a fixed place, with the binder built around it; internal coordinates are the same model handed over in your hand, to be placed wherever the design needs it.\n\n- The whole group is turned once, as one rigid body, so nothing inside the group is scrambled.\n- Measured 2026-12-08 on the PD-L1 input: all pairwise distances inside the group were unchanged (largest change 0.000006 Å), the group was centred on the origin, and the rotation was different in every run.\n- In the output the target backbone is close to the input but not identical: 0.16 to 0.23 Å after superposition (0.36 to 0.42 Å for the 438-residue trimer). Its position in the output frame is arbitrary.\n- Not checked: whether each design from one input gets its own random rotation."
+   "body": "No, you never type them. You mark a group of target atoms; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.\n\nAn analogy (ours, only an aid): absolute coordinates are a molecular model glued to a board at a fixed place, with the binder built around it; internal coordinates are the same model handed over in your hand, to be placed wherever the design needs it.\n\n- The whole group is turned once, as one rigid body, so nothing inside the group is scrambled.\n- Measured 2026-12-08 on the PD-L1 input: all pairwise distances inside the group were unchanged (largest change 0.0000064 Å), the group was centred on the origin, and the rotation was different in every run.\n- In the output the target backbone is close to the input but not identical: 0.16 to 0.23 Å after superposition (0.36 to 0.42 Å for the 438-residue trimer). Its position in the output frame is arbitrary.\n- Not checked: whether each design from one input gets its own random rotation."
   },
   {
    "id": "needs-proteinmpnn",
@@ -305,7 +366,13 @@
     "inverse folding",
     "output file"
    ],
-   "source": "RFD4 note, sections 1, 5 and 12",
+   "refs": [
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "status": "draft",
    "see": [],
    "short": "No. RFD4-Proteina designs the structure and the sequence together, so no separate sequence-design program is needed. The designed sequence is inside the output file of each design (`<id>_generated.cif`, in the designed chain).",
@@ -334,7 +401,7 @@
     "filter",
     "choose"
    ],
-   "source": "specification of the app; Learn page",
+   "refs": [],
    "status": "draft",
    "see": [
     "score-is-not-proof"
@@ -362,14 +429,14 @@
     "trust",
     "prediction"
    ],
-   "source": "RFD4 note, section 10 and Learn page",
+   "refs": [],
    "status": "draft",
    "see": [
     "why-second-predictor",
     "no-ranking"
    ],
    "short": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.",
-   "body": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.\n\n- None of the metrics on this page has been checked against laboratory results by the people who built it. Reference values from binders with known experimental outcome are planned and are not in the demo.\n- Binding needs laboratory tests.\n- Several metrics can look good while the complex is not recovered. Example from the first pilot: the binder confidence (pLDDT) was high for most designs even when the complex was not recovered."
+   "body": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.\n\n- None of the metrics on this page has been checked against laboratory results by the people who built it. Reference values from binders with known experimental outcome are planned and are not in the demo.\n- Binding needs laboratory tests.\n- Several metrics can look good while the complex is not recovered. Example from our S0 designs: for the CD45 target all 8 designs had a binder pLDDT of 0.80 to 0.87 in the ESMFold2-Fast prediction, while the binder was placed 17 to 51 Å away from where it was designed."
   },
   {
    "id": "shortlist",
@@ -393,7 +460,7 @@
     "reasons",
     "browser"
    ],
-   "source": "this page (job page)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.",
@@ -421,14 +488,25 @@
     "sequence",
     "N CA C O"
    ],
-   "source": "RFD4 note, sections 3.0, 3.3 and 6",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "status": "draft",
    "see": [
     "internal-coordinates",
     "hotspots"
    ],
    "short": "You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.",
-   "body": "You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.\n\nTwo choices are independent: which atoms are given (backbone only, or all atoms) and how they are given (absolute positions, or as a rigid shape: internal coordinates). The preprint compared the four combinations over 24 benchmark targets (SI S8.4.1):\n\n- Binders that resemble the target itself: 2.3% (internal, backbone only) and 1.6% (internal, all atoms), against 9.4% and 11.1% with absolute coordinates.\n- The preprint's own success rate changed little (about 10 to 12% in all four). No intervals are given, so whether those small differences mean anything is not checked.\n\nThe authors recommend backbone atoms as internal coordinates. They do not explain why internal coordinates reduce target-like binders."
+   "body": "You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.\n\nTwo choices are independent: which atoms are given (backbone only, or all atoms) and how they are given (absolute positions, or as a rigid shape: internal coordinates). The preprint compared the four combinations over 24 benchmark targets (SI S8.4.1):\n\n- Binders that resemble the target itself: 2.3% (internal, backbone only) and 1.6% (internal, all atoms), against 9.4% and 11.1% with absolute coordinates.\n- The preprint's clustered pass rate was 11.77% (internal, backbone only) and 12.15% (internal, all atoms), against 10.63% and 9.58% with absolute coordinates (we read \"respectively\" as the same order as above). No intervals are given, so whether those differences mean anything is not checked.\n\nThe authors recommend backbone atoms as internal coordinates. They do not explain why internal coordinates reduce target-like binders."
   },
   {
    "id": "what-can-it-design",
@@ -454,7 +532,18 @@
     "nanobody",
     "monomer"
    ],
-   "source": "RFD4 note, sections 1, 4 and 12",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "status": "draft",
    "see": [],
    "short": "One model handles many problems, each described by a different problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).",
@@ -482,7 +571,18 @@
     "Biohub",
     "template"
    ],
-   "source": "RFD4 note, section 10; Learn page",
+   "refs": [
+    {
+     "id": "R5",
+     "label": "Bennett et al. 2023 (the method followed for the check)",
+     "url": "https://doi.org/10.1038/s41467-023-38328-5"
+    },
+    {
+     "id": "R13",
+     "label": "ESMFold2 (Biohub), used through the esm Python package",
+     "url": "https://doi.org/10.64898/2026.06.03.729735"
+    }
+   ],
    "status": "draft",
    "see": [
     "design-vs-prediction",
@@ -506,7 +606,7 @@
     "plddt binder",
     "plddt_binder"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "How confident the predictor is in the local structure of each binder residue, averaged over the binder. Range 0 to 1.",
@@ -528,7 +628,7 @@
     "binder fold rmsd",
     "binder_fold_rmsd"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "How far the predicted binder is from the designed binder after superposing the binder on itself (C-alpha atoms): does the designed sequence fold into the designed shape. Values from 0, no upper limit.",
@@ -550,7 +650,7 @@
     "binder placement rmsd",
     "binder_placement_rmsd"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "How far the predicted binder is from the designed binder after superposing the target on the designed target (C-alpha atoms): does the binder sit where it was designed. Values from 0, no upper limit.",
@@ -572,7 +672,7 @@
     "target rmsd",
     "target_rmsd"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "How far the predicted target is from the designed target after superposing the target on itself (C-alpha atoms). Values from 0, no upper limit.",
@@ -594,7 +694,7 @@
     "ipae mean",
     "ipae_mean"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "The predictor's expected position error of one protein when the structure is aligned on a residue of the other, averaged over all target-binder residue pairs (both directions). Range 0 to 32.",
@@ -616,7 +716,7 @@
     "ipae min pair",
     "ipae_min_pair"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "The smallest single entry of the target-binder blocks of the PAE matrix. Range 0 to 32.",
@@ -638,7 +738,7 @@
     "ipsae d0res",
     "ipsae_d0res"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "A score of interface confidence built from the PAE matrix that counts only residue pairs below a 10 Å cutoff (Dunbrack's ipSAE); the smaller of the two directions. Range 0 to 1.",
@@ -660,7 +760,7 @@
     "ipsae d0chn",
     "ipsae_d0chn"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "ipSAE with the length normalisation taken from the two chains' total length. Range 0 to 1.",
@@ -682,7 +782,7 @@
     "ipsae d0dom",
     "ipsae_d0dom"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "ipSAE with the length normalisation taken from the residues with a confident partner. Range 0 to 1.",
@@ -704,7 +804,7 @@
     "iptm",
     "iptm"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "The predictor's score for the relative position of chains, from the pair-wise errors between chains. Range 0 to 1.",
@@ -726,7 +826,7 @@
     "ptm",
     "ptm"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "The predictor's score for the overall fold of the whole complex. Range 0 to 1.",
@@ -748,7 +848,7 @@
     "epitope recovery",
     "epitope_recovery"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "Of the target residues that touch the binder in the design (any heavy atom within 4.5 Å), the share that also touch the binder in the prediction. Range 0 to 1.",
@@ -770,7 +870,7 @@
     "contact residues designed",
     "contact_residues_designed"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "Number of target residues touching the binder in the design (4.5 Å heavy-atom rule). Values from 0, no upper limit.",
@@ -792,7 +892,7 @@
     "contact residues predicted",
     "contact_residues_predicted"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "Number of target residues touching the binder in the prediction (4.5 Å heavy-atom rule). Values from 0, no upper limit.",
@@ -814,7 +914,7 @@
     "binder length",
     "binder_length"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "Number of residues of the designed binder. It was drawn at random from the length range of the job before the model ran; the model is not told the range. Values from 1, no upper limit.",
@@ -836,7 +936,7 @@
     "hotspot atoms total",
     "hotspot_atoms_total"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "Number of target atoms marked as hotspots in the input of the job. Values from 0, no upper limit.",
@@ -858,7 +958,7 @@
     "hotspot atoms within 4p5 designed",
     "hotspot_atoms_within_4p5_designed"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "How many of the given hotspot atoms are within 4.5 Å of any binder atom in the designed structure. Values from 0, no upper limit.",
@@ -880,7 +980,7 @@
     "design contact target atoms",
     "design_contact_target_atoms"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "Number of target heavy atoms within 4.5 Å of any binder atom in the designed structure. Values from 0, no upper limit.",
@@ -902,7 +1002,7 @@
     "design min distance",
     "design_min_distance"
    ],
-   "source": "metrics dictionary (server/metrics.json)",
+   "refs": [],
    "status": "draft",
    "see": [],
    "short": "Smallest distance between any binder heavy atom and any target heavy atom in the designed structure. Values from 0, no upper limit.",

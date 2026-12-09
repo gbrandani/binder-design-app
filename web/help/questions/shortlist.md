@@ -4,7 +4,6 @@ question: How do I keep the designs I like?
 topic: This page
 also: how do I save a design; can I make a shortlist; where is my selection stored; can I download my selection; write why I chose a design
 keywords: shortlist; select; tick; save; download; notes; reasons; browser
-source: this page (job page)
 status: draft
 ---
 On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.

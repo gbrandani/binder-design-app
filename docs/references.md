@@ -2,6 +2,8 @@
 
 Every tool, model, weight file and method used here, with where it comes from. Status tags as in `logbook/README.md`: `[verified]` = checked against the named source on the date given; `[unverified]` = stated by a secondary source or not checked.
 
+**Numbers.** Each entry has a number (R1, R2 ...). Help pages list the numbers of the sources they draw on and link to them. Which statement rests on which source, and how far it was checked, is kept outside this repository, in the operator's project folder; our own measurements are in `logbook/`. For preprints, the SI is cited as `R2 SI` with its section.
+
 ## Models and code
 
 **R1. RFD4-Proteina, code and documentation.**
@@ -9,6 +11,7 @@ Repository: https://github.com/RosettaCommons/RFD4-Proteina. Documentation: http
 
 **R2. RFD4-Proteina paper (cite this when the model is used).**
 Corley N., Didi K., Kazman M. W., Brent R. I. and others (2026). *Biomolecular design through latent reasoning with RFD4-Proteina.* bioRxiv, DOI 10.64898/2026.11.12.766037, https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1 `[verified: citation block of the code README]`. A preprint (not peer reviewed). Citation updates: https://rfd4-proteina.org/#citations.
+**Supplementary information (SI)** is a separate file of the same preprint; cite it as `R2 SI` with the section (e.g. `R2 SI S8.4.1`) and, for a number, the line of the text extraction (`pdftotext` of the PDF, kept with the literature of the operator, outside this repository; lines refer to that extraction, the PDF has the page numbers). The main text is cited as `R2 main` with the line of its extraction. Both PDFs are dated "this version posted November 15, 2026" `[verified: first line of both extractions, 2026-12-09]`.
 
 **R3. RFD4-Proteina weights.**
 Hugging Face `nvidia/RFD4-Proteina`, files `config.json` and `model.safetensors` (1.7 GB), revision `a06e2509c7033b010fc43614e9fd840303588502` (the revision pinned by `configs/inference.yaml`) `[verified]`. Licence: the Hugging Face model card and the NVIDIA model page state BSD-3-Clause for code and weights, with optional third-party assets separate; the NVIDIA container page (NGC) states "NVIDIA Community Model License" `[unverified: the model card text is not in the local cache; read it before deploying]`.
@@ -40,6 +43,21 @@ https://github.com/nrbennet/dl_binder_design: the Baker lab's AF2 initial-guess 
 ## Front-end library
 
 **R11. 3Dmol.js 3.0.0** (Rego N, Koes D. *3Dmol.js: molecular visualization with WebGL.* Bioinformatics 31(8), 1322-1324, 2015). BSD-3-Clause; npm package `3dmol` 3.0.0, tarball sha256 `d1b5e401c24d97816c5d2d7b381b735ed5ada38cc1aae5a6e836a0d707ac953c`; the file `3Dmol-min.js` is vendored unchanged in `web/vendor/3dmol/` with its licence. The licences of the packages bundled inside it (pako, upng-js, iobuffer, netcdfjs) have not been checked individually `[open]`. The citation was written from memory and has not been checked against the journal `[unverified]`.
+
+## Structures used as examples
+
+**R12. PDB entry 5O45 (human PD-L1 with a macrocyclic peptide inhibitor).**
+Magiera-Mularz K. et al. (2017). *Bioactive Macrocyclic Inhibitors of the PD-1/PD-L1 Immune Checkpoint.* Angew. Chem. Int. Ed. 56, 13732, DOI 10.1002/anie.201707707; entry title "Structure of human PD-L1 in complex with inhibitor", released 2017-09-20 `[verified: data.rcsb.org/rest/v1/core/entry/5O45, queried 2026-12-09]`. Files downloaded 2026-12-09 from files.rcsb.org (`5O45.cif`, `5O45.pdb`). Used as the PD-L1 example (RFD4 documentation example and benchmark input `pdl1`, R1) and for our contact measurements (`docs/logbook/2026-12-09_hotspot-atoms.md`). In the file, chain A is PD-L1 and chain B the peptide `[verified: our script output, same entry]`.
+
+## Validation service
+
+**R13. ESMFold2 (Biohub), used through the `esm` Python package.**
+Paper: Candido S., Hayes T., Derry A., Rao R., Lin Z., Verkuil R. and others, Rives A. (2026). *Language Modeling Materializes a World Model of Protein Biology.* bioRxiv, https://doi.org/10.64898/2026.06.03.729735, posted June 4, 2026 (a preprint, not peer reviewed) `[verified: title page of the PDF the operator supplied, 2026-12-09]`. Read so far: ESMFold2-Fast has 24 folding layers instead of 48 and no MSA input; the training and evaluation date cutoffs are 2021-09-30 and 2023-01-13 (appendix A.2.9.2); ESMFold2 ipTM as an interaction score for protein pairs has AUROC 0.828 on a held-out set (appendix A.4.4.3); the designs of the paper were ranked by ESMFold2 ipTM `[verified: read 2026-12-09]`. **Not yet read:** inference defaults, confidence calibration and the design appendix in detail; the terms of use of the service.
+Client: `esm==3.4.1.post1` (`env/esmfold2-env-requirements.txt`); model identifier used for all results: `esmfold2-fast-2026-05` (field `model` of every line of our `results.jsonl` files `[verified: counted 2026-12-09, 3,629 + 24 + 200 + 28 lines]`). Rate limit: the service refused 18 of 3,629 calls of our full run with HTTP 429, "usage cap of 40 requests during the last minute" `[verified: results.jsonl of that run, 2026-12-09]`.
+
+## Libraries whose source we read
+
+**R14. AtomWorks 3.0.4** (https://github.com/RosettaCommons/atomworks `[verified: package metadata]`; installed in the RFD4 environment, `env/rfd4-env-requirements.txt`). Used by RFD4 to read structures and to expand binder length ranges (`atomworks/ml/utils/expandable_segment.py`, function `realize_expandable_segments`, line 575 `[verified: file and line, 2026-12-09]`).
 
 ## Software environment (as installed 2026-12-02/03)
 

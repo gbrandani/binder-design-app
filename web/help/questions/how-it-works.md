@@ -4,7 +4,7 @@ question: How does RFD4-Proteina work, in a few sentences?
 topic: Designing with RFD4-Proteina
 also: what kind of model is RFD4; flow matching; is it a diffusion model; autoencoder and latent; what is recycling; how many steps does generation take
 keywords: flow matching; diffusion; noise; latent; autoencoder; recycling; steps; generation
-source: RFD4 note, sections 1 and 8
+refs: R2
 status: draft
 see: needs-proteinmpnn
 ---

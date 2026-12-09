@@ -4,7 +4,7 @@ question: If I ask for 50 to 120 residues and make several designs, do they all 
 topic: Designing with RFD4-Proteina
 also: same length in one batch; batch of designs different lengths; is the length drawn once or for every design
 keywords: batch; length; padding; seed; several designs
-source: RFD4 note, section 6.1 (batches)
+refs: R1; R2; R14
 status: draft
 see: binder-length
 ---

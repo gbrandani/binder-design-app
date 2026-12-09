@@ -263,14 +263,15 @@ try {
     ok((await evalJs(`document.getElementById('help-q').value`)) === "what is a hotspot" && (await evalJs(`document.querySelector('.help-list li h3 a').textContent`)).startsWith("What is a hotspot"), "a question given in the address is searched");
     await go("#/help/binder-length", `document.querySelector('.help-note h1')`, "note page");
     ok((await evalJs(`[...document.querySelectorAll('.help-note h2')].map((e) => e.textContent).join()`)).includes("Related questions") && (await evalJs(q(".help-note ul a"))) >= 2, "a note lists its related questions");
+    ok((await evalJs(`document.querySelector('.help-refs').innerText`)).includes("R14: AtomWorks") && (await evalJs(`document.querySelector('.help-refs').innerText`)).includes("R1: RFD4-Proteina") && (await evalJs(`[...document.querySelectorAll('.help-refs a')].every((a) => a.href.startsWith('https://'))`)), "a note lists its sources as links, with the number and the title of the reference");
     await shot("11-help-note");
-    // every note opens, shows its question as title and has a body
+    // every note opens, shows its question as title, has a body and lists every one of its sources
     let broken = [];
     for (const n of help.notes) {
       await evalJs(`location.hash = '#/help/${n.id}'`);
-      try { await waitFor(`document.querySelector('.help-note h1') && document.querySelector('.help-note h1').textContent === ${JSON.stringify(n.question)} && document.querySelectorAll('.help-note .card p').length >= 1`, n.id, 4000); } catch { broken.push(n.id); }
+      try { await waitFor(`document.querySelector('.help-note h1') && document.querySelector('.help-note h1').textContent === ${JSON.stringify(n.question)} && document.querySelectorAll('.help-note .card p').length >= 1 && document.querySelectorAll('.help-note .help-refs li').length === ${n.refs.length}`, n.id, 4000); } catch { broken.push(n.id); }
     }
-    ok(broken.length === 0, `all ${help.notes.length} notes open with their question as title and a body` + (broken.length ? ": " + broken.join(", ") : ""));
+    ok(broken.length === 0, `all ${help.notes.length} notes open with their question as title, a body and all their sources` + (broken.length ? ": " + broken.join(", ") : ""));
     await go("#/help/no-such-note", `document.querySelector('h1')`, "missing note");
     ok((await evalJs(`document.querySelector('h1').textContent`)) === "Note not found", "an unknown note id gives a plain message");
   }
