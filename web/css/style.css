@@ -123,3 +123,15 @@ article.metric h3 { margin-bottom: 2px; }
 .start-help { opacity: 0; animation: show-late 0s 3s forwards; }
 .start-help pre { background: #f0f0f0; padding: 8px 12px; border-radius: 4px; overflow-x: auto; }
 @keyframes show-late { to { opacity: 1; } }
+
+/* Help */
+.help-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.help-form label { font-weight: 600; }
+.help-q { flex: 1 1 26em; max-width: 52em; font: inherit; padding: 8px 10px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.help-list { list-style: none; padding: 0; margin: 8px 0; }
+.help-list li.card { max-width: 80ch; }
+.help-list h3 { margin-bottom: 0.3em; }
+.help-list p { margin: 0.3em 0; }
+.help-all { margin-top: 0.2em; }
+.help-note .card { max-width: 82ch; }
+.help-note .card > p:first-child { font-size: 1.05rem; margin-top: 0.3em; }

@@ -1,0 +1,913 @@
+{
+ "format_version": 1,
+ "built_from": {
+  "questions": {
+   "batch-lengths.md": "41b13c0e04ab6fdff73dd40758c5e31a68f86d4c12effa29d84a3621c928692f",
+   "binder-length.md": "1ca8b1d4f20804b3909b156d591fc3a0d361b0bb4aebd21d45589cbfe82c4d32",
+   "colours-3d.md": "93999c8a3bb05d5986c7890cb2b9f319bd5c2e634d2c10df256bc6a8ad0e2e46",
+   "data-sent.md": "2b605785cf39a69bcc5e3f09c1ed1ebb230bb42f1d27a91d0ab52e7a3f31bd2d",
+   "design-vs-prediction.md": "a21a9ccc215ba18b2bcbe63e5cf25e53a642f92f4ba07610234d4fa02fd4d98b",
+   "failed-calls.md": "ff4f7056ddf4aa8d7fb48c45fd44381eb8987d2a42a60894c4f533674e3188f8",
+   "hotspots.md": "a08671559de23329e08d506540b291c9b457914a2bc75215689047de8f8015ed",
+   "how-it-works.md": "351632b387a5e21e2bb6e9fc300dd21e9f44fda4e8a5c1147e4b7103753d48cf",
+   "internal-coordinates.md": "6e9ec3543eb0f0de81c6939002b541aa6d459b2a17bc910a20f2d5f00d208fc3",
+   "needs-proteinmpnn.md": "1771714a1c559950cbf6c4bdea76c192c845cb49c417276f68e27364f83018dd",
+   "no-ranking.md": "7da7c694f476384b9ca939914eda4cb41429a55d9382018878852bb74289d0ab",
+   "score-is-not-proof.md": "a1c2dfe0b13e6b6939f13cb2d5af6d67f2222f7988949c07d5f524184d599ff6",
+   "shortlist.md": "e0943331dca866254ec9f37ec3a35691dfccdb8c2d986f05a10efbbda1dbe5cd",
+   "target-atoms-given.md": "d49044af36d1b9e4bad2012aa2aa3edcfd6cefe60f0ba8526ed76e6bd7e22fe3",
+   "what-can-it-design.md": "178407c04862217da040fccde8b121c78c0b83aefd0f4228a92e6861c45f8cdd",
+   "why-second-predictor.md": "517cc0052720ce5b93d21c2cbdc9e8e76f544aa4a4cca3df725d4409492d525c"
+  },
+  "server/metrics.json": "a497809e3f19ff32b75a303163f0c2f7c878154871f0ea0c577c340e80cc550c"
+ },
+ "notes": [
+  {
+   "id": "batch-lengths",
+   "kind": "page",
+   "question": "If I ask for 50 to 120 residues and make several designs, do they all get the same length?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "same length in one batch",
+    "batch of designs different lengths",
+    "is the length drawn once or for every design"
+   ],
+   "keywords": [
+    "batch",
+    "length",
+    "padding",
+    "seed",
+    "several designs"
+   ],
+   "source": "RFD4 note, section 6.1 (batches)",
+   "status": "draft",
+   "see": [
+    "binder-length"
+   ],
+   "short": "According to the code, no: each design draws its own length. This has been read in the code but not run by us; our pilot used batches of one design.",
+   "body": "According to the code, no: each design draws its own length. This has been read in the code but not run by us; our pilot used batches of one design.\n\n- Shorter designs in a batch are padded with empty positions, and the padding is hidden from the model, so the code does not require equal lengths.\n- A test with two designs in one batch would settle it. It is on our list of open points."
+  },
+  {
+   "id": "binder-length",
+   "kind": "page",
+   "question": "Who decides how long the binder is?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "how long will my binder be",
+    "can I choose the number of residues",
+    "what does the range 50-120 mean",
+    "is there an end-of-sequence token",
+    "does the model predict the length",
+    "how do I get a binder of exactly 80 residues"
+   ],
+   "keywords": [
+    "length",
+    "residues",
+    "size",
+    "range",
+    "contig",
+    "end token",
+    "stop",
+    "fixed length"
+   ],
+   "source": "RFD4 note, section 6.1",
+   "status": "draft",
+   "see": [
+    "batch-lengths",
+    "failed-calls"
+   ],
+   "short": "Not the model. The program draws one whole number at random from the range you give (both ends included) before the model starts, and the model then designs exactly that many residues. There is no end-of-sequence token, as there is in a protein language model.",
+   "body": "Not the model. The program draws one whole number at random from the range you give (both ends included) before the model starts, and the model then designs exactly that many residues. There is no end-of-sequence token, as there is in a protein language model.\n\n- The model is never told the range; it receives a problem with a fixed number of residues. (From the code, read 2026-12-08.)\n- The same seed and the same range give the same length, whatever the target. Measured on our pilot: the same seed gave the same length in all 14 pairs of runs that could be compared, and in the two cases that could be compared PD-L1 and TNF-alpha, both with 50 to 120, gave the same length for the same seed.\n- A fixed length is a range with equal ends, for example `80-80` (code documentation).\n- The model does not check whether the length suits the target. You see that only afterwards, in the metrics; every design in the table shows its binder length.\n- For one benchmark target (PD-L1) the preprint reports that binders resembling the target itself became more frequent as the binder got longer (up to 80% in the 110 to 120 bin). That is a result for that target, not a rule for others.\n- On our 8 GB GPU the length is limited together with the size of the target: target residues plus binder residues, about 530 in total (measured)."
+  },
+  {
+   "id": "colours-3d",
+   "kind": "page",
+   "question": "What do the colours in the 3D view mean?",
+   "topic": "This page",
+   "also": [
+    "what is orange in the viewer",
+    "what is the blue part",
+    "how do I show the predicted structure",
+    "what are contact residues",
+    "how are the predicted and designed binder compared in 3D"
+   ],
+   "keywords": [
+    "3D",
+    "viewer",
+    "colours",
+    "grey",
+    "orange",
+    "blue",
+    "aqua",
+    "hotspot",
+    "contact",
+    "legend"
+   ],
+   "source": "this page (3D view, legend under the picture)",
+   "status": "draft",
+   "see": [
+    "design-vs-prediction"
+   ],
+   "short": "Grey is the target; orange is the designed binder; blue marks the hotspot residues; aqua is the binder as predicted by ESMFold2-Fast; dark grey marks the contact residues of the design.",
+   "body": "Grey is the target; orange is the designed binder; blue marks the hotspot residues; aqua is the binder as predicted by ESMFold2-Fast; dark grey marks the contact residues of the design.\n\n- The legend under the picture lists only what is switched on.\n- Contact residues are residues with a heavy atom within 4.5 Å of the other chain. The page computes them in your browser from the design file.\n- With \"colour the predicted binder by pLDDT\" the predicted binder runs from light (0.5) to dark blue (1.0).\n- Colours are not verdicts. Orange and aqua have a low contrast against the white background (below 3 to 1, measured with a palette checker), so the numbers are always given in the table as well."
+  },
+  {
+   "id": "data-sent",
+   "kind": "page",
+   "question": "Are my data sent anywhere?",
+   "topic": "This page",
+   "also": [
+    "privacy",
+    "does the page upload my sequences",
+    "does anything leave my computer",
+    "is my shortlist stored on a server",
+    "tracking and cookies"
+   ],
+   "keywords": [
+    "privacy",
+    "upload",
+    "send",
+    "server",
+    "data",
+    "local storage",
+    "sequences"
+   ],
+   "source": "this page; browser test of the demo",
+   "status": "draft",
+   "see": [
+    "shortlist",
+    "why-second-predictor"
+   ],
+   "short": "In this demo, no. The page reads pre-computed files from its own server, and the automatic browser test checks that no request goes anywhere else. What you type and tick stays in your browser.",
+   "body": "In this demo, no. The page reads pre-computed files from its own server, and the automatic browser test checks that no request goes anywhere else. What you type and tick stays in your browser.\n\nA later version that runs the check itself would send the sequences of a design to the Biohub web service (ESMFold2). That is part of the plan, not of this demo."
+  },
+  {
+   "id": "design-vs-prediction",
+   "kind": "page",
+   "question": "What is the difference between the designed structure and the predicted structure?",
+   "topic": "Checking designs",
+   "also": [
+    "why are there two binders in the viewer",
+    "how are the two structures overlaid",
+    "what is compared in placement RMSD",
+    "is the predicted complex placed on the designed target"
+   ],
+   "keywords": [
+    "designed",
+    "predicted",
+    "superposition",
+    "overlay",
+    "RMSD",
+    "placement",
+    "fold"
+   ],
+   "source": "this page; Learn page (metrics)",
+   "status": "draft",
+   "see": [
+    "metric-binder_placement_rmsd",
+    "metric-binder_fold_rmsd",
+    "metric-target_rmsd",
+    "why-second-predictor"
+   ],
+   "short": "The designed structure is what RFD4-Proteina produced. The predicted structure is what ESMFold2-Fast produces when it is given only the sequences of the design. The page shows both, and several metrics measure how far apart they are.",
+   "body": "The designed structure is what RFD4-Proteina produced. The predicted structure is what ESMFold2-Fast produces when it is given only the sequences of the design. The page shows both, and several metrics measure how far apart they are.\n\n- To draw them in one picture the page lays the predicted target over the designed target (superposition on the C-alpha atoms) and shows the predicted binder in that frame.\n- Placement RMSD is the binder's C-alpha distance between the two after that superposition: is the binder where it was designed? Fold RMSD compares the binder alone.\n- Checked: the page recomputes these distances itself, and they match the stored values to within 0.0005 Å for all 28 designs of the demo."
+  },
+  {
+   "id": "failed-calls",
+   "kind": "page",
+   "question": "Why did some calls give no design?",
+   "topic": "This page",
+   "also": [
+    "the job says 2 of 4 calls produced no design",
+    "what does out of GPU memory mean",
+    "why is TNF-alpha missing designs",
+    "CUDA out-of-memory error"
+   ],
+   "keywords": [
+    "failed",
+    "no design",
+    "out of memory",
+    "CUDA",
+    "GPU",
+    "seed",
+    "TNF-alpha",
+    "trimer"
+   ],
+   "source": "demo data (job TNF-alpha, both variants), RFD4 note section 6",
+   "status": "draft",
+   "see": [
+    "binder-length"
+   ],
+   "short": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.",
+   "body": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.\n\n- Measured: a batch of one design fits up to about 530 residues in total (target plus binder) on this card.\n- The binder length of the two failed calls was not recorded, so we cannot say which lengths failed."
+  },
+  {
+   "id": "hotspots",
+   "kind": "page",
+   "question": "What is a hotspot, and how many should I choose?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "which target atoms should the binder touch",
+    "how many hotspots to give",
+    "can I give no hotspot",
+    "what happens with a hotspot far from the others",
+    "how were hotspots chosen in training"
+   ],
+   "keywords": [
+    "hotspot",
+    "epitope",
+    "interface",
+    "contact",
+    "4.5 Angstrom",
+    "atoms"
+   ],
+   "source": "RFD4 note, section 6 (step 5)",
+   "status": "draft",
+   "see": [
+    "metric-hotspot_atoms_within_4p5_designed"
+   ],
+   "short": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.",
+   "body": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.\n\n- In training, a hotspot is a target atom within 4.5 Å of any binder atom. The number given per example was drawn from a geometric distribution (p = 0.2), capped at 10% of the eligible atoms, and in 5% of the examples no hotspot was given (code documentation and preprint SI S2.1.1).\n- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given.\n- A hotspot far from any possible interface, or very many hotspots, is outside the training. What the model does then is not known; it is the subject of a study that is planned and not yet run.\n- After the design, the page shows how many hotspot atoms the designed binder actually comes within 4.5 Å of."
+  },
+  {
+   "id": "how-it-works",
+   "kind": "page",
+   "question": "How does RFD4-Proteina work, in a few sentences?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "what kind of model is RFD4",
+    "flow matching",
+    "is it a diffusion model",
+    "autoencoder and latent",
+    "what is recycling",
+    "how many steps does generation take"
+   ],
+   "keywords": [
+    "flow matching",
+    "diffusion",
+    "noise",
+    "latent",
+    "autoencoder",
+    "recycling",
+    "steps",
+    "generation"
+   ],
+   "source": "RFD4 note, sections 1 and 8",
+   "status": "draft",
+   "see": [
+    "needs-proteinmpnn"
+   ],
+   "short": "It is a generative flow-matching model (a relative of diffusion models). From a problem sheet saying what is given and what is to be designed, it starts from random noise and removes the noise in about 60 steps until a structure and its sequence appear together.",
+   "body": "It is a generative flow-matching model (a relative of diffusion models). From a problem sheet saying what is given and what is to be designed, it starts from random noise and removes the noise in about 60 steps until a structure and its sequence appear together.\n\n- It does not work on atoms directly. A separately trained autoencoder, frozen while the main model is trained, describes every building block by one anchor point (the alpha carbon for an amino acid) and a vector of 32 numbers, the latent. A decoder turns anchors and latents back into all atoms and the residue identity.\n- In each step the network re-reads its own state several times (recycling).\n- The preprint (Baker lab and NVIDIA, bioRxiv, posted 2026-11-15) is not peer reviewed."
+  },
+  {
+   "id": "internal-coordinates",
+   "kind": "page",
+   "question": "What are internal coordinates, and do I have to provide them?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "do I type internal coordinates",
+    "what is a coordinate group",
+    "why is the target rotated",
+    "global versus internal coordinates",
+    "is the target moved or rotated in the output"
+   ],
+   "keywords": [
+    "internal coordinates",
+    "coordinate group",
+    "rotation",
+    "rigid body",
+    "shape",
+    "placement",
+    "absolute coordinates"
+   ],
+   "source": "RFD4 note, section 3",
+   "status": "draft",
+   "see": [
+    "target-atoms-given"
+   ],
+   "short": "No, you never type them. You mark a group of target atoms; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.",
+   "body": "No, you never type them. You mark a group of target atoms; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.\n\nAn analogy (ours, only an aid): absolute coordinates are a molecular model glued to a board at a fixed place, with the binder built around it; internal coordinates are the same model handed over in your hand, to be placed wherever the design needs it.\n\n- The whole group is turned once, as one rigid body, so nothing inside the group is scrambled.\n- Measured 2026-12-08 on the PD-L1 input: all pairwise distances inside the group were unchanged (largest change 0.000006 Å), the group was centred on the origin, and the rotation was different in every run.\n- In the output the target backbone is close to the input but not identical: 0.16 to 0.23 Å after superposition (0.36 to 0.42 Å for the 438-residue trimer). Its position in the output frame is arbitrary.\n- Not checked: whether each design from one input gets its own random rotation."
+  },
+  {
+   "id": "needs-proteinmpnn",
+   "kind": "page",
+   "question": "Do I need ProteinMPNN to get the sequence of the binder?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "does RFD4 design the sequence",
+    "separate sequence design step",
+    "where is the sequence of the designed binder"
+   ],
+   "keywords": [
+    "ProteinMPNN",
+    "sequence",
+    "inverse folding",
+    "output file"
+   ],
+   "source": "RFD4 note, sections 1, 5 and 12",
+   "status": "draft",
+   "see": [],
+   "short": "No. RFD4-Proteina designs the structure and the sequence together, so no separate sequence-design program is needed. The designed sequence is inside the output file of each design (`<id>_generated.cif`, in the designed chain).",
+   "body": "No. RFD4-Proteina designs the structure and the sequence together, so no separate sequence-design program is needed. The designed sequence is inside the output file of each design (`<id>_generated.cif`, in the designed chain)."
+  },
+  {
+   "id": "no-ranking",
+   "kind": "page",
+   "question": "Why does the page not tell me which design is best?",
+   "topic": "This page",
+   "also": [
+    "which design should I choose",
+    "why is there no score or ranking",
+    "is there a pass or fail threshold",
+    "why are all designs shown even bad ones",
+    "can I sort the designs"
+   ],
+   "keywords": [
+    "best",
+    "ranking",
+    "threshold",
+    "pass",
+    "fail",
+    "verdict",
+    "sort",
+    "filter",
+    "choose"
+   ],
+   "source": "specification of the app; Learn page",
+   "status": "draft",
+   "see": [
+    "score-is-not-proof"
+   ],
+   "short": "By decision of the people who built it: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing. The choice is yours.",
+   "body": "By decision of the people who built it: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing. The choice is yours.\n\n- You can sort the table by any column. That is your choice, not an advice.\n- Every metric lists what it does not say. Look at several together.\n- All designs of a job are shown, including those for which the check disagrees with the design."
+  },
+  {
+   "id": "score-is-not-proof",
+   "kind": "page",
+   "question": "Does a good score mean that the binder will bind?",
+   "topic": "Checking designs",
+   "also": [
+    "is a high confidence proof that the design works",
+    "can I trust the predicted structure",
+    "do the metrics predict binding in the laboratory",
+    "will this design work experimentally"
+   ],
+   "keywords": [
+    "binding",
+    "experiment",
+    "laboratory",
+    "validation",
+    "evidence",
+    "trust",
+    "prediction"
+   ],
+   "source": "RFD4 note, section 10 and Learn page",
+   "status": "draft",
+   "see": [
+    "why-second-predictor",
+    "no-ranking"
+   ],
+   "short": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.",
+   "body": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.\n\n- None of the metrics on this page has been checked against laboratory results by the people who built it. Reference values from binders with known experimental outcome are planned and are not in the demo.\n- Binding needs laboratory tests.\n- Several metrics can look good while the complex is not recovered. Example from the first pilot: the binder confidence (pLDDT) was high for most designs even when the complex was not recovered."
+  },
+  {
+   "id": "shortlist",
+   "kind": "page",
+   "question": "How do I keep the designs I like?",
+   "topic": "This page",
+   "also": [
+    "how do I save a design",
+    "can I make a shortlist",
+    "where is my selection stored",
+    "can I download my selection",
+    "write why I chose a design"
+   ],
+   "keywords": [
+    "shortlist",
+    "select",
+    "tick",
+    "save",
+    "download",
+    "notes",
+    "reasons",
+    "browser"
+   ],
+   "source": "this page (job page)",
+   "status": "draft",
+   "see": [],
+   "short": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.",
+   "body": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.\n\n- The ticks and the reasons are kept in your browser (local storage), per job. Nothing is sent anywhere.\n- They are lost if you clear the browser data, and they do not move to another browser or computer. Download the text file to keep them.\n- The shortlist is yours: the text file lists the designs in the order of the job file and says that none was removed and that there is no ranking."
+  },
+  {
+   "id": "target-atoms-given",
+   "kind": "page",
+   "question": "Do I give the model the whole target with all its atoms?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "all-atom or backbone only target",
+    "should side chains of the target be given",
+    "what is the recommended way to give the target",
+    "backbone atoms N CA C O",
+    "absolute or internal coordinates for the target"
+   ],
+   "keywords": [
+    "target",
+    "backbone",
+    "all atoms",
+    "side chains",
+    "absolute",
+    "internal",
+    "sequence",
+    "N CA C O"
+   ],
+   "source": "RFD4 note, sections 3.0, 3.3 and 6",
+   "status": "draft",
+   "see": [
+    "internal-coordinates",
+    "hotspots"
+   ],
+   "short": "You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.",
+   "body": "You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.\n\nTwo choices are independent: which atoms are given (backbone only, or all atoms) and how they are given (absolute positions, or as a rigid shape: internal coordinates). The preprint compared the four combinations over 24 benchmark targets (SI S8.4.1):\n\n- Binders that resemble the target itself: 2.3% (internal, backbone only) and 1.6% (internal, all atoms), against 9.4% and 11.1% with absolute coordinates.\n- The preprint's own success rate changed little (about 10 to 12% in all four). No intervals are given, so whether those small differences mean anything is not checked.\n\nThe authors recommend backbone atoms as internal coordinates. They do not explain why internal coordinates reduce target-like binders."
+  },
+  {
+   "id": "what-can-it-design",
+   "kind": "page",
+   "question": "What can RFD4-Proteina design? Can it design binders of DNA or small molecules?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "which tasks does the model support",
+    "nanobody or antibody design",
+    "enzyme design",
+    "binder for a small molecule",
+    "protein monomer design"
+   ],
+   "keywords": [
+    "tasks",
+    "DNA",
+    "RNA",
+    "ligand",
+    "small molecule",
+    "enzyme",
+    "motif",
+    "antibody",
+    "nanobody",
+    "monomer"
+   ],
+   "source": "RFD4 note, sections 1, 4 and 12",
+   "status": "draft",
+   "see": [],
+   "short": "One model handles many problems, each described by a different problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).",
+   "body": "One model handles many problems, each described by a different problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).\n\nIn the released code it generates only the 20 standard amino acids. DNA, RNA and small molecules are context that you give, not something it outputs.\n\nThis demo covers only one task: a protein binder for a protein target."
+  },
+  {
+   "id": "why-second-predictor",
+   "kind": "page",
+   "question": "Why are the designs checked with ESMFold2, and what does it get as input?",
+   "topic": "Checking designs",
+   "also": [
+    "what is the validator",
+    "what is refolding or self-consistency",
+    "does the validator see the designed structure",
+    "why not trust the design model itself",
+    "which program predicts the complex"
+   ],
+   "keywords": [
+    "ESMFold2",
+    "validator",
+    "refolding",
+    "self-consistency",
+    "predictor",
+    "AlphaFold2",
+    "Biohub",
+    "template"
+   ],
+   "source": "RFD4 note, section 10; Learn page",
+   "status": "draft",
+   "see": [
+    "design-vs-prediction",
+    "score-is-not-proof"
+   ],
+   "short": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.",
+   "body": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.\n\n- If the prediction looks like the design, the design is at least consistent with what a second model knows. That is called refolding or self-consistency.\n- ESMFold2 runs as a web service of Biohub: the sequences leave your computer when it runs. In this demo nothing runs; the results are pre-computed.\n- AlphaFold2 (given the target as template and the design as starting pose) is kept as a backup. It would be an easier test for the binder than ESMFold2 (our reading, not tested separately)."
+  },
+  {
+   "id": "metric-plddt_binder",
+   "kind": "metric",
+   "question": "What does \"Binder pLDDT\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Binder pLDDT",
+    "what is plddt binder",
+    "what is Binder pLDDT"
+   ],
+   "keywords": [
+    "Binder pLDDT",
+    "plddt binder",
+    "plddt_binder"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "How confident the predictor is in the local structure of each binder residue, averaged over the binder. Range 0 to 1.",
+   "body": "How confident the predictor is in the local structure of each binder residue, averaged over the binder. Range 0 to 1.\n\n**Does not say:** Whether the binder sits on the target or binds it.\n\n**Known limits:** Measured: high (median 0.86) for most designs of the first pilot even when the complex was not recovered.",
+   "learn": "plddt_binder"
+  },
+  {
+   "id": "metric-binder_fold_rmsd",
+   "kind": "metric",
+   "question": "What does \"Binder fold RMSD\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Binder fold RMSD",
+    "what is binder fold rmsd",
+    "what is Binder fold RMSD"
+   ],
+   "keywords": [
+    "Binder fold RMSD",
+    "binder fold rmsd",
+    "binder_fold_rmsd"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "How far the predicted binder is from the designed binder after superposing the binder on itself (C-alpha atoms): does the designed sequence fold into the designed shape. Values from 0, no upper limit.",
+   "body": "How far the predicted binder is from the designed binder after superposing the binder on itself (C-alpha atoms): does the designed sequence fold into the designed shape. Values from 0, no upper limit.\n\n**Does not say:** Where the binder sits relative to the target.\n\n**Known limits:** Measured: below 2 Å in 25 of 28 pilot designs, including many whose complex was not recovered.",
+   "learn": "binder_fold_rmsd"
+  },
+  {
+   "id": "metric-binder_placement_rmsd",
+   "kind": "metric",
+   "question": "What does \"Binder placement RMSD\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Binder placement RMSD",
+    "what is binder placement rmsd",
+    "what is Binder placement RMSD"
+   ],
+   "keywords": [
+    "Binder placement RMSD",
+    "binder placement rmsd",
+    "binder_placement_rmsd"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "How far the predicted binder is from the designed binder after superposing the target on the designed target (C-alpha atoms): does the binder sit where it was designed. Values from 0, no upper limit.",
+   "body": "How far the predicted binder is from the designed binder after superposing the target on the designed target (C-alpha atoms): does the binder sit where it was designed. Values from 0, no upper limit.\n\n**Does not say:** Whether the predicted interface is confident.\n\n**Known limits:** Large values can mean a different site or a different orientation at the same site. Not tested: how it behaves for targets with several chains.",
+   "learn": "binder_placement_rmsd"
+  },
+  {
+   "id": "metric-target_rmsd",
+   "kind": "metric",
+   "question": "What does \"Target RMSD\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Target RMSD",
+    "what is target rmsd",
+    "what is Target RMSD"
+   ],
+   "keywords": [
+    "Target RMSD",
+    "target rmsd",
+    "target_rmsd"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "How far the predicted target is from the designed target after superposing the target on itself (C-alpha atoms). Values from 0, no upper limit.",
+   "body": "How far the predicted target is from the designed target after superposing the target on itself (C-alpha atoms). Values from 0, no upper limit.\n\n**Does not say:** Anything about the binder.\n\n**Known limits:** Measured: for a target made of three chains the predictor arranged the chains differently in one of four designs (22 Å), so this value can reflect the chain arrangement and not the fold of each chain.",
+   "learn": "target_rmsd"
+  },
+  {
+   "id": "metric-ipae_mean",
+   "kind": "metric",
+   "question": "What does \"Mean interface PAE\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Mean interface PAE",
+    "what is ipae mean",
+    "what is Mean interface PAE"
+   ],
+   "keywords": [
+    "Mean interface PAE",
+    "ipae mean",
+    "ipae_mean"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "The predictor's expected position error of one protein when the structure is aligned on a residue of the other, averaged over all target-binder residue pairs (both directions). Range 0 to 32.",
+   "body": "The predictor's expected position error of one protein when the structure is aligned on a residue of the other, averaged over all target-binder residue pairs (both directions). Range 0 to 32.\n\n**Does not say:** Which residues form the interface.\n\n**Known limits:** Measured: values for designs whose complex was not recovered cluster near the top of the range (22 to 30 Å), where the number carries little information about how wrong the placement is.",
+   "learn": "ipae_mean"
+  },
+  {
+   "id": "metric-ipae_min_pair",
+   "kind": "metric",
+   "question": "What does \"Minimum interface PAE\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Minimum interface PAE",
+    "what is ipae min pair",
+    "what is Minimum interface PAE"
+   ],
+   "keywords": [
+    "Minimum interface PAE",
+    "ipae min pair",
+    "ipae_min_pair"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "The smallest single entry of the target-binder blocks of the PAE matrix. Range 0 to 32.",
+   "body": "The smallest single entry of the target-binder blocks of the PAE matrix. Range 0 to 32.\n\n**Does not say:** How many residue pairs are confident.\n\n**Known limits:** Our own definition (one entry, so noisy); the preprint of the design model uses a minimum interface PAE from another predictor without giving a formula in the text we read.",
+   "learn": "ipae_min_pair"
+  },
+  {
+   "id": "metric-ipsae_d0res",
+   "kind": "metric",
+   "question": "What does \"ipSAE (d0res)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read ipSAE (d0res)",
+    "what is ipsae d0res",
+    "what is ipSAE (d0res)"
+   ],
+   "keywords": [
+    "ipSAE (d0res)",
+    "ipsae d0res",
+    "ipsae_d0res"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "A score of interface confidence built from the PAE matrix that counts only residue pairs below a 10 Å cutoff (Dunbrack's ipSAE); the smaller of the two directions. Range 0 to 1.",
+   "body": "A score of interface confidence built from the PAE matrix that counts only residue pairs below a 10 Å cutoff (Dunbrack's ipSAE); the smaller of the two directions. Range 0 to 1.\n\n**Does not say:** Whether the binder binds in the laboratory.\n\n**Known limits:** Not tested against experiments by us. Variants with other length normalisations are given as ipsae_d0chn and ipsae_d0dom.",
+   "learn": "ipsae_d0res"
+  },
+  {
+   "id": "metric-ipsae_d0chn",
+   "kind": "metric",
+   "question": "What does \"ipSAE (d0chn)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read ipSAE (d0chn)",
+    "what is ipsae d0chn",
+    "what is ipSAE (d0chn)"
+   ],
+   "keywords": [
+    "ipSAE (d0chn)",
+    "ipsae d0chn",
+    "ipsae_d0chn"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "ipSAE with the length normalisation taken from the two chains' total length. Range 0 to 1.",
+   "body": "ipSAE with the length normalisation taken from the two chains' total length. Range 0 to 1.\n\n**Does not say:** As for ipsae_d0res.\n\n**Known limits:** As for ipsae_d0res.",
+   "learn": "ipsae_d0chn"
+  },
+  {
+   "id": "metric-ipsae_d0dom",
+   "kind": "metric",
+   "question": "What does \"ipSAE (d0dom)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read ipSAE (d0dom)",
+    "what is ipsae d0dom",
+    "what is ipSAE (d0dom)"
+   ],
+   "keywords": [
+    "ipSAE (d0dom)",
+    "ipsae d0dom",
+    "ipsae_d0dom"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "ipSAE with the length normalisation taken from the residues with a confident partner. Range 0 to 1.",
+   "body": "ipSAE with the length normalisation taken from the residues with a confident partner. Range 0 to 1.\n\n**Does not say:** As for ipsae_d0res.\n\n**Known limits:** As for ipsae_d0res.",
+   "learn": "ipsae_d0dom"
+  },
+  {
+   "id": "metric-iptm",
+   "kind": "metric",
+   "question": "What does \"ipTM\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read ipTM",
+    "what is iptm",
+    "what is ipTM"
+   ],
+   "keywords": [
+    "ipTM",
+    "iptm",
+    "iptm"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "The predictor's score for the relative position of chains, from the pair-wise errors between chains. Range 0 to 1.",
+   "body": "The predictor's score for the relative position of chains, from the pair-wise errors between chains. Range 0 to 1.\n\n**Does not say:** Which chain pair it refers to when there are more than two chains.\n\n**Known limits:** Measured: for a target of three chains ipTM was 0.7 while the mean interface PAE was 27 to 30 Å; ipTM averages over chain pairs, which may include the target's own chains (not tested).",
+   "learn": "iptm"
+  },
+  {
+   "id": "metric-ptm",
+   "kind": "metric",
+   "question": "What does \"pTM\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read pTM",
+    "what is ptm",
+    "what is pTM"
+   ],
+   "keywords": [
+    "pTM",
+    "ptm",
+    "ptm"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "The predictor's score for the overall fold of the whole complex. Range 0 to 1.",
+   "body": "The predictor's score for the overall fold of the whole complex. Range 0 to 1.\n\n**Does not say:** Whether the chains are placed correctly relative to each other.\n\n**Known limits:** Dominated by the larger chains.",
+   "learn": "ptm"
+  },
+  {
+   "id": "metric-epitope_recovery",
+   "kind": "metric",
+   "question": "What does \"Contact recovery\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Contact recovery",
+    "what is epitope recovery",
+    "what is Contact recovery"
+   ],
+   "keywords": [
+    "Contact recovery",
+    "epitope recovery",
+    "epitope_recovery"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "Of the target residues that touch the binder in the design (any heavy atom within 4.5 Å), the share that also touch the binder in the prediction. Range 0 to 1.",
+   "body": "Of the target residues that touch the binder in the design (any heavy atom within 4.5 Å), the share that also touch the binder in the prediction. Range 0 to 1.\n\n**Does not say:** Whether the binder's orientation is the designed one.\n\n**Known limits:** Measured: can be 1.00 with a placement RMSD of 17 Å (a large binder touching the same residues in a different orientation).",
+   "learn": "epitope_recovery"
+  },
+  {
+   "id": "metric-contact_residues_designed",
+   "kind": "metric",
+   "question": "What does \"Contact residues (design)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Contact residues (design)",
+    "what is contact residues designed",
+    "what is Contact residues (design)"
+   ],
+   "keywords": [
+    "Contact residues (design)",
+    "contact residues designed",
+    "contact_residues_designed"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "Number of target residues touching the binder in the design (4.5 Å heavy-atom rule). Values from 0, no upper limit.",
+   "body": "Number of target residues touching the binder in the design (4.5 Å heavy-atom rule). Values from 0, no upper limit.\n\n**Does not say:** Interface quality.\n\n**Known limits:** Depends on the 4.5 Å rule.",
+   "learn": "contact_residues_designed"
+  },
+  {
+   "id": "metric-contact_residues_predicted",
+   "kind": "metric",
+   "question": "What does \"Contact residues (prediction)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Contact residues (prediction)",
+    "what is contact residues predicted",
+    "what is Contact residues (prediction)"
+   ],
+   "keywords": [
+    "Contact residues (prediction)",
+    "contact residues predicted",
+    "contact_residues_predicted"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "Number of target residues touching the binder in the prediction (4.5 Å heavy-atom rule). Values from 0, no upper limit.",
+   "body": "Number of target residues touching the binder in the prediction (4.5 Å heavy-atom rule). Values from 0, no upper limit.\n\n**Does not say:** Interface quality.\n\n**Known limits:** Depends on the 4.5 Å rule.",
+   "learn": "contact_residues_predicted"
+  },
+  {
+   "id": "metric-binder_length",
+   "kind": "metric",
+   "question": "What does \"Binder length\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Binder length",
+    "what is binder length",
+    "what is Binder length"
+   ],
+   "keywords": [
+    "Binder length",
+    "binder length",
+    "binder_length"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "Number of residues of the designed binder. It was drawn at random from the length range of the job before the model ran; the model is not told the range. Values from 1, no upper limit.",
+   "body": "Number of residues of the designed binder. It was drawn at random from the length range of the job before the model ran; the model is not told the range. Values from 1, no upper limit.\n\n**Does not say:** Anything about quality.\n\n**Known limits:** The same seed gives the same length for the same range.",
+   "learn": "binder_length"
+  },
+  {
+   "id": "metric-hotspot_atoms_total",
+   "kind": "metric",
+   "question": "What does \"Hotspot atoms given\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Hotspot atoms given",
+    "what is hotspot atoms total",
+    "what is Hotspot atoms given"
+   ],
+   "keywords": [
+    "Hotspot atoms given",
+    "hotspot atoms total",
+    "hotspot_atoms_total"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "Number of target atoms marked as hotspots in the input of the job. Values from 0, no upper limit.",
+   "body": "Number of target atoms marked as hotspots in the input of the job. Values from 0, no upper limit.",
+   "learn": "hotspot_atoms_total"
+  },
+  {
+   "id": "metric-hotspot_atoms_within_4p5_designed",
+   "kind": "metric",
+   "question": "What does \"Hotspot atoms touched (design)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Hotspot atoms touched (design)",
+    "what is hotspot atoms within 4p5 designed",
+    "what is Hotspot atoms touched (design)"
+   ],
+   "keywords": [
+    "Hotspot atoms touched (design)",
+    "hotspot atoms within 4p5 designed",
+    "hotspot_atoms_within_4p5_designed"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "How many of the given hotspot atoms are within 4.5 Å of any binder atom in the designed structure. Values from 0, no upper limit.",
+   "body": "How many of the given hotspot atoms are within 4.5 Å of any binder atom in the designed structure. Values from 0, no upper limit.\n\n**Does not say:** Whether the prediction agrees.\n\n**Known limits:** A property of the design, not of a prediction. Not tested whether the model follows hotspots more closely when few are given.",
+   "learn": "hotspot_atoms_within_4p5_designed"
+  },
+  {
+   "id": "metric-design_contact_target_atoms",
+   "kind": "metric",
+   "question": "What does \"Target atoms touched (design)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Target atoms touched (design)",
+    "what is design contact target atoms",
+    "what is Target atoms touched (design)"
+   ],
+   "keywords": [
+    "Target atoms touched (design)",
+    "design contact target atoms",
+    "design_contact_target_atoms"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "Number of target heavy atoms within 4.5 Å of any binder atom in the designed structure. Values from 0, no upper limit.",
+   "body": "Number of target heavy atoms within 4.5 Å of any binder atom in the designed structure. Values from 0, no upper limit.\n\n**Does not say:** Interface quality.\n\n**Known limits:** Depends on the 4.5 Å rule.",
+   "learn": "design_contact_target_atoms"
+  },
+  {
+   "id": "metric-design_min_distance",
+   "kind": "metric",
+   "question": "What does \"Closest binder-target distance (design)\" mean?",
+   "topic": "Reading the numbers",
+   "also": [
+    "how do I read Closest binder-target distance (design)",
+    "what is design min distance",
+    "what is Closest binder-target distance (design)"
+   ],
+   "keywords": [
+    "Closest binder-target distance (design)",
+    "design min distance",
+    "design_min_distance"
+   ],
+   "source": "metrics dictionary (server/metrics.json)",
+   "status": "draft",
+   "see": [],
+   "short": "Smallest distance between any binder heavy atom and any target heavy atom in the designed structure. Values from 0, no upper limit.",
+   "body": "Smallest distance between any binder heavy atom and any target heavy atom in the designed structure. Values from 0, no upper limit.",
+   "learn": "design_min_distance"
+  }
+ ]
+}

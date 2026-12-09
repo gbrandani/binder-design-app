@@ -1,0 +1,49 @@
+# question<TAB>expected note id (several allowed, separated by |; '-' = no note should answer)<TAB>who wrote the question
+# Held-out questions for tests/help_check.mjs. Written after the pages by the same author, so the score is optimistic;
+# add real questions of users with their own name in the last column and the report lists them separately.
+How long is the binder going to be?	binder-length	claude
+Can I pick the number of amino acids of the binder myself?	binder-length	claude
+How big will my designed protein be?	binder-length	claude
+What happens if I write 80-80 as the length?	binder-length	claude
+Does the model know when to stop the sequence?	binder-length	claude
+Why do the designs of one run have different sizes?	batch-lengths	claude
+Should I give the side chains of the target?	target-atoms-given	claude
+Backbone only or all-atom input for the target?	target-atoms-given	claude
+Which atoms of the target does the model get?	target-atoms-given	claude
+What does it mean that the target is given as internal coordinates?	internal-coordinates	claude
+Why is my target rotated in the output file?	internal-coordinates	claude
+How many hotspots should I use?	hotspots	claude
+What is a hotspot?	hotspots	claude
+Can I design without specifying any hotspot?	hotspots	claude
+Do I have to run ProteinMPNN afterwards?	needs-proteinmpnn	claude
+Where can I find the sequence of the new protein?	needs-proteinmpnn	claude
+Can I design a nanobody with this?	what-can-it-design	claude
+Can this model make a binder for a small molecule?	what-can-it-design	claude
+Is it a diffusion model?	how-it-works	claude
+What is the latent space?	how-it-works	claude
+How many steps does the generation take?	how-it-works	claude
+If the confidence is high, will the protein work in the lab?	score-is-not-proof	claude
+Can I trust these predictions?	score-is-not-proof	claude
+What is ESMFold2 used for here?	why-second-predictor	claude
+Does the validator see the designed structure?	why-second-predictor	claude
+Why did two of the TNF-alpha runs fail?	failed-calls	claude
+What does CUDA out of memory mean?	failed-calls	claude
+What is the orange part in the viewer?	colours-3d	claude
+What does the blue colour show?	colours-3d	claude
+Why are there two binders in the 3D picture?	design-vs-prediction	claude
+How do I save the designs I picked?	shortlist	claude
+Is my shortlist stored on your server?	shortlist|data-sent	claude
+Does the page upload my sequences?	data-sent	claude
+Which design is the best one?	no-ranking	claude
+Why is there no pass or fail?	no-ranking	claude
+What is ipTM?	metric-iptm	claude
+What does pLDDT measure?	metric-plddt_binder	claude
+What is the interface PAE?	metric-ipae_mean	claude
+What is the placement RMSD?	metric-binder_placement_rmsd	claude
+What is epitope recovery?	metric-epitope_recovery	claude
+What is ipSAE?	metric-ipsae_d0res|metric-ipsae_d0chn|metric-ipsae_d0dom	claude
+How many designs should I generate per target?	-	claude
+Can I upload my own target protein?	-	claude
+How do I order the gene for a design?	-	claude
+How much does it cost to run a job?	-	claude
+What is the capital of France?	-	claude

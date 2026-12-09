@@ -2,8 +2,9 @@
 // StaticBackend reads the files of a data folder (the demo). A later HttpBackend (Python service) must offer the same methods.
 
 export class StaticBackend {
-  constructor(root) {
+  constructor(root, helpUrl) {
     this.root = root.replace(/\/$/, "");
+    this.helpUrl = helpUrl;
     this.cache = new Map();
   }
   url(path) { return `${this.root}/${path}`; }
@@ -33,6 +34,11 @@ export class StaticBackend {
   }
 
   index() { return this._get("index.json", "json"); }
+  // The help notes (built by server/tools/build_help.py). They are part of the page, not of the data folder.
+  async help() {
+    if (!this._help) this._help = fetch(this.helpUrl).then((r) => { if (!r.ok) throw new Error(`${this.helpUrl}: HTTP ${r.status}`); return r.json(); }).catch((e) => { this._help = null; throw e; });
+    return this._help;
+  }
   dictionary() { return this._get("metrics.json", "json"); }
   async job(id) {
     const idx = await this.index();
@@ -66,5 +72,5 @@ export async function makeBackend(configUrl = "config.json") {
   if (!r.ok) throw new Error("config.json: HTTP " + r.status);
   const cfg = await r.json();
   if (cfg.backend !== "static") throw new Error("this build only knows the static backend");
-  return { backend: new StaticBackend(cfg.dataRoot), config: cfg };
+  return { backend: new StaticBackend(cfg.dataRoot, cfg.help), config: cfg };
 }

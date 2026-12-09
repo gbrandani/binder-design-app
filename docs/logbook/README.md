@@ -53,3 +53,4 @@ Date, machine, retroactive or live.
 | 2026-12-08 | [App design (draft v0.1): architecture, screens, reference values, assistant, demo](../app-design.md) |
 | 2026-12-08 | [Build step M1: demo data from the S0 pilot (ESMFold2-Fast only), metrics dictionary, builder and checker](2026-12-08_demo-data-m1.md) |
 | 2026-12-08 | [Build step M2: the page of the app with the static backend; tests and the problems they found](2026-12-08_web-page-m2.md) |
+| 2026-12-09 | [Help notes (question-sized pages) and word-matching search: pilot; the page that stayed empty when opened as a file](2026-12-09_help-search-pilot.md) |

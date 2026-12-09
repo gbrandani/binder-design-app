@@ -32,7 +32,7 @@ The repository is generic: it contains the tools and the record of how they were
 | `docs/references.md` | Sources, versions, licences |
 | `env/` | Recipe and package list for the RFD4-Proteina environment |
 | `pipeline/` | Scripts: guarded RFD4 runs, AlphaFold2 check, summaries; `exploration/` holds the scripts of the first tests exactly as they were run |
-| `web/` | The page of the app (plain HTML, CSS, JavaScript; see `web/README.md`); `server/` the metrics dictionary and the tools that build the demo data; `data/demo/` the demo data (28 real designs); `tests/` the browser and structure tests |
+| `web/` | The page of the app (plain HTML, CSS, JavaScript; see `web/README.md`) with its help notes (`web/help/`); `server/` the metrics dictionary and the tools that build the demo data; `data/demo/` the demo data (28 real designs); `tests/` the browser and structure tests |
 | `results/` | Small reference results with the raw records behind them (`results/2026-12-initial-tests/`) |
 
 ## Measured so far (details: `docs/logbook/`, `results/2026-12-initial-tests/`)

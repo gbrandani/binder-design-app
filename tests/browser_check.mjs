@@ -1,5 +1,5 @@
 // Click-through test of the web page in headless Chrome, with no packages: a small static server plus the Chrome DevTools protocol.
-// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|learn|start ...]
+// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|learn|help|start ...]
 // (the temporary Chrome profile is created below TMPDIR; CHROME_GL="<flags>" replaces the software-GL flags, e.g. to try the real GPU)
 // Checks per page what is on it; records every request (all must go to the local server), every console message and every failed request.
 import http from "node:http";
@@ -236,6 +236,43 @@ try {
     ok((await evalJs(q("article.metric"))) === NMETRICS, `Learn: ${NMETRICS} metrics explained`);
     await noVerdict("learn page");
     await shot("07-learn");
+  }
+  if (want("help")) {
+    const help = JSON.parse(fs.readFileSync(path.join(repo, "web/help/help.json"), "utf8"));
+    const typeQuestion = async (text) => { await evalJs(`(() => { const i = document.getElementById('help-q'); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); };
+    await go("#/help", `${q(".help-all li")} === ${help.notes.length}`, "help");
+    ok((await evalJs(q(".help-all li"))) === help.notes.length, `Help: all ${help.notes.length} notes are listed (nothing hidden)`);
+    ok((await evalJs(`document.body.innerText`)).includes("of them are drafts"), "Help: the draft status is stated");
+    await typeQuestion("How long is the binder going to be?");
+    ok((await evalJs(`document.querySelector('.help-list li h3 a').textContent`)) === "Who decides how long the binder is?", "searching 'How long is the binder going to be?' gives the length note first");
+    ok((await evalJs(`document.querySelector('.help-list li .muted').textContent`)).startsWith("Words found:"), "the result shows which words were found");
+    await typeQuestion("How do I order the gene for a design?");
+    ok((await evalJs(`document.querySelector('.help-results').innerText`)).includes("no note contains: gene"), "a word that no note contains is reported");
+    await typeQuestion("What is the capital of France?");
+    ok((await evalJs(`document.querySelector('.help-results').innerText`)).includes("No note contains any word of your question"), "a question with no common word says so and points to the full list");
+    await typeQuestion("What is ipTM?");
+    await shot("10-help-search");
+    await evalJs(`document.querySelector('.help-list li h3 a').click()`);
+    await waitFor(`location.hash === '#/help/metric-iptm'`, "open the ipTM note");
+    await waitFor(`document.querySelector('.help-note h1')`, "note page");
+    ok((await evalJs(`document.querySelector('.help-note').innerText`)).includes("Does not say:"), "the metric note shows what the metric does not say");
+    await evalJs(`[...document.querySelectorAll('.help-note a')].find((a) => a.textContent === 'Learn page').click()`);
+    await waitFor(`location.hash === '#/learn/iptm' && ${q("article.metric")} === ${NMETRICS}`, "Learn page at the metric");
+    ok(true, "the metric note links to its entry on the Learn page");
+    await go("#/help?q=what%20is%20a%20hotspot", `document.querySelector('.help-list')`, "help with a question in the address");
+    ok((await evalJs(`document.getElementById('help-q').value`)) === "what is a hotspot" && (await evalJs(`document.querySelector('.help-list li h3 a').textContent`)).startsWith("What is a hotspot"), "a question given in the address is searched");
+    await go("#/help/binder-length", `document.querySelector('.help-note h1')`, "note page");
+    ok((await evalJs(`[...document.querySelectorAll('.help-note h2')].map((e) => e.textContent).join()`)).includes("Related questions") && (await evalJs(q(".help-note ul a"))) >= 2, "a note lists its related questions");
+    await shot("11-help-note");
+    // every note opens, shows its question as title and has a body
+    let broken = [];
+    for (const n of help.notes) {
+      await evalJs(`location.hash = '#/help/${n.id}'`);
+      try { await waitFor(`document.querySelector('.help-note h1') && document.querySelector('.help-note h1').textContent === ${JSON.stringify(n.question)} && document.querySelectorAll('.help-note .card p').length >= 1`, n.id, 4000); } catch { broken.push(n.id); }
+    }
+    ok(broken.length === 0, `all ${help.notes.length} notes open with their question as title and a body` + (broken.length ? ": " + broken.join(", ") : ""));
+    await go("#/help/no-such-note", `document.querySelector('h1')`, "missing note");
+    ok((await evalJs(`document.querySelector('h1').textContent`)) === "Note not found", "an unknown note id gives a plain message");
   }
   // whole-session checks
   ok(extReq.length === 0, "no request left the local server" + (extReq.length ? ": " + [...new Set(extReq)].join(", ") : ""));
