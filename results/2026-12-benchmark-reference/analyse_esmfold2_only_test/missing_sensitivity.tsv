@@ -1,0 +1,3 @@
+metric	population	macro_auc_failed_as_worst	macro_auc_failed_dropped	failed
+ours_esm_i_pae	P-fair	0.508075439735098	0.508075439735098	0
+ours_esm_i_pae	P-all	0.4872770768155624	0.4872770768155623	0

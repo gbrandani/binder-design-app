@@ -1,0 +1,861 @@
+stratum	target	metric	auc	n	binders	eligible	prefiltered
+Adaptyv binder comp round 1	EGFR	tbl_af2ig_ipae	0.22815533980582525	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_colab_ipae	0.7864077669902912	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af3_ipae	0.5194174757281553	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_ipae	0.9509803921568627	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af2ig_plddt_binder	0.7087378640776699	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af2ig_rmsd_input	0.33495145631067963	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_ipde	0.7087378640776699	105	2	False	False
+Adaptyv binder comp round 1	EGFR	base_rosetta_dG	0.5485436893203883	105	2	False	False
+Adaptyv binder comp round 1	EGFR	base_rosetta_sc	0.6019417475728155	105	2	False	False
+Adaptyv binder comp round 1	EGFR	base_binder_length	0.3713592233009709	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_colab_iptm_avg	0.6747572815533981	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_colab_ipSAE_min	0.5145631067961165	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_colab_ipSAE_max	0.47815533980582525	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_colab_pDockQ2_min	0.49029126213592233	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_colab_pDockQ2_max	0.49029126213592233	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_colab_LIS	0.4975728155339806	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_RMSD_complex_input_colab	0.6383495145631068	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af3_iptm_avg	0.5315533980582524	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af3_ipSAE_min	0.5485436893203883	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af3_ipSAE_max	0.5679611650485437	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af3_pDockQ2_min	0.529126213592233	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af3_pDockQ2_max	0.558252427184466	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_af3_LIS	0.5679611650485437	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_RMSD_complex_input_af3	0.33495145631067963	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_iptm_avg	0.5776699029126213	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_ipSAE_min	0.5269607843137255	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_ipSAE_max	0.5343137254901961	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_pDockQ2_min	0.5784313725490197	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_pDockQ2_max	0.5808823529411765	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_boltz1_LIS	0.5049019607843137	105	2	False	False
+Adaptyv binder comp round 1	EGFR	tbl_RMSD_complex_input_boltz1	0.5679611650485437	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_i_pae	0.5728155339805825	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_iptm	0.6359223300970874	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_plddt_binder	0.46116504854368934	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_ptm	0.5194174757281553	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_rmsd_placed	0.42718446601941745	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_rmsd_fold	0.6262135922330098	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_ipsae_d0res_min	0.42961165048543687	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_ipsae_d0res_max	0.47815533980582525	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_ipsae_d0chn_min	0.4393203883495146	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_ipsae_d0chn_max	0.5218446601941747	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_ipsae_d0dom_min	0.4684466019417476	105	2	False	False
+Adaptyv binder comp round 1	EGFR	ours_esm_ipsae_d0dom_max	0.5169902912621359	105	2	False	False
+Adaptyv binder comp round 2	EGFR	tbl_af2ig_ipae	0.3583959899749373	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_colab_ipae	0.4372093023255814	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af3_ipae	0.581453634085213	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_ipae	0.550125313283208	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af2ig_plddt_binder	0.5852130325814536	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af2ig_rmsd_input	0.41102756892230574	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_ipde	0.6265664160401002	139	6	True	False
+Adaptyv binder comp round 2	EGFR	base_rosetta_dG	0.6203007518796992	139	6	True	False
+Adaptyv binder comp round 2	EGFR	base_rosetta_sc	0.5557644110275689	139	6	True	False
+Adaptyv binder comp round 2	EGFR	base_binder_length	0.45864661654135336	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_colab_iptm_avg	0.5457393483709273	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_colab_ipSAE_min	0.4418604651162791	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_colab_ipSAE_max	0.448062015503876	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_colab_pDockQ2_min	0.4441860465116279	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_colab_pDockQ2_max	0.43023255813953487	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_colab_LIS	0.4186046511627907	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_RMSD_complex_input_colab	0.32205513784461154	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af3_iptm_avg	0.6058897243107769	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af3_ipSAE_min	0.5657894736842105	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af3_ipSAE_max	0.6046365914786967	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af3_pDockQ2_min	0.5513784461152882	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af3_pDockQ2_max	0.5538847117794486	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_af3_LIS	0.5952380952380952	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_RMSD_complex_input_af3	0.6892230576441103	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_iptm_avg	0.5657894736842105	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_ipSAE_min	0.5507518796992481	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_ipSAE_max	0.5789473684210527	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_pDockQ2_min	0.5407268170426065	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_pDockQ2_max	0.5344611528822055	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_boltz1_LIS	0.5551378446115288	139	6	True	False
+Adaptyv binder comp round 2	EGFR	tbl_RMSD_complex_input_boltz1	0.5200501253132832	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_i_pae	0.5676691729323309	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_iptm	0.4924812030075188	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_plddt_binder	0.42606516290726815	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_ptm	0.6616541353383458	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_rmsd_placed	0.6854636591478697	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_rmsd_fold	0.44862155388471175	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_ipsae_d0res_min	0.5200501253132832	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_ipsae_d0res_max	0.531328320802005	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_ipsae_d0chn_min	0.5401002506265664	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_ipsae_d0chn_max	0.5375939849624061	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_ipsae_d0dom_min	0.5288220551378446	139	6	True	False
+Adaptyv binder comp round 2	EGFR	ours_esm_ipsae_d0dom_max	0.5263157894736842	139	6	True	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af2ig_ipae	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_colab_ipae	0.175	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af3_ipae	0.225	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_ipae	0.6	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af2ig_plddt_binder	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af2ig_rmsd_input	0.3	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_ipde	0.65	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	base_rosetta_dG	0.75	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	base_rosetta_sc	0.9	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	base_binder_length	0.4125	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_colab_iptm_avg	0.15	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_colab_ipSAE_min	0.2	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_colab_ipSAE_max	0.2	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_colab_pDockQ2_min	0.2	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_colab_pDockQ2_max	0.2	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_colab_LIS	0.2	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_RMSD_complex_input_colab	0.375	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af3_iptm_avg	0.2625	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af3_ipSAE_min	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af3_ipSAE_max	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af3_pDockQ2_min	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af3_pDockQ2_max	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_af3_LIS	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_RMSD_complex_input_af3	0.35	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_iptm_avg	0.65	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_ipSAE_min	0.5875	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_ipSAE_max	0.5875	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_pDockQ2_min	0.5375	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_pDockQ2_max	0.55	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_boltz1_LIS	0.5375	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	tbl_RMSD_complex_input_boltz1	0.275	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_i_pae	0.2	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_iptm	0.2	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_plddt_binder	0.1	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_ptm	0.075	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_rmsd_placed	0.25	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_rmsd_fold	0.325	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_ipsae_d0res_min	0.3	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_ipsae_d0res_max	0.275	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_ipsae_d0chn_min	0.3	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_ipsae_d0chn_max	0.275	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_ipsae_d0dom_min	0.3	22	2	False	False
+Bennet paper IL10Ra prospective	IL10Ra	ours_esm_ipsae_d0dom_max	0.275	22	2	False	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af2ig_ipae	0.5138888888888888	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_colab_ipae	0.5272727272727272	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af3_ipae	0.5555555555555556	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_ipae	0.6986111111111111	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af2ig_plddt_binder	0.7138888888888889	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af2ig_rmsd_input	0.5638888888888889	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_ipde	0.6444444444444445	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	base_rosetta_dG	0.49444444444444446	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	base_rosetta_sc	0.8069444444444445	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	base_binder_length	0.2972222222222222	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_colab_iptm_avg	0.4888888888888889	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_colab_ipSAE_min	0.49272727272727274	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_colab_ipSAE_max	0.49272727272727274	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_colab_pDockQ2_min	0.48545454545454547	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_colab_pDockQ2_max	0.5527272727272727	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_colab_LIS	0.44727272727272727	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_RMSD_complex_input_colab	0.5722222222222222	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af3_iptm_avg	0.5555555555555556	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af3_ipSAE_min	0.5416666666666666	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af3_ipSAE_max	0.5583333333333333	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af3_pDockQ2_min	0.5666666666666667	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af3_pDockQ2_max	0.5444444444444444	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_af3_LIS	0.5666666666666667	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_RMSD_complex_input_af3	0.7847222222222222	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_iptm_avg	0.6763888888888889	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_ipSAE_min	0.6597222222222222	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_ipSAE_max	0.6722222222222223	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_pDockQ2_min	0.5597222222222222	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_pDockQ2_max	0.5555555555555556	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_boltz1_LIS	0.7138888888888889	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	tbl_RMSD_complex_input_boltz1	0.4583333333333333	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_i_pae	0.5694444444444444	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_iptm	0.5694444444444444	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_plddt_binder	0.6013888888888889	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_ptm	0.5916666666666667	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_rmsd_placed	0.4722222222222222	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_rmsd_fold	0.7777777777777778	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_ipsae_d0res_min	0.5583333333333333	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_ipsae_d0res_max	0.5611111111111111	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_ipsae_d0chn_min	0.5555555555555556	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_ipsae_d0chn_max	0.5611111111111111	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_ipsae_d0dom_min	0.5555555555555556	66	6	True	False
+Bennet paper IL2Ra prospective	IL2Ra	ours_esm_ipsae_d0dom_max	0.5638888888888889	66	6	True	False
+Bennet paper LTK prospective	LTK	tbl_af2ig_ipae	0.23333333333333334	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_colab_ipae	0.43333333333333335	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af3_ipae	0.2222222222222222	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_ipae	0.1111111111111111	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af2ig_plddt_binder	0.36666666666666664	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af2ig_rmsd_input	0.23333333333333334	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_ipde	0.15555555555555556	33	3	False	False
+Bennet paper LTK prospective	LTK	base_rosetta_dG	0.6444444444444445	33	3	False	False
+Bennet paper LTK prospective	LTK	base_rosetta_sc	0.5833333333333334	33	3	False	False
+Bennet paper LTK prospective	LTK	base_binder_length	0.5611111111111111	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_colab_iptm_avg	0.4166666666666667	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_colab_ipSAE_min	0.4666666666666667	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_colab_ipSAE_max	0.4777777777777778	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_colab_pDockQ2_min	0.45555555555555555	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_colab_pDockQ2_max	0.4222222222222222	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_colab_LIS	0.4444444444444444	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_RMSD_complex_input_colab	0.2777777777777778	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af3_iptm_avg	0.23333333333333334	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af3_ipSAE_min	0.3277777777777778	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af3_ipSAE_max	0.3111111111111111	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af3_pDockQ2_min	0.28888888888888886	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af3_pDockQ2_max	0.28888888888888886	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_af3_LIS	0.3388888888888889	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_RMSD_complex_input_af3	0.36666666666666664	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_iptm_avg	0.1111111111111111	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_ipSAE_min	0.1388888888888889	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_ipSAE_max	0.1388888888888889	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_pDockQ2_min	0.11666666666666667	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_pDockQ2_max	0.11666666666666667	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_boltz1_LIS	0.1388888888888889	33	3	False	False
+Bennet paper LTK prospective	LTK	tbl_RMSD_complex_input_boltz1	0.4444444444444444	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_i_pae	0.35555555555555557	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_iptm	0.3888888888888889	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_plddt_binder	0.3111111111111111	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_ptm	0.4111111111111111	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_rmsd_placed	0.12222222222222222	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_rmsd_fold	0.17777777777777778	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_ipsae_d0res_min	0.34444444444444444	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_ipsae_d0res_max	0.3111111111111111	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_ipsae_d0chn_min	0.34444444444444444	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_ipsae_d0chn_max	0.32222222222222224	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_ipsae_d0dom_min	0.32222222222222224	33	3	False	False
+Bennet paper LTK prospective	LTK	ours_esm_ipsae_d0dom_max	0.32222222222222224	33	3	False	False
+Cao et al EGFR	EGFR	tbl_af2ig_ipae	0.5277777777777778	132	12	True	False
+Cao et al EGFR	EGFR	tbl_colab_ipae	0.46319444444444446	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af3_ipae	0.4875	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_ipae	0.44513888888888886	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af2ig_plddt_binder	0.5409722222222222	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af2ig_rmsd_input	0.4861111111111111	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_ipde	0.4673611111111111	132	12	True	False
+Cao et al EGFR	EGFR	base_rosetta_dG	0.5246527777777777	132	12	True	False
+Cao et al EGFR	EGFR	base_rosetta_sc	0.540625	132	12	True	False
+Cao et al EGFR	EGFR	base_binder_length	0.4173611111111111	132	12	True	False
+Cao et al EGFR	EGFR	tbl_colab_iptm_avg	0.45625	132	12	True	False
+Cao et al EGFR	EGFR	tbl_colab_ipSAE_min	0.471875	132	12	True	False
+Cao et al EGFR	EGFR	tbl_colab_ipSAE_max	0.47152777777777777	132	12	True	False
+Cao et al EGFR	EGFR	tbl_colab_pDockQ2_min	0.4625	132	12	True	False
+Cao et al EGFR	EGFR	tbl_colab_pDockQ2_max	0.45069444444444445	132	12	True	False
+Cao et al EGFR	EGFR	tbl_colab_LIS	0.4732638888888889	132	12	True	False
+Cao et al EGFR	EGFR	tbl_RMSD_complex_input_colab	0.33368055555555554	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af3_iptm_avg	0.4895833333333333	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af3_ipSAE_min	0.46319444444444446	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af3_ipSAE_max	0.4583333333333333	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af3_pDockQ2_min	0.46631944444444445	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af3_pDockQ2_max	0.46493055555555557	132	12	True	False
+Cao et al EGFR	EGFR	tbl_af3_LIS	0.4736111111111111	132	12	True	False
+Cao et al EGFR	EGFR	tbl_RMSD_complex_input_af3	0.44305555555555554	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_iptm_avg	0.4284722222222222	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_ipSAE_min	0.46145833333333336	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_ipSAE_max	0.4378472222222222	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_pDockQ2_min	0.4534722222222222	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_pDockQ2_max	0.4371527777777778	132	12	True	False
+Cao et al EGFR	EGFR	tbl_boltz1_LIS	0.44513888888888886	132	12	True	False
+Cao et al EGFR	EGFR	tbl_RMSD_complex_input_boltz1	0.3704861111111111	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_i_pae	0.5444444444444444	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_iptm	0.5131944444444444	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_plddt_binder	0.49930555555555556	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_ptm	0.5340277777777778	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_rmsd_placed	0.4909722222222222	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_rmsd_fold	0.6048611111111111	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_ipsae_d0res_min	0.48819444444444443	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_ipsae_d0res_max	0.5104166666666666	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_ipsae_d0chn_min	0.4861111111111111	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_ipsae_d0chn_max	0.5145833333333333	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_ipsae_d0dom_min	0.49027777777777776	132	12	True	False
+Cao et al EGFR	EGFR	ours_esm_ipsae_d0dom_max	0.5166666666666667	132	12	True	False
+Cao et al FGFR2	FGFR2	tbl_af2ig_ipae	0.4754328975274504	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_colab_ipae	0.4591398426803404	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af3_ipae	0.5039558108942522	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_ipae	0.49983757953233643	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af2ig_plddt_binder	0.4538537947327445	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af2ig_rmsd_input	0.5181857231066606	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_ipde	0.49905769282396845	2123	193	True	False
+Cao et al FGFR2	FGFR2	base_rosetta_dG	0.47879271926763134	2123	193	True	False
+Cao et al FGFR2	FGFR2	base_rosetta_sc	0.4730422293215925	2123	193	True	False
+Cao et al FGFR2	FGFR2	base_binder_length	0.505475314773551	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_colab_iptm_avg	0.4616003114177562	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_colab_ipSAE_min	0.4594069639453408	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_colab_ipSAE_max	0.4604660527799404	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_colab_pDockQ2_min	0.4566807162608392	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_colab_pDockQ2_max	0.4550471153588016	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_colab_LIS	0.4595559612338586	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_RMSD_complex_input_colab	0.5140929957851218	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af3_iptm_avg	0.5069787108378748	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af3_ipSAE_min	0.507903567881017	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af3_ipSAE_max	0.5101183924400655	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af3_pDockQ2_min	0.5095210609680797	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af3_pDockQ2_max	0.5125090606459234	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_af3_LIS	0.5116889044001182	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_RMSD_complex_input_af3	0.5011839244006551	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_iptm_avg	0.49416494402534294	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_ipSAE_min	0.5012389594351526	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_ipSAE_max	0.5070243496469704	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_pDockQ2_min	0.5097331471985825	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_pDockQ2_max	0.5070619345485785	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_boltz1_LIS	0.4977999409380118	2123	193	True	False
+Cao et al FGFR2	FGFR2	tbl_RMSD_complex_input_boltz1	0.4947515369540122	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_i_pae	0.46940186313726545	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_iptm	0.4743590431957905	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_plddt_binder	0.47930011543934065	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_ptm	0.48075921501248353	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_rmsd_placed	0.4965462160057988	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_rmsd_fold	0.506668635399608	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_ipsae_d0res_min	0.47082337780880024	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_ipsae_d0res_max	0.48679427635641226	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_ipsae_d0chn_min	0.4704300786598298	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_ipsae_d0chn_max	0.488241295068324	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_ipsae_d0dom_min	0.4690300410749282	2123	193	True	False
+Cao et al FGFR2	FGFR2	ours_esm_ipsae_d0dom_max	0.4821847566377621	2123	193	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af2ig_ipae	0.5326530612244897	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_colab_ipae	0.4489795918367347	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af3_ipae	0.463265306122449	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_ipae	0.4959183673469388	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af2ig_plddt_binder	0.5591836734693878	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af2ig_rmsd_input	0.38571428571428573	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_ipde	0.5122448979591837	77	7	True	False
+Cao et al IL7Ra	IL7Ra	base_rosetta_dG	0.6469387755102041	77	7	True	False
+Cao et al IL7Ra	IL7Ra	base_rosetta_sc	0.6051020408163266	77	7	True	False
+Cao et al IL7Ra	IL7Ra	base_binder_length	0.6663265306122449	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_colab_iptm_avg	0.5102040816326531	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_colab_ipSAE_min	0.4173469387755102	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_colab_ipSAE_max	0.3979591836734694	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_colab_pDockQ2_min	0.47346938775510206	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_colab_pDockQ2_max	0.45102040816326533	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_colab_LIS	0.4153061224489796	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_RMSD_complex_input_colab	0.41020408163265304	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af3_iptm_avg	0.46122448979591835	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af3_ipSAE_min	0.4887755102040816	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af3_ipSAE_max	0.48673469387755103	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af3_pDockQ2_min	0.4969387755102041	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af3_pDockQ2_max	0.5010204081632653	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_af3_LIS	0.4846938775510204	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_RMSD_complex_input_af3	0.4204081632653061	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_iptm_avg	0.4928571428571429	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_ipSAE_min	0.5091836734693878	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_ipSAE_max	0.5061224489795918	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_pDockQ2_min	0.5377551020408163	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_pDockQ2_max	0.5306122448979592	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_boltz1_LIS	0.5122448979591837	77	7	True	False
+Cao et al IL7Ra	IL7Ra	tbl_RMSD_complex_input_boltz1	0.3795918367346939	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_i_pae	0.373469387755102	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_iptm	0.36122448979591837	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_plddt_binder	0.5040816326530613	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_ptm	0.36122448979591837	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_rmsd_placed	0.48775510204081635	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_rmsd_fold	0.3469387755102041	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_ipsae_d0res_min	0.3653061224489796	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_ipsae_d0res_max	0.3489795918367347	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_ipsae_d0chn_min	0.38979591836734695	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_ipsae_d0chn_max	0.3306122448979592	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_ipsae_d0dom_min	0.363265306122449	77	7	True	False
+Cao et al IL7Ra	IL7Ra	ours_esm_ipsae_d0dom_max	0.34285714285714286	77	7	True	False
+Cao et al Insulin receptor	InsulinR	tbl_af2ig_ipae	0.55	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_colab_ipae	0.5	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af3_ipae	0.55	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_ipae	0.85	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af2ig_plddt_binder	0.825	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af2ig_rmsd_input	0.6	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_ipde	0.85	22	2	False	False
+Cao et al Insulin receptor	InsulinR	base_rosetta_dG	0.65	22	2	False	False
+Cao et al Insulin receptor	InsulinR	base_rosetta_sc	0.7625	22	2	False	False
+Cao et al Insulin receptor	InsulinR	base_binder_length	0.4	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_colab_iptm_avg	0.55	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_colab_ipSAE_min	0.6625	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_colab_ipSAE_max	0.65	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_colab_pDockQ2_min	0.5625	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_colab_pDockQ2_max	0.575	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_colab_LIS	0.725	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_RMSD_complex_input_colab	0.4125	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af3_iptm_avg	0.625	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af3_ipSAE_min	0.55	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af3_ipSAE_max	0.575	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af3_pDockQ2_min	0.675	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af3_pDockQ2_max	0.7	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_af3_LIS	0.6125	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_RMSD_complex_input_af3	0.425	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_iptm_avg	0.8875	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_ipSAE_min	0.85	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_ipSAE_max	0.875	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_pDockQ2_min	0.9	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_pDockQ2_max	0.9	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_boltz1_LIS	0.85	22	2	False	False
+Cao et al Insulin receptor	InsulinR	tbl_RMSD_complex_input_boltz1	0.875	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_i_pae	0.525	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_iptm	0.525	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_plddt_binder	0.525	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_ptm	0.55	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_rmsd_placed	0.625	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_rmsd_fold	0.875	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_ipsae_d0res_min	0.575	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_ipsae_d0res_max	0.5875	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_ipsae_d0chn_min	0.575	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_ipsae_d0chn_max	0.5875	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_ipsae_d0dom_min	0.575	22	2	False	False
+Cao et al Insulin receptor	InsulinR	ours_esm_ipsae_d0dom_max	0.6	22	2	False	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af2ig_ipae	0.4802469135802469	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_colab_ipae	0.6444444444444445	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af3_ipae	0.645679012345679	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_ipae	0.7197530864197531	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af2ig_plddt_binder	0.5950617283950618	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af2ig_rmsd_input	0.5648148148148148	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_ipde	0.7913580246913581	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	base_rosetta_dG	0.4722222222222222	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	base_rosetta_sc	0.7320987654320987	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	base_binder_length	0.35802469135802467	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_colab_iptm_avg	0.6327160493827161	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_colab_ipSAE_min	0.6259259259259259	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_colab_ipSAE_max	0.6216049382716049	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_colab_pDockQ2_min	0.6339506172839506	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_colab_pDockQ2_max	0.6333333333333333	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_colab_LIS	0.6259259259259259	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_RMSD_complex_input_colab	0.48271604938271606	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af3_iptm_avg	0.6290123456790123	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af3_ipSAE_min	0.6320987654320988	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af3_ipSAE_max	0.6382716049382716	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af3_pDockQ2_min	0.6234567901234568	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af3_pDockQ2_max	0.6209876543209877	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_af3_LIS	0.6259259259259259	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_RMSD_complex_input_af3	0.6222222222222222	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_iptm_avg	0.75	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_ipSAE_min	0.6308641975308642	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_ipSAE_max	0.6240740740740741	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_pDockQ2_min	0.6283950617283951	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_pDockQ2_max	0.6320987654320988	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_boltz1_LIS	0.6154320987654321	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	tbl_RMSD_complex_input_boltz1	0.4858024691358025	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_i_pae	0.3432098765432099	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_iptm	0.37160493827160496	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_plddt_binder	0.47160493827160493	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_ptm	0.445679012345679	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_rmsd_placed	0.6876543209876543	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_rmsd_fold	0.7086419753086419	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_ipsae_d0res_min	0.46296296296296297	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_ipsae_d0res_max	0.4345679012345679	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_ipsae_d0chn_min	0.4641975308641975	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_ipsae_d0chn_max	0.43333333333333335	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_ipsae_d0dom_min	0.4641975308641975	99	9	True	False
+Cao et al SARS_CoV2_RBD	SARS_CoV2_RBD	ours_esm_ipsae_d0dom_max	0.43333333333333335	99	9	True	False
+Cao et al TrkA	TrkA	tbl_af2ig_ipae	0.6555555555555556	33	3	False	False
+Cao et al TrkA	TrkA	tbl_colab_ipae	0.6777777777777778	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af3_ipae	0.6222222222222222	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_ipae	0.6333333333333333	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af2ig_plddt_binder	0.4444444444444444	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af2ig_rmsd_input	0.5333333333333333	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_ipde	0.6777777777777778	33	3	False	False
+Cao et al TrkA	TrkA	base_rosetta_dG	0.36666666666666664	33	3	False	False
+Cao et al TrkA	TrkA	base_rosetta_sc	0.5	33	3	False	False
+Cao et al TrkA	TrkA	base_binder_length	0.6277777777777778	33	3	False	False
+Cao et al TrkA	TrkA	tbl_colab_iptm_avg	0.7	33	3	False	False
+Cao et al TrkA	TrkA	tbl_colab_ipSAE_min	0.7666666666666667	33	3	False	False
+Cao et al TrkA	TrkA	tbl_colab_ipSAE_max	0.7888888888888889	33	3	False	False
+Cao et al TrkA	TrkA	tbl_colab_pDockQ2_min	0.7055555555555556	33	3	False	False
+Cao et al TrkA	TrkA	tbl_colab_pDockQ2_max	0.6666666666666666	33	3	False	False
+Cao et al TrkA	TrkA	tbl_colab_LIS	0.7388888888888889	33	3	False	False
+Cao et al TrkA	TrkA	tbl_RMSD_complex_input_colab	0.36666666666666664	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af3_iptm_avg	0.7222222222222222	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af3_ipSAE_min	0.6722222222222223	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af3_ipSAE_max	0.65	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af3_pDockQ2_min	0.6333333333333333	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af3_pDockQ2_max	0.6388888888888888	33	3	False	False
+Cao et al TrkA	TrkA	tbl_af3_LIS	0.6166666666666667	33	3	False	False
+Cao et al TrkA	TrkA	tbl_RMSD_complex_input_af3	0.5	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_iptm_avg	0.7222222222222222	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_ipSAE_min	0.6666666666666666	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_ipSAE_max	0.6166666666666667	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_pDockQ2_min	0.6833333333333333	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_pDockQ2_max	0.6166666666666667	33	3	False	False
+Cao et al TrkA	TrkA	tbl_boltz1_LIS	0.6111111111111112	33	3	False	False
+Cao et al TrkA	TrkA	tbl_RMSD_complex_input_boltz1	0.3	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_i_pae	0.5333333333333333	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_iptm	0.6555555555555556	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_plddt_binder	0.45555555555555555	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_ptm	0.3888888888888889	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_rmsd_placed	0.4777777777777778	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_rmsd_fold	0.2111111111111111	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_ipsae_d0res_min	0.6611111111111111	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_ipsae_d0res_max	0.65	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_ipsae_d0chn_min	0.6833333333333333	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_ipsae_d0chn_max	0.6388888888888888	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_ipsae_d0dom_min	0.6722222222222223	33	3	False	False
+Cao et al TrkA	TrkA	ours_esm_ipsae_d0dom_max	0.6277777777777778	33	3	False	False
+Cao et al VirB8	VirB8	tbl_af2ig_ipae	0.6925925925925925	99	9	True	False
+Cao et al VirB8	VirB8	tbl_colab_ipae	0.7571059431524548	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af3_ipae	0.5432098765432098	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_ipae	0.662962962962963	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af2ig_plddt_binder	0.5654320987654321	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af2ig_rmsd_input	0.7296296296296296	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_ipde	0.6851851851851852	99	9	True	False
+Cao et al VirB8	VirB8	base_rosetta_dG	0.4777777777777778	99	9	True	False
+Cao et al VirB8	VirB8	base_rosetta_sc	0.29691358024691356	99	9	True	False
+Cao et al VirB8	VirB8	base_binder_length	0.5111111111111111	99	9	True	False
+Cao et al VirB8	VirB8	tbl_colab_iptm_avg	0.7049382716049383	99	9	True	False
+Cao et al VirB8	VirB8	tbl_colab_ipSAE_min	0.7021963824289406	99	9	True	False
+Cao et al VirB8	VirB8	tbl_colab_ipSAE_max	0.7525839793281653	99	9	True	False
+Cao et al VirB8	VirB8	tbl_colab_pDockQ2_min	0.7170542635658915	99	9	True	False
+Cao et al VirB8	VirB8	tbl_colab_pDockQ2_max	0.748062015503876	99	9	True	False
+Cao et al VirB8	VirB8	tbl_colab_LIS	0.7280361757105943	99	9	True	False
+Cao et al VirB8	VirB8	tbl_RMSD_complex_input_colab	0.6197530864197531	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af3_iptm_avg	0.5506172839506173	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af3_ipSAE_min	0.575925925925926	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af3_ipSAE_max	0.5475308641975308	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af3_pDockQ2_min	0.5623456790123457	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af3_pDockQ2_max	0.5444444444444444	99	9	True	False
+Cao et al VirB8	VirB8	tbl_af3_LIS	0.5580246913580247	99	9	True	False
+Cao et al VirB8	VirB8	tbl_RMSD_complex_input_af3	0.7185185185185186	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_iptm_avg	0.6604938271604939	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_ipSAE_min	0.6765432098765433	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_ipSAE_max	0.6814814814814815	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_pDockQ2_min	0.6691358024691358	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_pDockQ2_max	0.6728395061728395	99	9	True	False
+Cao et al VirB8	VirB8	tbl_boltz1_LIS	0.65	99	9	True	False
+Cao et al VirB8	VirB8	tbl_RMSD_complex_input_boltz1	0.6055555555555555	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_i_pae	0.6888888888888889	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_iptm	0.7012345679012346	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_plddt_binder	0.562962962962963	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_ptm	0.6925925925925925	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_rmsd_placed	0.6888888888888889	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_rmsd_fold	0.6771604938271605	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_ipsae_d0res_min	0.7166666666666667	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_ipsae_d0res_max	0.6882716049382716	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_ipsae_d0chn_min	0.7092592592592593	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_ipsae_d0chn_max	0.6722222222222223	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_ipsae_d0dom_min	0.7179012345679012	99	9	True	False
+Cao et al VirB8	VirB8	ours_esm_ipsae_d0dom_max	0.6969135802469136	99	9	True	False
+IL7Ra Watson et al	IL7Ra	tbl_af2ig_ipae	0.5207373271889401	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_colab_ipae	0.40940860215053765	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af3_ipae	0.48182283666154635	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_ipae	0.39400921658986177	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af2ig_plddt_binder	0.43983614951356886	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af2ig_rmsd_input	0.496415770609319	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_ipde	0.44393241167434716	94	31	True	True
+IL7Ra Watson et al	IL7Ra	base_rosetta_dG	0.39221710189452125	94	31	True	True
+IL7Ra Watson et al	IL7Ra	base_rosetta_sc	0.47721454173067074	94	31	True	True
+IL7Ra Watson et al	IL7Ra	base_binder_length	0.5112647209421403	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_colab_iptm_avg	0.47619047619047616	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_colab_ipSAE_min	0.48491155046826223	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_colab_ipSAE_max	0.4445889698231009	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_colab_pDockQ2_min	0.4721644120707596	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_colab_pDockQ2_max	0.46592091571279914	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_colab_LIS	0.3891779396462019	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_RMSD_complex_input_colab	0.45872061235647893	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af3_iptm_avg	0.4976958525345622	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af3_ipSAE_min	0.4733742959549411	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af3_ipSAE_max	0.5012800819252432	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af3_pDockQ2_min	0.48182283666154635	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af3_pDockQ2_max	0.49436763952892987	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_af3_LIS	0.48719918074756785	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_RMSD_complex_input_af3	0.4882232462877624	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_iptm_avg	0.42473118279569894	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_ipSAE_min	0.41833077316948286	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_ipSAE_max	0.44137224782386075	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_pDockQ2_min	0.45878136200716846	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_pDockQ2_max	0.4649257552483359	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_boltz1_LIS	0.39580133128520223	94	31	True	True
+IL7Ra Watson et al	IL7Ra	tbl_RMSD_complex_input_boltz1	0.40168970814132104	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_i_pae	0.44802867383512546	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_iptm	0.5230414746543779	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_plddt_binder	0.4150025601638505	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_ptm	0.49923195084485406	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_rmsd_placed	0.4068100358422939	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_rmsd_fold	0.4582693292370712	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_ipsae_d0res_min	0.5284178187403994	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_ipsae_d0res_max	0.5120327700972862	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_ipsae_d0chn_min	0.5130568356374808	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_ipsae_d0chn_max	0.5217613927291347	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_ipsae_d0dom_min	0.5125448028673835	94	31	True	True
+IL7Ra Watson et al	IL7Ra	ours_esm_ipsae_d0dom_max	0.5207373271889401	94	31	True	True
+InsulinR Watson et al	InsulinR	tbl_af2ig_ipae	0.3986291486291486	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_colab_ipae	0.48304473304473305	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af3_ipae	0.45851370851370854	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_ipae	0.4264069264069264	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af2ig_plddt_binder	0.43217893217893216	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af2ig_rmsd_input	0.41919191919191917	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_ipde	0.3856421356421356	95	18	True	True
+InsulinR Watson et al	InsulinR	base_rosetta_dG	0.4588744588744589	95	18	True	True
+InsulinR Watson et al	InsulinR	base_rosetta_sc	0.5176767676767676	95	18	True	True
+InsulinR Watson et al	InsulinR	base_binder_length	0.48124098124098125	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_colab_iptm_avg	0.455988455988456	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_colab_ipSAE_min	0.4725829725829726	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_colab_ipSAE_max	0.525974025974026	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_colab_pDockQ2_min	0.5238095238095238	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_colab_pDockQ2_max	0.5202020202020202	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_colab_LIS	0.4963924963924964	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_RMSD_complex_input_colab	0.43969298245614036	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af3_iptm_avg	0.43686868686868685	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af3_ipSAE_min	0.45670995670995673	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af3_ipSAE_max	0.4538239538239538	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af3_pDockQ2_min	0.4675324675324675	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af3_pDockQ2_max	0.4660894660894661	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_af3_LIS	0.4588744588744589	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_RMSD_complex_input_af3	0.4642857142857143	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_iptm_avg	0.3953823953823954	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_ipSAE_min	0.4065656565656566	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_ipSAE_max	0.4274891774891775	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_pDockQ2_min	0.3430735930735931	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_pDockQ2_max	0.37806637806637805	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_boltz1_LIS	0.41305916305916307	95	18	True	True
+InsulinR Watson et al	InsulinR	tbl_RMSD_complex_input_boltz1	0.48448773448773447	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_i_pae	0.43867243867243866	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_iptm	0.4401154401154401	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_plddt_binder	0.47799422799422797	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_ptm	0.42243867243867245	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_rmsd_placed	0.44733044733044736	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_rmsd_fold	0.48304473304473305	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_ipsae_d0res_min	0.443001443001443	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_ipsae_d0res_max	0.43506493506493504	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_ipsae_d0chn_min	0.4329004329004329	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_ipsae_d0chn_max	0.44083694083694086	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_ipsae_d0dom_min	0.43362193362193363	95	18	True	True
+InsulinR Watson et al	InsulinR	ours_esm_ipsae_d0dom_max	0.4401154401154401	95	18	True	True
+Mdm2 Watson et al	Mdm2	tbl_af2ig_ipae	0.48070953436807096	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_colab_ipae	0.49689578713968957	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af3_ipae	0.5645232815964524	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_ipae	0.42993348115299335	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af2ig_plddt_binder	0.46696230598669625	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af2ig_rmsd_input	0.49889135254988914	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_ipde	0.4039911308203991	96	55	True	True
+Mdm2 Watson et al	Mdm2	base_rosetta_dG	0.5004434589800444	96	55	True	True
+Mdm2 Watson et al	Mdm2	base_rosetta_sc	0.5079822616407982	96	55	True	True
+Mdm2 Watson et al	Mdm2	base_binder_length	0.5232815964523282	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_colab_iptm_avg	0.4616407982261641	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_colab_ipSAE_min	0.5026607538802661	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_colab_ipSAE_max	0.4195121951219512	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_colab_pDockQ2_min	0.42838137472283816	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_colab_pDockQ2_max	0.40288248337028826	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_colab_LIS	0.4815964523281596	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_RMSD_complex_input_colab	0.37308039747064137	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af3_iptm_avg	0.5026607538802661	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af3_ipSAE_min	0.5567627494456763	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af3_ipSAE_max	0.48226164079822614	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af3_pDockQ2_min	0.5195121951219512	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af3_pDockQ2_max	0.5024390243902439	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_af3_LIS	0.5352549889135255	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_RMSD_complex_input_af3	0.3720620842572062	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_iptm_avg	0.4121951219512195	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_ipSAE_min	0.42993348115299335	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_ipSAE_max	0.39977827050997783	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_pDockQ2_min	0.43148558758314853	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_pDockQ2_max	0.3973392461197339	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_boltz1_LIS	0.4164079822616408	96	55	True	True
+Mdm2 Watson et al	Mdm2	tbl_RMSD_complex_input_boltz1	0.44412416851441244	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_i_pae	0.4476718403547672	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_iptm	0.40487804878048783	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_plddt_binder	0.4521064301552106	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_ptm	0.43924611973392463	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_rmsd_placed	0.39157427937915745	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_rmsd_fold	0.4237250554323725	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_ipsae_d0res_min	0.43991130820399116	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_ipsae_d0res_max	0.39334811529933483	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_ipsae_d0chn_min	0.43725055432372506	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_ipsae_d0chn_max	0.401330376940133	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_ipsae_d0dom_min	0.4381374722838137	96	55	True	True
+Mdm2 Watson et al	Mdm2	ours_esm_ipsae_d0dom_max	0.4008869179600887	96	55	True	True
+Pdl1 Watson et al	Pdl1	tbl_af2ig_ipae	0.5321285140562249	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_colab_ipae	0.49796747967479676	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af3_ipae	0.5070281124497992	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_ipae	0.4538152610441767	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af2ig_plddt_binder	0.5180722891566265	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af2ig_rmsd_input	0.36244979919678716	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_ipde	0.45732931726907633	95	12	True	True
+Pdl1 Watson et al	Pdl1	base_rosetta_dG	0.3373493975903614	95	12	True	True
+Pdl1 Watson et al	Pdl1	base_rosetta_sc	0.32429718875502006	95	12	True	True
+Pdl1 Watson et al	Pdl1	base_binder_length	0.4126506024096386	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_colab_iptm_avg	0.5235943775100401	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_colab_ipSAE_min	0.4176829268292683	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_colab_ipSAE_max	0.41514227642276424	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_colab_pDockQ2_min	0.3673780487804878	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_colab_pDockQ2_max	0.3399390243902439	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_colab_LIS	0.4898373983739837	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_RMSD_complex_input_colab	0.4491869918699187	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af3_iptm_avg	0.4884538152610442	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af3_ipSAE_min	0.4994979919678715	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af3_ipSAE_max	0.5045180722891566	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af3_pDockQ2_min	0.5070281124497992	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af3_pDockQ2_max	0.4879518072289157	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_af3_LIS	0.49899598393574296	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_RMSD_complex_input_af3	0.5251004016064257	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_iptm_avg	0.4467871485943775	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_ipSAE_min	0.4442771084337349	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_ipSAE_max	0.43172690763052207	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_pDockQ2_min	0.42168674698795183	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_pDockQ2_max	0.42720883534136544	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_boltz1_LIS	0.4467871485943775	95	12	True	True
+Pdl1 Watson et al	Pdl1	tbl_RMSD_complex_input_boltz1	0.46987951807228917	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_i_pae	0.5180722891566265	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_iptm	0.4839357429718876	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_plddt_binder	0.5080321285140562	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_ptm	0.5145582329317269	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_rmsd_placed	0.5491967871485943	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_rmsd_fold	0.5858433734939759	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_ipsae_d0res_min	0.5	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_ipsae_d0res_max	0.46887550200803213	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_ipsae_d0chn_min	0.4919678714859438	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_ipsae_d0chn_max	0.464859437751004	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_ipsae_d0dom_min	0.4899598393574297	95	12	True	True
+Pdl1 Watson et al	Pdl1	ours_esm_ipsae_d0dom_max	0.47289156626506024	95	12	True	True
+TrkA Watson et al	TrkA	tbl_af2ig_ipae	0.6348314606741573	95	6	True	True
+TrkA Watson et al	TrkA	tbl_colab_ipae	0.3806818181818182	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af3_ipae	0.36891385767790263	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_ipae	0.44569288389513106	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af2ig_plddt_binder	0.6423220973782772	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af2ig_rmsd_input	0.5468164794007491	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_ipde	0.3595505617977528	95	6	True	True
+TrkA Watson et al	TrkA	base_rosetta_dG	0.5280898876404494	95	6	True	True
+TrkA Watson et al	TrkA	base_rosetta_sc	0.3211610486891386	95	6	True	True
+TrkA Watson et al	TrkA	base_binder_length	0.5571161048689138	95	6	True	True
+TrkA Watson et al	TrkA	tbl_colab_iptm_avg	0.3061797752808989	95	6	True	True
+TrkA Watson et al	TrkA	tbl_colab_ipSAE_min	0.4715909090909091	95	6	True	True
+TrkA Watson et al	TrkA	tbl_colab_ipSAE_max	0.375	95	6	True	True
+TrkA Watson et al	TrkA	tbl_colab_pDockQ2_min	0.28125	95	6	True	True
+TrkA Watson et al	TrkA	tbl_colab_pDockQ2_max	0.2784090909090909	95	6	True	True
+TrkA Watson et al	TrkA	tbl_colab_LIS	0.33238636363636365	95	6	True	True
+TrkA Watson et al	TrkA	tbl_RMSD_complex_input_colab	0.6139846743295019	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af3_iptm_avg	0.38857677902621723	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af3_ipSAE_min	0.3970037453183521	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af3_ipSAE_max	0.36891385767790263	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af3_pDockQ2_min	0.30711610486891383	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af3_pDockQ2_max	0.32771535580524347	95	6	True	True
+TrkA Watson et al	TrkA	tbl_af3_LIS	0.37265917602996257	95	6	True	True
+TrkA Watson et al	TrkA	tbl_RMSD_complex_input_af3	0.6544943820224719	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_iptm_avg	0.3895131086142322	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_ipSAE_min	0.47752808988764045	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_ipSAE_max	0.4044943820224719	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_pDockQ2_min	0.37546816479400746	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_pDockQ2_max	0.3642322097378277	95	6	True	True
+TrkA Watson et al	TrkA	tbl_boltz1_LIS	0.4794007490636704	95	6	True	True
+TrkA Watson et al	TrkA	tbl_RMSD_complex_input_boltz1	0.42134831460674155	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_i_pae	0.449438202247191	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_iptm	0.4147940074906367	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_plddt_binder	0.4204119850187266	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_ptm	0.42602996254681647	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_rmsd_placed	0.45131086142322097	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_rmsd_fold	0.5898876404494382	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_ipsae_d0res_min	0.44756554307116103	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_ipsae_d0res_max	0.4157303370786517	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_ipsae_d0chn_min	0.4232209737827715	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_ipsae_d0chn_max	0.41198501872659177	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_ipsae_d0dom_min	0.4232209737827715	95	6	True	True
+TrkA Watson et al	TrkA	ours_esm_ipsae_d0dom_max	0.41198501872659177	95	6	True	True
+Vazquez-Torres et al	sntx	tbl_af2ig_ipae	0.5510204081632653	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_colab_ipae	0.6054421768707483	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af3_ipae	0.5204081632653061	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_ipae	0.5680272108843537	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af2ig_plddt_binder	0.41156462585034015	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af2ig_rmsd_input	0.4064625850340136	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_ipde	0.5748299319727891	49	7	True	True
+Vazquez-Torres et al	sntx	base_rosetta_dG	0.6632653061224489	49	7	True	True
+Vazquez-Torres et al	sntx	base_rosetta_sc	0.4013605442176871	49	7	True	True
+Vazquez-Torres et al	sntx	base_binder_length	0.5357142857142857	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_colab_iptm_avg	0.6377551020408163	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_colab_ipSAE_min	0.6649659863945578	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_colab_ipSAE_max	0.6479591836734694	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_colab_pDockQ2_min	0.6071428571428571	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_colab_pDockQ2_max	0.6224489795918368	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_colab_LIS	0.6003401360544217	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_RMSD_complex_input_colab	0.4608843537414966	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af3_iptm_avg	0.46938775510204084	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af3_ipSAE_min	0.47619047619047616	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af3_ipSAE_max	0.5204081632653061	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af3_pDockQ2_min	0.5136054421768708	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af3_pDockQ2_max	0.4897959183673469	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_af3_LIS	0.5136054421768708	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_RMSD_complex_input_af3	0.48299319727891155	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_iptm_avg	0.6156462585034014	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_ipSAE_min	0.5816326530612245	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_ipSAE_max	0.5578231292517006	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_pDockQ2_min	0.5102040816326531	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_pDockQ2_max	0.5340136054421769	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_boltz1_LIS	0.5748299319727891	49	7	True	True
+Vazquez-Torres et al	sntx	tbl_RMSD_complex_input_boltz1	0.35374149659863946	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_i_pae	0.47619047619047616	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_iptm	0.4965986394557823	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_plddt_binder	0.3435374149659864	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_ptm	0.3741496598639456	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_rmsd_placed	0.22789115646258504	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_rmsd_fold	0.22789115646258504	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_ipsae_d0res_min	0.5136054421768708	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_ipsae_d0res_max	0.46258503401360546	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_ipsae_d0chn_min	0.46938775510204084	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_ipsae_d0chn_max	0.4965986394557823	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_ipsae_d0dom_min	0.47278911564625853	49	7	True	True
+Vazquez-Torres et al	sntx	ours_esm_ipsae_d0dom_max	0.4965986394557823	49	7	True	True
+pMHC screening NY1	pMHC_NY1	tbl_af2ig_ipae	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_colab_ipae	0.0	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af3_ipae	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_ipae	0.35	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af2ig_plddt_binder	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af2ig_rmsd_input	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_ipde	0.125	41	1	False	True
+pMHC screening NY1	pMHC_NY1	base_rosetta_dG	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	base_rosetta_sc	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	base_binder_length	0.45	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_colab_iptm_avg	0.0375	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_colab_ipSAE_min	0.02564102564102564	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_colab_ipSAE_max	0.02564102564102564	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_colab_pDockQ2_min	0.02564102564102564	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_colab_pDockQ2_max	0.02564102564102564	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_colab_LIS	0.02564102564102564	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_RMSD_complex_input_colab	0.0	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af3_iptm_avg	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af3_ipSAE_min	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af3_ipSAE_max	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af3_pDockQ2_min	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af3_pDockQ2_max	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_af3_LIS	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_RMSD_complex_input_af3	0.3125	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_iptm_avg	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_ipSAE_min	0.225	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_ipSAE_max	0.225	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_pDockQ2_min	0.1625	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_pDockQ2_max	0.175	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_boltz1_LIS	0.2625	41	1	False	True
+pMHC screening NY1	pMHC_NY1	tbl_RMSD_complex_input_boltz1	0.225	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_i_pae	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_iptm	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_plddt_binder	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_ptm	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_rmsd_placed	0.125	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_rmsd_fold	0.1	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_ipsae_d0res_min	0.05	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_ipsae_d0res_max	0.075	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_ipsae_d0chn_min	0.05	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_ipsae_d0chn_max	0.05	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_ipsae_d0dom_min	0.05	41	1	False	True
+pMHC screening NY1	pMHC_NY1	ours_esm_ipsae_d0dom_max	0.05	41	1	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af2ig_ipae	0.7632978723404256	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_colab_ipae	0.5	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af3_ipae	0.2872340425531915	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_ipae	0.776595744680851	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af2ig_plddt_binder	0.5319148936170213	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af2ig_rmsd_input	0.4122340425531915	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_ipde	0.7553191489361702	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	base_rosetta_dG	0.34574468085106386	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	base_rosetta_sc	0.3882978723404255	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	base_binder_length	0.4521276595744681	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_colab_iptm_avg	0.6409574468085106	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_colab_ipSAE_min	0.4574468085106383	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_colab_ipSAE_max	0.34308510638297873	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_colab_pDockQ2_min	0.4148936170212766	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_colab_pDockQ2_max	0.4574468085106383	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_colab_LIS	0.2845744680851064	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_RMSD_complex_input_colab	0.7154255319148937	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af3_iptm_avg	0.44680851063829785	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af3_ipSAE_min	0.3617021276595745	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af3_ipSAE_max	0.4122340425531915	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af3_pDockQ2_min	0.31117021276595747	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af3_pDockQ2_max	0.31648936170212766	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_af3_LIS	0.30319148936170215	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_RMSD_complex_input_af3	0.5186170212765957	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_iptm_avg	0.7074468085106383	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_ipSAE_min	0.7978723404255319	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_ipSAE_max	0.6968085106382979	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_pDockQ2_min	0.8617021276595744	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_pDockQ2_max	0.8829787234042553	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_boltz1_LIS	0.7340425531914894	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	tbl_RMSD_complex_input_boltz1	0.7180851063829787	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_i_pae	0.30851063829787234	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_iptm	0.26595744680851063	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_plddt_binder	0.35904255319148937	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_ptm	0.19414893617021275	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_rmsd_placed	0.31648936170212766	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_rmsd_fold	0.31382978723404253	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_ipsae_d0res_min	0.3351063829787234	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_ipsae_d0res_max	0.3351063829787234	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_ipsae_d0chn_min	0.3829787234042553	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_ipsae_d0chn_max	0.30319148936170215	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_ipsae_d0dom_min	0.3829787234042553	96	2	False	True
+pMHC screening SILSY1	pMHC_SILSY1	ours_esm_ipsae_d0dom_max	0.30319148936170215	96	2	False	True

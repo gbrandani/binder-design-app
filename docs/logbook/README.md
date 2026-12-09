@@ -57,3 +57,4 @@ Date, machine, retroactive or live.
 | 2026-12-09 | [Help notes (question-sized pages) and word-matching search: pilot; the page that stayed empty when opened as a file](2026-12-09_help-search-pilot.md) |
 | 2026-12-09 | [M4 step 1 (in progress): a design from any uploaded target; the numbering trap and the reader that refuses real PDB files](2026-12-09_job-runner-step1.md) |
 | 2026-12-09 | [Which atoms of a chosen residue should be flagged as hotspots: what the sources say, four measurements, a discrepancy found](2026-12-09_hotspot-atoms.md) |
+| 2026-12-09 | [Reference distributions of the ESMFold2 metrics for experimentally tested binders, non-binders and shuffled sequences: code test, results](2026-12-09_benchmark-reference.md) |

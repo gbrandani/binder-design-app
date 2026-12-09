@@ -1,0 +1,7 @@
+metric	population	n	median_real	median_shuffled	threshold_20pct_fpr	pass_rate_real_same_designs	pass_rate_shuffled
+ours_esm_i_pae	P-fair	200	8.992	25.294	12.007	0.555	0.0
+ours_esm_i_pae	P-all	200	8.992	25.294	5.059	0.23	0.0
+ours_esm_iptm	P-fair	200	0.76935	0.17085	0.7377	0.545	0.03
+ours_esm_iptm	P-all	200	0.76935	0.17085	0.8846	0.31	0.0
+ours_esm_ipsae_d0res_min	P-fair	200	0.39374265642007006	0.0	0.26679688414193387	0.56	0.01
+ours_esm_ipsae_d0res_min	P-all	200	0.39374265642007006	0.0	0.6877689846939473	0.275	0.0

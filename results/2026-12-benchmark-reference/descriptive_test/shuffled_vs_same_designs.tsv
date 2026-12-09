@@ -1,0 +1,13 @@
+metric	n_pairs	median_real	median_shuffled	median_difference_shuffled_minus_real	fraction_shuffled_lower	fraction_shuffled_higher
+plddt_binder	200	0.8193	0.4599	-0.3333	0.9850	0.0150
+binder_fold_rmsd	200	0.7255	15.1720	13.9020	0.0100	0.9900
+binder_placement_rmsd	200	5.5685	27.7200	19.2520	0.1550	0.8450
+target_rmsd	200	0.9875	1.0720	0.0380	0.4250	0.5650
+ipae_mean	200	8.9917	25.2941	13.6112	0.0700	0.9300
+ipae_min_pair	200	1.8701	13.3047	7.6582	0.1200	0.8800
+ipsae_d0res	200	0.3937	0.0000	-0.3757	0.7550	0.0450
+ipsae_d0chn	200	0.6049	0.0000	-0.4668	0.7550	0.0450
+ipsae_d0dom	200	0.5801	0.0000	-0.5103	0.7600	0.0400
+iptm	200	0.7693	0.1709	-0.3587	0.9100	0.0900
+ptm	200	0.8084	0.6620	-0.1380	0.8600	0.1350
+binder_length	200	65.0000	65.0000	0.0000	0.0000	0.0000

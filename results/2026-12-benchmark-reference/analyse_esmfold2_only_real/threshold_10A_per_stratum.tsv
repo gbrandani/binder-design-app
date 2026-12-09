@@ -1,0 +1,101 @@
+population	metric	stratum	tpr	fpr	binders	non_binders
+P-fair	ours_esm_i_pae	Adaptyv binder comp round 2	0.0	0.007518796992481203	6	133
+P-fair	ours_esm_i_pae	Bennet paper IL2Ra prospective	1.0	0.26666666666666666	6	60
+P-fair	ours_esm_i_pae	Cao et al EGFR	0.5	0.125	12	120
+P-fair	ours_esm_i_pae	Cao et al FGFR2	0.6787564766839378	0.1694300518134715	193	1930
+P-fair	ours_esm_i_pae	Cao et al IL7Ra	0.8571428571428571	0.18571428571428572	7	70
+P-fair	ours_esm_i_pae	Cao et al SARS_CoV2_RBD	0.5555555555555556	0.044444444444444446	9	90
+P-fair	ours_esm_i_pae	Cao et al VirB8	0.5555555555555556	0.18888888888888888	9	90
+P-all	ours_esm_i_pae	Adaptyv binder comp round 2	0.0	0.007518796992481203	6	133
+P-all	ours_esm_i_pae	Bennet paper IL2Ra prospective	1.0	0.26666666666666666	6	60
+P-all	ours_esm_i_pae	Cao et al EGFR	0.5	0.125	12	120
+P-all	ours_esm_i_pae	Cao et al FGFR2	0.6787564766839378	0.1694300518134715	193	1930
+P-all	ours_esm_i_pae	Cao et al IL7Ra	0.8571428571428571	0.18571428571428572	7	70
+P-all	ours_esm_i_pae	Cao et al SARS_CoV2_RBD	0.5555555555555556	0.044444444444444446	9	90
+P-all	ours_esm_i_pae	Cao et al VirB8	0.5555555555555556	0.18888888888888888	9	90
+P-all	ours_esm_i_pae	IL7Ra Watson et al	0.967741935483871	0.9523809523809523	31	63
+P-all	ours_esm_i_pae	InsulinR Watson et al	0.9444444444444444	0.9090909090909091	18	77
+P-all	ours_esm_i_pae	Mdm2 Watson et al	0.9818181818181818	1.0	55	41
+P-all	ours_esm_i_pae	Pdl1 Watson et al	0.9166666666666666	0.7951807228915663	12	83
+P-all	ours_esm_i_pae	TrkA Watson et al	1.0	0.9662921348314607	6	89
+P-all	ours_esm_i_pae	Vazquez-Torres et al	1.0	0.7857142857142857	7	42
+P-fair	tbl_af2ig_ipae	Adaptyv binder comp round 2	0.0	0.0	6	133
+P-fair	tbl_af2ig_ipae	Bennet paper IL2Ra prospective	1.0	0.6666666666666666	6	60
+P-fair	tbl_af2ig_ipae	Cao et al EGFR	0.25	0.058333333333333334	12	120
+P-fair	tbl_af2ig_ipae	Cao et al FGFR2	0.538860103626943	0.07409326424870466	193	1930
+P-fair	tbl_af2ig_ipae	Cao et al IL7Ra	0.5714285714285714	0.14285714285714285	7	70
+P-fair	tbl_af2ig_ipae	Cao et al SARS_CoV2_RBD	0.2222222222222222	0.0	9	90
+P-fair	tbl_af2ig_ipae	Cao et al VirB8	0.0	0.0	9	90
+P-all	tbl_af2ig_ipae	Adaptyv binder comp round 2	0.0	0.0	6	133
+P-all	tbl_af2ig_ipae	Bennet paper IL2Ra prospective	1.0	0.6666666666666666	6	60
+P-all	tbl_af2ig_ipae	Cao et al EGFR	0.25	0.058333333333333334	12	120
+P-all	tbl_af2ig_ipae	Cao et al FGFR2	0.538860103626943	0.07409326424870466	193	1930
+P-all	tbl_af2ig_ipae	Cao et al IL7Ra	0.5714285714285714	0.14285714285714285	7	70
+P-all	tbl_af2ig_ipae	Cao et al SARS_CoV2_RBD	0.2222222222222222	0.0	9	90
+P-all	tbl_af2ig_ipae	Cao et al VirB8	0.0	0.0	9	90
+P-all	tbl_af2ig_ipae	IL7Ra Watson et al	1.0	0.9841269841269841	31	63
+P-all	tbl_af2ig_ipae	InsulinR Watson et al	1.0	1.0	18	77
+P-all	tbl_af2ig_ipae	Mdm2 Watson et al	0.9090909090909091	0.8780487804878049	55	41
+P-all	tbl_af2ig_ipae	Pdl1 Watson et al	1.0	0.9759036144578314	12	83
+P-all	tbl_af2ig_ipae	TrkA Watson et al	1.0	0.9887640449438202	6	89
+P-all	tbl_af2ig_ipae	Vazquez-Torres et al	1.0	1.0	7	42
+P-fair	tbl_af3_ipae	Adaptyv binder comp round 2	0.0	0.007518796992481203	6	133
+P-fair	tbl_af3_ipae	Bennet paper IL2Ra prospective	1.0	0.48333333333333334	6	60
+P-fair	tbl_af3_ipae	Cao et al EGFR	0.75	0.2916666666666667	12	120
+P-fair	tbl_af3_ipae	Cao et al FGFR2	0.6217616580310881	0.23730569948186528	193	1930
+P-fair	tbl_af3_ipae	Cao et al IL7Ra	0.8571428571428571	0.3	7	70
+P-fair	tbl_af3_ipae	Cao et al SARS_CoV2_RBD	0.7777777777777778	0.08888888888888889	9	90
+P-fair	tbl_af3_ipae	Cao et al VirB8	0.5555555555555556	0.1	9	90
+P-all	tbl_af3_ipae	Adaptyv binder comp round 2	0.0	0.007518796992481203	6	133
+P-all	tbl_af3_ipae	Bennet paper IL2Ra prospective	1.0	0.48333333333333334	6	60
+P-all	tbl_af3_ipae	Cao et al EGFR	0.75	0.2916666666666667	12	120
+P-all	tbl_af3_ipae	Cao et al FGFR2	0.6217616580310881	0.23730569948186528	193	1930
+P-all	tbl_af3_ipae	Cao et al IL7Ra	0.8571428571428571	0.3	7	70
+P-all	tbl_af3_ipae	Cao et al SARS_CoV2_RBD	0.7777777777777778	0.08888888888888889	9	90
+P-all	tbl_af3_ipae	Cao et al VirB8	0.5555555555555556	0.1	9	90
+P-all	tbl_af3_ipae	IL7Ra Watson et al	0.967741935483871	0.9365079365079365	31	63
+P-all	tbl_af3_ipae	InsulinR Watson et al	1.0	0.922077922077922	18	77
+P-all	tbl_af3_ipae	Mdm2 Watson et al	1.0	1.0	55	41
+P-all	tbl_af3_ipae	Pdl1 Watson et al	1.0	0.8554216867469879	12	83
+P-all	tbl_af3_ipae	TrkA Watson et al	1.0	0.9887640449438202	6	89
+P-all	tbl_af3_ipae	Vazquez-Torres et al	1.0	0.8333333333333334	7	42
+P-fair	tbl_colab_ipae	Adaptyv binder comp round 2	0.0	0.0234375	6	128
+P-fair	tbl_colab_ipae	Bennet paper IL2Ra prospective	1.0	0.8148148148148148	6	54
+P-fair	tbl_colab_ipae	Cao et al EGFR	0.5	0.45	12	120
+P-fair	tbl_colab_ipae	Cao et al FGFR2	0.6580310880829016	0.24145077720207253	193	1930
+P-fair	tbl_colab_ipae	Cao et al IL7Ra	0.8571428571428571	0.44285714285714284	7	70
+P-fair	tbl_colab_ipae	Cao et al SARS_CoV2_RBD	0.2222222222222222	0.011111111111111112	9	90
+P-fair	tbl_colab_ipae	Cao et al VirB8	0.4444444444444444	0.1744186046511628	9	86
+P-all	tbl_colab_ipae	Adaptyv binder comp round 2	0.0	0.0234375	6	128
+P-all	tbl_colab_ipae	Bennet paper IL2Ra prospective	1.0	0.8148148148148148	6	54
+P-all	tbl_colab_ipae	Cao et al EGFR	0.5	0.45	12	120
+P-all	tbl_colab_ipae	Cao et al FGFR2	0.6580310880829016	0.24145077720207253	193	1930
+P-all	tbl_colab_ipae	Cao et al IL7Ra	0.8571428571428571	0.44285714285714284	7	70
+P-all	tbl_colab_ipae	Cao et al SARS_CoV2_RBD	0.2222222222222222	0.011111111111111112	9	90
+P-all	tbl_colab_ipae	Cao et al VirB8	0.4444444444444444	0.1744186046511628	9	86
+P-all	tbl_colab_ipae	IL7Ra Watson et al	1.0	0.9836065573770492	30	61
+P-all	tbl_colab_ipae	InsulinR Watson et al	1.0	1.0	18	77
+P-all	tbl_colab_ipae	Mdm2 Watson et al	0.9818181818181818	0.975609756097561	55	41
+P-all	tbl_colab_ipae	Pdl1 Watson et al	1.0	0.926829268292683	12	82
+P-all	tbl_colab_ipae	TrkA Watson et al	1.0	1.0	6	88
+P-all	tbl_colab_ipae	Vazquez-Torres et al	0.8571428571428571	0.8809523809523809	7	42
+P-fair	tbl_boltz1_ipae	Adaptyv binder comp round 2	0.16666666666666666	0.09022556390977443	6	133
+P-fair	tbl_boltz1_ipae	Bennet paper IL2Ra prospective	1.0	0.5833333333333334	6	60
+P-fair	tbl_boltz1_ipae	Cao et al EGFR	0.4166666666666667	0.2833333333333333	12	120
+P-fair	tbl_boltz1_ipae	Cao et al FGFR2	0.6787564766839378	0.24196891191709843	193	1930
+P-fair	tbl_boltz1_ipae	Cao et al IL7Ra	1.0	0.5857142857142857	7	70
+P-fair	tbl_boltz1_ipae	Cao et al SARS_CoV2_RBD	0.5555555555555556	0.13333333333333333	9	90
+P-fair	tbl_boltz1_ipae	Cao et al VirB8	0.5555555555555556	0.18888888888888888	9	90
+P-all	tbl_boltz1_ipae	Adaptyv binder comp round 2	0.16666666666666666	0.09022556390977443	6	133
+P-all	tbl_boltz1_ipae	Bennet paper IL2Ra prospective	1.0	0.5833333333333334	6	60
+P-all	tbl_boltz1_ipae	Cao et al EGFR	0.4166666666666667	0.2833333333333333	12	120
+P-all	tbl_boltz1_ipae	Cao et al FGFR2	0.6787564766839378	0.24196891191709843	193	1930
+P-all	tbl_boltz1_ipae	Cao et al IL7Ra	1.0	0.5857142857142857	7	70
+P-all	tbl_boltz1_ipae	Cao et al SARS_CoV2_RBD	0.5555555555555556	0.13333333333333333	9	90
+P-all	tbl_boltz1_ipae	Cao et al VirB8	0.5555555555555556	0.18888888888888888	9	90
+P-all	tbl_boltz1_ipae	IL7Ra Watson et al	1.0	0.9841269841269841	31	63
+P-all	tbl_boltz1_ipae	InsulinR Watson et al	1.0	0.961038961038961	18	77
+P-all	tbl_boltz1_ipae	Mdm2 Watson et al	0.9636363636363636	1.0	55	41
+P-all	tbl_boltz1_ipae	Pdl1 Watson et al	0.9166666666666666	0.8433734939759037	12	83
+P-all	tbl_boltz1_ipae	TrkA Watson et al	1.0	0.9887640449438202	6	89
+P-all	tbl_boltz1_ipae	Vazquez-Torres et al	1.0	0.9523809523809523	7	42

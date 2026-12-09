@@ -1,0 +1,101 @@
+population	stratum	metric	hits	hits_random	p_hit	p_hit_random
+P-fair	Adaptyv binder comp round 2	tbl_af2ig_ipae	0.4512	0.21875	0.3943	0.20295898477812185
+P-fair	Adaptyv binder comp round 2	tbl_colab_ipae	0.2643	0.223375	0.2493	0.20717079463364307
+P-fair	Adaptyv binder comp round 2	tbl_af3_ipae	0.6408	0.215275	0.517	0.19996014576883395
+P-fair	Adaptyv binder comp round 2	tbl_boltz1_ipae	0.3269	0.2187	0.3014	0.2030988261093912
+P-fair	Adaptyv binder comp round 2	ours_esm_i_pae	0.3923	0.21675	0.3554	0.20181934984520136
+P-fair	Bennet paper IL2Ra prospective	tbl_af2ig_ipae	0.2623	0.459275	0.2312	0.3915822110423117
+P-fair	Bennet paper IL2Ra prospective	tbl_colab_ipae	0.1177	0.500525	0.1161	0.4209973684210527
+P-fair	Bennet paper IL2Ra prospective	tbl_af3_ipae	1.697	0.454075	0.896	0.38894246001032
+P-fair	Bennet paper IL2Ra prospective	tbl_boltz1_ipae	0.9099	0.4564	0.6938	0.3905686984004129
+P-fair	Bennet paper IL2Ra prospective	ours_esm_i_pae	1.2947	0.4574	0.8285	0.3908328237874098
+P-fair	Cao et al EGFR	tbl_af2ig_ipae	0.5505	0.449675	0.461	0.38034798761609917
+P-fair	Cao et al EGFR	tbl_colab_ipae	0.6076	0.45445	0.4981	0.384579540763674
+P-fair	Cao et al EGFR	tbl_af3_ipae	1.0791	0.453825	0.7242	0.3835613261093912
+P-fair	Cao et al EGFR	tbl_boltz1_ipae	0.8034	0.44985	0.5957	0.38070734004127976
+P-fair	Cao et al EGFR	ours_esm_i_pae	1.0111	0.4551	0.6909	0.38440363777089787
+P-fair	Cao et al FGFR2	tbl_af2ig_ipae	1.1715	0.456225	0.718	0.3808126934984521
+P-fair	Cao et al FGFR2	tbl_colab_ipae	1.1286	0.453875	0.7078	0.3787702399380806
+P-fair	Cao et al FGFR2	tbl_af3_ipae	1.1118	0.45745	0.6972	0.3815945304437566
+P-fair	Cao et al FGFR2	tbl_boltz1_ipae	1.1968	0.458525	0.7302	0.3820314499484005
+P-fair	Cao et al FGFR2	ours_esm_i_pae	1.2489	0.45245	0.7537	0.3778309662022705
+P-fair	Cao et al IL7Ra	tbl_af2ig_ipae	1.0321	0.4527	0.7065	0.38617412280701763
+P-fair	Cao et al IL7Ra	tbl_colab_ipae	1.3565	0.456125	0.8208	0.3886125193498453
+P-fair	Cao et al IL7Ra	tbl_af3_ipae	1.5053	0.45305	0.8504	0.38706609907120754
+P-fair	Cao et al IL7Ra	tbl_boltz1_ipae	1.5242	0.45445	0.8462	0.38744004127966986
+P-fair	Cao et al IL7Ra	ours_esm_i_pae	1.4962	0.4551	0.845	0.387811081011352
+P-fair	Cao et al SARS_CoV2_RBD	tbl_af2ig_ipae	0.9537	0.455725	0.6801	0.38619798116615073
+P-fair	Cao et al SARS_CoV2_RBD	tbl_colab_ipae	0.6639	0.455	0.5321	0.3865532830237359
+P-fair	Cao et al SARS_CoV2_RBD	tbl_af3_ipae	1.444	0.457775	0.8255	0.38756520252837984
+P-fair	Cao et al SARS_CoV2_RBD	tbl_boltz1_ipae	0.9908	0.45705	0.6817	0.3870161184210527
+P-fair	Cao et al SARS_CoV2_RBD	ours_esm_i_pae	1.1778	0.4539	0.7583	0.3849531991744067
+P-fair	Cao et al VirB8	tbl_af2ig_ipae	0.6806	0.4559	0.552	0.3866858036635708
+P-fair	Cao et al VirB8	tbl_colab_ipae	0.8729	0.479575	0.6454	0.4031226651186791
+P-fair	Cao et al VirB8	tbl_af3_ipae	1.2854	0.459025	0.791	0.38924707817337467
+P-fair	Cao et al VirB8	tbl_boltz1_ipae	0.9516	0.454975	0.6888	0.38626687306501556
+P-fair	Cao et al VirB8	ours_esm_i_pae	1.0108	0.449725	0.7007	0.38209016382868943
+P-all	Adaptyv binder comp round 2	tbl_af2ig_ipae	0.4512	0.21875	0.3943	0.20295898477812185
+P-all	Adaptyv binder comp round 2	tbl_colab_ipae	0.2643	0.223375	0.2493	0.20717079463364307
+P-all	Adaptyv binder comp round 2	tbl_af3_ipae	0.6408	0.215275	0.517	0.19996014576883395
+P-all	Adaptyv binder comp round 2	tbl_boltz1_ipae	0.3269	0.2187	0.3014	0.2030988261093912
+P-all	Adaptyv binder comp round 2	ours_esm_i_pae	0.3923	0.21675	0.3554	0.20181934984520136
+P-all	Bennet paper IL2Ra prospective	tbl_af2ig_ipae	0.2623	0.459275	0.2312	0.3915822110423117
+P-all	Bennet paper IL2Ra prospective	tbl_colab_ipae	0.1177	0.500525	0.1161	0.4209973684210527
+P-all	Bennet paper IL2Ra prospective	tbl_af3_ipae	1.697	0.454075	0.896	0.38894246001032
+P-all	Bennet paper IL2Ra prospective	tbl_boltz1_ipae	0.9099	0.4564	0.6938	0.3905686984004129
+P-all	Bennet paper IL2Ra prospective	ours_esm_i_pae	1.2947	0.4574	0.8285	0.3908328237874098
+P-all	Cao et al EGFR	tbl_af2ig_ipae	0.5505	0.449675	0.461	0.38034798761609917
+P-all	Cao et al EGFR	tbl_colab_ipae	0.6076	0.45445	0.4981	0.384579540763674
+P-all	Cao et al EGFR	tbl_af3_ipae	1.0791	0.453825	0.7242	0.3835613261093912
+P-all	Cao et al EGFR	tbl_boltz1_ipae	0.8034	0.44985	0.5957	0.38070734004127976
+P-all	Cao et al EGFR	ours_esm_i_pae	1.0111	0.4551	0.6909	0.38440363777089787
+P-all	Cao et al FGFR2	tbl_af2ig_ipae	1.1715	0.456225	0.718	0.3808126934984521
+P-all	Cao et al FGFR2	tbl_colab_ipae	1.1286	0.453875	0.7078	0.3787702399380806
+P-all	Cao et al FGFR2	tbl_af3_ipae	1.1118	0.45745	0.6972	0.3815945304437566
+P-all	Cao et al FGFR2	tbl_boltz1_ipae	1.1968	0.458525	0.7302	0.3820314499484005
+P-all	Cao et al FGFR2	ours_esm_i_pae	1.2489	0.45245	0.7537	0.3778309662022705
+P-all	Cao et al IL7Ra	tbl_af2ig_ipae	1.0321	0.4527	0.7065	0.38617412280701763
+P-all	Cao et al IL7Ra	tbl_colab_ipae	1.3565	0.456125	0.8208	0.3886125193498453
+P-all	Cao et al IL7Ra	tbl_af3_ipae	1.5053	0.45305	0.8504	0.38706609907120754
+P-all	Cao et al IL7Ra	tbl_boltz1_ipae	1.5242	0.45445	0.8462	0.38744004127966986
+P-all	Cao et al IL7Ra	ours_esm_i_pae	1.4962	0.4551	0.845	0.387811081011352
+P-all	Cao et al SARS_CoV2_RBD	tbl_af2ig_ipae	0.9537	0.455725	0.6801	0.38619798116615073
+P-all	Cao et al SARS_CoV2_RBD	tbl_colab_ipae	0.6639	0.455	0.5321	0.3865532830237359
+P-all	Cao et al SARS_CoV2_RBD	tbl_af3_ipae	1.444	0.457775	0.8255	0.38756520252837984
+P-all	Cao et al SARS_CoV2_RBD	tbl_boltz1_ipae	0.9908	0.45705	0.6817	0.3870161184210527
+P-all	Cao et al SARS_CoV2_RBD	ours_esm_i_pae	1.1778	0.4539	0.7583	0.3849531991744067
+P-all	Cao et al VirB8	tbl_af2ig_ipae	0.6806	0.4559	0.552	0.3866858036635708
+P-all	Cao et al VirB8	tbl_colab_ipae	0.8729	0.479575	0.6454	0.4031226651186791
+P-all	Cao et al VirB8	tbl_af3_ipae	1.2854	0.459025	0.791	0.38924707817337467
+P-all	Cao et al VirB8	tbl_boltz1_ipae	0.9516	0.454975	0.6888	0.38626687306501556
+P-all	Cao et al VirB8	ours_esm_i_pae	1.0108	0.449725	0.7007	0.38209016382868943
+P-all	IL7Ra Watson et al	tbl_af2ig_ipae	1.8786	1.6494	0.9264	0.8722164215686274
+P-all	IL7Ra Watson et al	tbl_colab_ipae	1.7475	1.658125	0.9086	0.8744733165634676
+P-all	IL7Ra Watson et al	tbl_af3_ipae	1.8076	1.6531	0.9183	0.872864912280702
+P-all	IL7Ra Watson et al	tbl_boltz1_ipae	1.5215	1.6517	0.8631	0.8715929889060888
+P-all	IL7Ra Watson et al	ours_esm_i_pae	1.8704	1.64495	0.9232	0.8713402025283798
+P-all	InsulinR Watson et al	tbl_af2ig_ipae	1.1132	0.9439	0.7521	0.6577414086687308
+P-all	InsulinR Watson et al	tbl_colab_ipae	1.0512	0.9496	0.7239	0.6590817143962849
+P-all	InsulinR Watson et al	tbl_af3_ipae	1.8079	0.940775	0.9005	0.6568573013415893
+P-all	InsulinR Watson et al	tbl_boltz1_ipae	1.1475	0.943625	0.757	0.6576297342621259
+P-all	InsulinR Watson et al	ours_esm_i_pae	1.3661	0.9477	0.827	0.6586852231682148
+P-all	Mdm2 Watson et al	tbl_af2ig_ipae	3.431	2.863225	0.9979	0.9876104747162022
+P-all	Mdm2 Watson et al	tbl_colab_ipae	3.2456	2.862725	0.9969	0.9877625580495358
+P-all	Mdm2 Watson et al	tbl_af3_ipae	3.0435	2.855675	0.9963	0.987539867131063
+P-all	Mdm2 Watson et al	tbl_boltz1_ipae	2.802	2.867625	0.9916	0.9877009029927761
+P-all	Mdm2 Watson et al	ours_esm_i_pae	2.5028	2.868625	0.9809	0.9877685500515996
+P-all	Pdl1 Watson et al	tbl_af2ig_ipae	0.92	0.628125	0.672	0.49642405185758526
+P-all	Pdl1 Watson et al	tbl_colab_ipae	1.1668	0.642475	0.7669	0.5059112551599588
+P-all	Pdl1 Watson et al	tbl_af3_ipae	1.8277	0.639325	0.9124	0.5022599006707947
+P-all	Pdl1 Watson et al	tbl_boltz1_ipae	1.2409	0.624025	0.7924	0.49441966589267294
+P-all	Pdl1 Watson et al	ours_esm_i_pae	1.0513	0.631625	0.7308	0.4992537603199175
+P-all	TrkA Watson et al	tbl_af2ig_ipae	0.3101	0.317325	0.2964	0.28515332172342633
+P-all	TrkA Watson et al	tbl_colab_ipae	0.5141	0.31775	0.4481	0.28508638415892684
+P-all	TrkA Watson et al	tbl_af3_ipae	0.6561	0.31485	0.5393	0.28267165892672863
+P-all	TrkA Watson et al	tbl_boltz1_ipae	0.2652	0.311575	0.252	0.280304702012384
+P-all	TrkA Watson et al	ours_esm_i_pae	0.2488	0.31285	0.2313	0.2814391640866874
+P-all	Vazquez-Torres et al	tbl_af2ig_ipae	2.7463	0.709925	0.9808	0.5508481101651188
+P-all	Vazquez-Torres et al	tbl_colab_ipae	2.4568	0.719525	0.9678	0.556586016511868
+P-all	Vazquez-Torres et al	tbl_af3_ipae	2.7145	0.7136	0.9808	0.553326883384933
+P-all	Vazquez-Torres et al	tbl_boltz1_ipae	2.7278	0.71605	0.9825	0.5551162474200207
+P-all	Vazquez-Torres et al	ours_esm_i_pae	2.3052	0.7131	0.9663	0.5535763544891642

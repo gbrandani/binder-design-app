@@ -1,0 +1,31 @@
+{
+ "mode": "real labels",
+ "args": {
+  "manifest": "/media/brandani/data/tools/binder_benchmark/runs/manifest.tsv",
+  "esm_dir": "/media/brandani/data/tools/binder_benchmark/runs/esmfold2_full",
+  "esm_control": "/media/brandani/data/tools/binder_benchmark/runs/esmfold2_control",
+  "out_dir": "/media/brandani/data/repos/binder-design-app/results/2026-12-benchmark-reference/descriptive_real",
+  "permute_labels": null
+ },
+ "runs": {
+  "real": {
+   "rows": 3611,
+   "errors": 0
+  },
+  "control": {
+   "rows": 200,
+   "errors": 0
+  }
+ },
+ "designs": {
+  "eligible": 3259,
+  "binders": 371,
+  "non_binders": 2888,
+  "strata": 13,
+  "control": 200
+ },
+ "models_in_results": [
+  "esmfold2-fast-2026-05"
+ ],
+ "interface_pae_check_max_abs_difference": 0.0005744357274721779
+}
