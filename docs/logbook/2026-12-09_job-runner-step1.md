@@ -1,0 +1,36 @@
+# M4 step 1 (in progress): a design from any uploaded target; checks of the input side
+
+Date: 2026-12-09. Start of build step M4 of `docs/app-design.md` section 13 (the real local app). The operator decided on 2026-12-09 that the real app running locally comes before the Space folder (M3), confirmed the order of the four slices below, and left the choice of the web layer to the builder (chosen: FastAPI, run with the Python of `esm-env`, which already contains FastAPI 0.137.1, uvicorn 0.49.0 and python-multipart 0.0.32; nothing installed, checked read-only; the RFD4 and ESMFold2 environments contain no web framework). The calls to the Biohub service are not a web-layer matter: they use the official `esm` package (`esmfold2_client(...).fold_all_atom`) in the ESMFold2 client environment, unchanged.
+
+Slices: (1) job runner on the command line: uploaded target -> specification -> guarded design run -> ESMFold2-Fast -> metrics -> job folder in the format of `data/demo`; (2) local service and one-at-a-time worker; (3) page connected to the service (`HttpBackend`), real New job page; (4) limits, stop, errors. **This entry covers the first half of slice 1: from an uploaded structure to a design.** Validation and the job folder are next.
+
+## Measurements (run folders below `/media/brandani/data/tools/rfd4/runs/app_local/`; scratch files in the session scratchpad `step1/`)
+
+All runs: `pipeline/run_guarded.sh <name> <yaml> seed=101 num_replicates=1` (guard limits as always, quickstart preset, fp32, batch 1), GPU of 8 GB, PD-L1 target (115 residues), binder length range 50-120.
+
+| Run | Input | Result |
+|---|---|---|
+| `step1_doc_example` | the documented spec plus my extra argument `'~metrics'` | failed at once: "Could not delete 'metrics'. No match in the defaults list". The preset of `run_guarded.sh` has no metrics section; the argument is only for the full preset. Not a problem of the route. |
+| `step1_doc_example_run2` | the documented example unchanged (`docs/examples/inputs/5o45_cropped.cif.zst`, contig `50-120, /0, A17-131`) | **works**: 97 s, one design, binder of 113 residues |
+| `step1_custom_full_cif` | the full RCSB file of 5O45 (mmCIF), contig `50-120, /0, A1-115`, hotspots on label numbers 40, 99, 107 | works, 96 s |
+| `step1_clean_from_pdb` | the RCSB **PDB** file of 5O45, read and cleaned by `server/jobs/structure.py`, YAML written by `server/jobs/spec.py` | works, 97 s |
+
+Comparison of generated complexes (`step1/compare_runs.py`, residue by residue, then backbone superposition): in both custom runs the target chain has the same 115 residues with the same names as in the documented run; the atoms flagged as hotspots are the same six (TYR CG, OH; MET CG, SD; TYR CD2, OH); the binder has the same length (113; same seed, same range); target backbone after superposition: **0.082 A** (full mmCIF) and **0.015 A** (cleaned PDB) against the documented run (460 atoms). Consistent with the earlier measurement that the output target is close to, not identical to, the input.
+
+## What was found (facts that shape the app)
+
+1. **Numbering trap.** The numbers in the YAML (contig, selections) are the mmCIF `label_seq_id`, as the documentation says (`reference/yaml-json.md`), not the numbers of a PDB file. In the full 5O45 file chain A has label 1-129 and PDB numbers 17-145 (offset 16). The documented example works with `A17-131` only because its file was cropped with both numberings equal. A user who types residue numbers read from a viewer would silently get other residues. The output renumbers each chain from 1 again. The app therefore takes numbers as in the PDB file, converts them, stores the table (chain, PDB number, insertion code, residue name, model number) and shows results in PDB numbers.
+2. **The model's own reader can refuse a real PDB file.** `atomworks.io.parse` on the plain RCSB `5O45.pdb` stops with "Chain B: residue name multiset mismatch" (chain B is a peptide; we do not even need it). The mmCIF of the same entry is read. So the app reads uploads itself and hands the model only the chosen chains and residues (`server/jobs/structure.py`).
+3. **The documentation does not say which atoms of a residue to flag as hotspot.** Its examples name atoms explicitly (for example `CG, OH`). Step 1 accepts explicit atoms only. Open decision for the New job page: what "hotspot residue 56" means as atoms (all heavy atoms, or side chain only).
+4. **Gaps.** The contig can keep several segments with original numbers, and the output is renumbered contiguously. Our cleaner numbers kept residues 1..n and reports gaps (C-alpha to C-alpha above 4.5 A) as a warning; what the model does with a real gap inside the target is **not tested** (the documentation marks the numbering safeguard).
+5. Output file names follow the design key given in the YAML (`inference_samples/<key>_0/<key>_0_generated.cif`), not `binder_0`.
+
+## Code (new, standard library only)
+
+- `server/jobs/structure.py`: reads PDB and mmCIF (first model, ATOM records only, hydrogens dropped, first alternative location), lists chains, selects residues by PDB number (insertion codes supported), refuses non-standard residues and missing backbone atoms inside a selection, reports gaps, writes the clean mmCIF and the number table. Both formats give identical residues and coordinates for 5O45 (checked on the real files).
+- `server/jobs/spec.py`: writes the YAML of the recipe (target backbone as internal coordinates in one group, target sequence given, hotspot atoms given; several target chains as `/0`-separated segments, one coordinate group). Every value is checked before it enters the text (chain id, numbers, atom names, length 1 to 400, path), because values will come from users. The three-chain contig `50-120, /0, A1-146, /0, B1-146, /0, C1-146` follows the documented syntax and has **not** been run yet.
+- `tests/test_jobs.py` (14 tests, synthetic files with alternative locations, hydrogens, water, a second model, an insertion code beside the plain number, a gap, a modified residue, a missing backbone atom, injection attempts): `python3 -I tests/test_jobs.py`. Mutation test: 8 runs of 7 distinct deliberate breaks of the code (gap limit, hydrogen filter, chain check, range end, range start and end with insertion codes, gaps never reported); the first run let one survive (insertion codes at the range start); a test was added and all are now caught. The first mutation loop of this session also had a mistake in my own shell pattern, found and redone.
+
+## Not done yet (rest of slice 1)
+
+Fold the new design with ESMFold2-Fast through the Biohub key (the existing `pipeline/benchmark/run_esmfold2.py` takes a manifest and a folder of PDB files; `pipeline/target_set/make_validation_inputs.py` and `failure_profile.py` are written for the S0 layout), compute the 19 metrics, write the job folder in the format of `data/demo`, run the three-chain contig on TNF-alpha, and open the result in the page. The existing demo builder `server/tools/make_demo_data.py` is hard-wired to the S0 tables; the runner must either reuse its per-design part (to be factored out) or write the same files itself, with a check that both produce the same folder for the S0 designs.
