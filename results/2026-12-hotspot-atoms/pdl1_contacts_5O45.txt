@@ -1,0 +1,42 @@
+# 2026-12-09T02:53Z  python /media/brandani/data/repos/binder-design-app/pipeline/exploration/hotspot_atoms/pdl1_contact_atoms.py /tmp/claude-1000/s/910318116322/scratchpad/step1/5O45.cif
+# clone commit: db115afc6ebd9e00157e22151dda3dea94b8f183
+# input sha256: 25ca22e457201020ff0635ff3b52088493403f087df7d86fbf6de2a8eee01d03  5O45.cif
+chain B atoms (non-hetero): 76 residues: [(np.int64(1), np.str_('PHE')), (np.int64(5), np.str_('ASP')), (np.int64(6), np.str_('VAL'))] ...
+
+chain A residue 56 = TYR
+  N    min distance to chain B =  5.65 A 
+  CA   min distance to chain B =  5.03 A 
+  C    min distance to chain B =  6.20 A 
+  O    min distance to chain B =  6.79 A 
+  CB   min distance to chain B =  3.77 A <= 4.5
+  CG   min distance to chain B =  3.55 A <= 4.5
+  CD1  min distance to chain B =  3.69 A <= 4.5
+  CD2  min distance to chain B =  3.54 A <= 4.5
+  CE1  min distance to chain B =  3.85 A <= 4.5
+  CE2  min distance to chain B =  3.57 A <= 4.5
+  CZ   min distance to chain B =  3.69 A <= 4.5
+  OH   min distance to chain B =  3.80 A <= 4.5
+
+chain A residue 115 = MET
+  N    min distance to chain B =  6.23 A 
+  CA   min distance to chain B =  5.00 A 
+  C    min distance to chain B =  5.57 A 
+  O    min distance to chain B =  6.60 A 
+  CB   min distance to chain B =  4.35 A <= 4.5
+  CG   min distance to chain B =  3.94 A <= 4.5
+  SD   min distance to chain B =  3.77 A <= 4.5
+  CE   min distance to chain B =  4.28 A <= 4.5
+
+chain A residue 123 = TYR
+  N    min distance to chain B =  4.22 A <= 4.5
+  CA   min distance to chain B =  4.82 A 
+  C    min distance to chain B =  6.18 A 
+  O    min distance to chain B =  6.54 A 
+  CB   min distance to chain B =  4.04 A <= 4.5
+  CG   min distance to chain B =  4.18 A <= 4.5
+  CD1  min distance to chain B =  3.38 A <= 4.5
+  CD2  min distance to chain B =  5.17 A 
+  CE1  min distance to chain B =  3.58 A <= 4.5
+  CE2  min distance to chain B =  5.17 A 
+  CZ   min distance to chain B =  4.37 A <= 4.5
+  OH   min distance to chain B =  4.64 A 

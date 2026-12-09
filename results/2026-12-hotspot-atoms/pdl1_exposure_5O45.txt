@@ -1,0 +1,6 @@
+# 2026-12-09T02:53Z  python /media/brandani/data/repos/binder-design-app/pipeline/exploration/hotspot_atoms/hotspot_exposure.py pdl1 /tmp/claude-1000/s/910318116322/scratchpad/step1/5O45.cif
+# clone commit: db115afc6ebd9e00157e22151dda3dea94b8f183
+# input sha256: 25ca22e457201020ff0635ff3b52088493403f087df7d86fbf6de2a8eee01d03  5O45.cif
+TYR56: heavy atoms 12 | exposed (bb,sc) (0, 5) | within 4.5 A of peptide (bb,sc) (0, 8) | exposed AND within 4.5 (bb,sc) (0, 5) | exposed atoms: CB,CD2,CE2,CZ,OH
+MET115: heavy atoms 8 | exposed (bb,sc) (1, 3) | within 4.5 A of peptide (bb,sc) (0, 4) | exposed AND within 4.5 (bb,sc) (0, 3) | exposed atoms: O,CB,CG,SD
+TYR123: heavy atoms 12 | exposed (bb,sc) (1, 5) | within 4.5 A of peptide (bb,sc) (1, 5) | exposed AND within 4.5 (bb,sc) (0, 3) | exposed atoms: O,CD1,CE1,CE2,CZ,OH

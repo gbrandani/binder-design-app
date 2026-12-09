@@ -1,0 +1,29 @@
+# 2026-12-09T02:53Z  python /media/brandani/data/repos/binder-design-app/pipeline/exploration/hotspot_atoms/hotspot_atoms_survey.py /media/brandani/data/third_party/RFD4-Proteina/data/benchmarks/ppi/ppi_all_atom
+# clone commit: db115afc6ebd9e00157e22151dda3dea94b8f183
+# input sha256: 25ca22e457201020ff0635ff3b52088493403f087df7d86fbf6de2a8eee01d03  5O45.cif
+target	hotspot_residues	hotspot_atoms	backbone_atoms	sidechain_atoms	res_backbone_only	res_sidechain_only	res_mixed
+01_PD1	4	12	0	12	0	4	0
+04_IFNAR2	6	19	0	19	0	6	0
+05_CD45	1	7	4	3	0	0	1
+12_Claudin1	4	11	0	11	0	4	0
+13_BBF14	0	0	0	0	0	0	0
+14_CrSAS6	0	0	0	0	0	0	0
+15_DerF7	1	2	0	2	0	1	0
+18_DerF21	1	2	0	2	0	1	0
+23_BetV1	1	4	0	4	0	1	0
+24_SpCas9	1	2	0	2	0	1	0
+26_CbAgo	1	2	0	2	0	1	0
+28_HER2_AAV	2	6	0	6	0	2	0
+29_BHRF1	6	23	0	23	0	6	0
+30_SC2RBD	5	12	4	8	1	4	0
+33_TrkA	3	8	0	8	0	3	0
+35_H1	3	13	0	13	0	3	0
+36_VEGFA	3	6	0	6	0	3	0
+37_IL17A	3	17	0	17	0	3	0
+38_TNFalpha	2	12	4	8	0	1	1
+il2ra	5	10	0	10	0	5	0
+il7ra	3	6	0	6	0	3	0
+insulinr	3	6	0	6	0	3	0
+pdl1	3	6	0	6	0	3	0
+tie2	9	18	0	18	0	9	0
+TOTAL {'res': 70, 'atoms': 204, 'bb': 12, 'sc': 192, 'res_bb_only': 1, 'res_sc_only': 67, 'res_mixed': 2}
