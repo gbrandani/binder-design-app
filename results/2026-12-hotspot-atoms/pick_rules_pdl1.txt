@@ -1,0 +1,15 @@
+# 2026-12-09T07:16Z  python /media/brandani/data/repos/binder-design-app/pipeline/exploration/hotspot_atoms/hotspot_pick_rules.py pdl1 /tmp/claude-1000/s/910318116322/scratchpad/step1/5O45.cif
+# clone commit: db115afc6ebd9e00157e22151dda3dea94b8f183
+# input sha256: 25ca22e457201020ff0635ff3b52088493403f087df7d86fbf6de2a8eee01d03  5O45.cif
+TYR56: exposed atoms by SASA: CE2 15.7*, CB 12.0*, CD2 11.8*, OH 8.7*, CZ 1.1*   (* = within 4.5 A of the peptide)
+MET115: exposed atoms by SASA: SD 30.9*, CB 15.7*, CG 7.2*, O 1.5   (* = within 4.5 A of the peptide)
+TYR123: exposed atoms by SASA: OH 48.4, CE1 34.4*, CD1 15.9*, CE2 11.5, O 5.7, CZ 3.4*   (* = within 4.5 A of the peptide)
+
+PD-L1 5O45, residues 56, 115, 123: 3 residues
+rule        picked atomsof them touching peptide  precision  recall
+all                 15.0                  11.0       0.73    1.00
+top3                 9.0                   8.0       0.89    0.73
+random3              9.0                   6.8       0.75    0.61
+sc_top3              9.0                   8.0       0.89    0.73
+sc_random3           9.0                   7.8       0.87    0.71
+tip3                 9.0                   6.0       0.67    0.55

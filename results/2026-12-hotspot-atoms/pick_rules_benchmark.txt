@@ -1,0 +1,13 @@
+# 2026-12-09T07:16Z  python /media/brandani/data/repos/binder-design-app/pipeline/exploration/hotspot_atoms/hotspot_pick_rules.py bench /media/brandani/data/third_party/RFD4-Proteina/data/benchmarks/ppi/ppi_all_atom
+# clone commit: db115afc6ebd9e00157e22151dda3dea94b8f183
+# input sha256: 25ca22e457201020ff0635ff3b52088493403f087df7d86fbf6de2a8eee01d03  5O45.cif
+
+24 shipped inputs, residues with a flag and at least one exposed atom: 70 residues
+rule        picked atomsof them flagged by authors  precision  recall
+all                336.0                 158.0       0.47    1.00
+top3               199.0                 119.0       0.60    0.75
+random3            199.0                  96.1       0.48    0.61
+sc_top3            185.0                 122.0       0.66    0.77
+sc_random3         185.0                 114.6       0.62    0.73
+tip3               199.0                 121.0       0.61    0.77
+exposed atoms per residue: mean 4.8; residues with at most 3 exposed atoms (all rules then equal 'all'): 18 of 70

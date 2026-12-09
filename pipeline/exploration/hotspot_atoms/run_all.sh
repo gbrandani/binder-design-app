@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-runs the three measurements of docs/logbook/2026-12-09_hotspot-atoms.md and writes their output to
+# Re-runs the measurements of docs/logbook/2026-12-09_hotspot-atoms.md and writes their output to
 # results/2026-12-hotspot-atoms/. CPU only, a few minutes. Needs: the RFD4 environment (docs/references.md R1, env/README.md),
 # the pinned RFD4 clone, and 5O45.cif downloaded from RCSB (R12).
 # Usage: run_all.sh <RFD4 clone> <RFD4 env python> <5O45.cif> <output folder>
@@ -16,4 +16,6 @@ run flagged_atoms_all_atom "$HERE/hotspot_atoms_survey.py" "$CLONE/data/benchmar
 run pdl1_contacts_5O45     "$HERE/pdl1_contact_atoms.py" "$CIF"
 run pdl1_exposure_5O45     "$HERE/hotspot_exposure.py" pdl1 "$CIF"
 run exposure_benchmark     "$HERE/hotspot_exposure.py" bench "$CLONE/data/benchmarks/ppi/ppi_all_atom"
+run pick_rules_pdl1       "$HERE/hotspot_pick_rules.py" pdl1 "$CIF"
+run pick_rules_benchmark  "$HERE/hotspot_pick_rules.py" bench "$CLONE/data/benchmarks/ppi/ppi_all_atom"
 echo "written to $OUT"

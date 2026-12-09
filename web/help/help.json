@@ -8,7 +8,8 @@
    "data-sent.md": "159290effbbda30eb5ff4b2206fe8e44b5aa372bc23c3defc7e07f13a0027764",
    "design-vs-prediction.md": "8f5491e5ac224d88e667a35766a09fea9259bcaf173dec51677aa76782a4cf00",
    "failed-calls.md": "e8373e2ca57a7ae38f062e663e402727c43b404681b8088692f62442702ca76d",
-   "hotspots.md": "18d77c026765c3aea24e49165a888d8f567d3310512c44ead4f7a2cf4d8a19f0",
+   "hotspot-atoms.md": "ce8897f6366860f0460004ac1ee26b97a9f34a61533c6753e318268db630a771",
+   "hotspots.md": "e8f4b398a1990d3bf80279beedfde5111878222299e7d4c87b88f72ded027cd6",
    "how-it-works.md": "41ef4aebad18908eb1d4706aca2fc0d3f432f158777fda69c98f1ffad68b0248",
    "internal-coordinates.md": "c24eb407262d62e18b82e21f193bb2c31db2e97f10f0c75f7dc9426927d0c2d0",
    "needs-proteinmpnn.md": "052f9c5ce2db056e11c2a3f9bf92a03214290ac976ee8bdfc3d7d04afc030dab",
@@ -235,6 +236,45 @@
    "body": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.\n\n- Measured: a batch of one design fits up to about 530 residues in total (target plus binder) on this card.\n- The binder length of the two failed calls was not recorded (no file was written). From the pattern that the same seed gives the same length we infer 113 (seed 101) and 104 (seed 104); this is our reading, not a measurement."
   },
   {
+   "id": "hotspot-atoms",
+   "kind": "page",
+   "question": "Which atoms of a hotspot residue does the app flag?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "all atoms of the residue or only the side chain",
+    "why only three atoms per residue",
+    "can I choose the hotspot atoms myself",
+    "random or largest surface",
+    "exposed atoms",
+    "surface area of an atom"
+   ],
+   "keywords": [
+    "hotspot",
+    "atoms",
+    "residue",
+    "exposed",
+    "surface",
+    "SASA",
+    "side chain",
+    "backbone",
+    "rule"
+   ],
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    }
+   ],
+   "status": "draft",
+   "see": [
+    "hotspots",
+    "target-atoms-given"
+   ],
+   "short": "You type residues; the app will turn each one into atoms by a rule you can see and change (not built yet). The default rule flags the exposed atoms of the residue, at most 3 per residue, the ones with the largest exposed surface first. Other rules will be in a menu, down to naming the atoms yourself, and the recipe card will list the atoms flagged.",
+   "body": "You type residues; the app will turn each one into atoms by a rule you can see and change (not built yet). The default rule flags the exposed atoms of the residue, at most 3 per residue, the ones with the largest exposed surface first. Other rules will be in a menu, down to naming the atoms yourself, and the recipe card will list the atoms flagged.\n\n- **Exposed** means an atom surface area of at least 1.0 Å² (probe 1.4 Å), the threshold the model authors use in their own hotspot sampler.\n- **Why at most 3:** the documentation warns that flagging every exposed atom, instead of a sparse patch, moves the input away from the training. The limit of 3 is our choice, not the authors'.\n- **Why the largest surface first:** it gives the same atoms every time. On the authors' own flagged atoms (70 residues of their 24 benchmark inputs) the largest-surface atoms matched 60% of the time and random ones 48%; on the PD-L1 complex 8 of 9 picked atoms touched the peptide, against 6.8 of 9 for random picks. These are measurements of resemblance, not of better designs.\n- **Not tested yet:** how much the rule changes the designs; a test with PD-L1 is planned."
+  },
+  {
    "id": "hotspots",
    "kind": "page",
    "question": "What is a hotspot, and how many should I choose?",
@@ -268,10 +308,11 @@
    ],
    "status": "draft",
    "see": [
+    "hotspot-atoms",
     "metric-hotspot_atoms_within_4p5_designed"
    ],
    "short": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.",
-   "body": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.\n\n- In training, a hotspot is a target atom within 4.5 Å of any binder atom, and only a subset of those atoms is given to the model (preprint SI S2.1.1). The documentation adds that the number given was drawn from a geometric distribution (p = 0.2), capped at 10% of the eligible atoms, with no hotspot in 5% of the examples. In the code we found that the number can be drawn from a geometric or from a uniform distribution, uniform being the default, and the training settings are not in the code we use: those figures are the documentation's statement and are not checked.\n- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given. The authors' own benchmark inputs do this: of the 204 flagged atoms we counted in them, 192 (94%) are side-chain atoms.\n- The documentation does not say which atoms of a chosen residue to flag. How the app will choose them is not settled yet (logbook 2026-12-09_hotspot-atoms).\n- A hotspot far from any possible interface, or very many hotspots, is outside the training. What the model does then is not known; it is the subject of a study that is planned and not yet run.\n- After the design, the page shows how many hotspot atoms the designed binder actually comes within 4.5 Å of."
+   "body": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.\n\n- In training, a hotspot is a target atom within 4.5 Å of any binder atom, and only a subset of those atoms is given to the model (preprint SI S2.1.1). The documentation adds that the number given was drawn from a geometric distribution (p = 0.2), capped at 10% of the eligible atoms, with no hotspot in 5% of the examples. In the code we found that the number can be drawn from a geometric or from a uniform distribution, uniform being the default, and the training settings are not in the code we use: those figures are the documentation's statement and are not checked.\n- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given. The authors' own benchmark inputs do this: of the 204 flagged atoms we counted in them, 192 (94%) are side-chain atoms.\n- The documentation does not say which atoms of a chosen residue to flag: see the note on how the app picks them.\n- A hotspot far from any possible interface, or very many hotspots, is outside the training. What the model does then is not known; it is the subject of a study that is planned and not yet run.\n- After the design, the page shows how many hotspot atoms the designed binder actually comes within 4.5 Å of."
   },
   {
    "id": "how-it-works",
