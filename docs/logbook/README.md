@@ -55,6 +55,6 @@ Date, machine, retroactive or live.
 | 2026-12-08 | [Build step M1: demo data from the S0 pilot (ESMFold2-Fast only), metrics dictionary, builder and checker](2026-12-08_demo-data-m1.md) |
 | 2026-12-08 | [Build step M2: the page of the app with the static backend; tests and the problems they found](2026-12-08_web-page-m2.md) |
 | 2026-12-09 | [Help notes (question-sized pages) and word-matching search: pilot; the page that stayed empty when opened as a file](2026-12-09_help-search-pilot.md) |
-| 2026-12-09 | [M4 step 1 (in progress): a design from any uploaded target; the numbering trap and the reader that refuses real PDB files](2026-12-09_job-runner-step1.md) |
+| 2026-12-09 | [M4 slice 1: a design from any uploaded target, validated, as a job folder in the format of the demo data; the numbering trap; equality with the demo for 28 designs; PD-L1 and the three-chain TNF-alpha run](2026-12-09_job-runner-step1.md) |
 | 2026-12-09 | [Which atoms of a chosen residue should be flagged as hotspots: what the sources say, four measurements, a discrepancy found](2026-12-09_hotspot-atoms.md) |
 | 2026-12-09 | [Reference distributions of the ESMFold2 metrics for experimentally tested binders, non-binders and shuffled sequences: code test, results](2026-12-09_benchmark-reference.md) |

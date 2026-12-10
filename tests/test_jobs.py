@@ -1,4 +1,4 @@
-"""Tests of server/jobs/structure.py and server/jobs/spec.py (standard library only, no network, no GPU).
+"""Tests of server/jobs/structure.py, spec.py and the input side of run_job.py (standard library only, no network, no GPU).
 Run:  python3 -I tests/test_jobs.py          Small synthetic files stand in for real uploads; the real-file checks are in the logbook entry
 docs/logbook/2026-12-09_job-runner-step1.md.
 """
@@ -9,6 +9,8 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server", "jobs"))
 import structure as st  # noqa: E402
 import spec  # noqa: E402
+import local_index  # noqa: E402
+import run_job  # noqa: E402
 
 
 def pdb_line(rec, serial, name, alt, res, chain, num, icode, x, y, z, el):
@@ -163,6 +165,94 @@ class SpecTests(unittest.TestCase):
         for t in ["", "a-b", "120-50", "0", "-5"]:
             with self.assertRaises(spec.SpecError, msg=t):
                 spec.parse_length_range(t)
+
+
+class PrepareTests(unittest.TestCase):
+    """run_job.prepare: upload + choices in PDB numbering -> clean file, table, YAML in model numbering (chains renamed B, C, ... so the model names the binder A)."""
+
+    def setUp(self):
+        self.text = make_pdb()
+
+    def prep(self, targets, hotspots, length=(50, 120)):
+        return run_job.prepare(self.text, targets, hotspots, length, "job1", "/x/target_clean.cif")
+
+    def test_chain_is_renamed_and_hotspots_use_model_numbers(self):
+        cif, table, yaml, hot, warn, tc = self.prep([("A", "11-13")], [("A", "12A", ["CA", "O"]), ("A", "13", ["N"])])
+        self.assertEqual(tc, [("B", 4)])                                        # four residues 11, 12, 12A, 13 -> chain B, model numbers 1 to 4
+        self.assertEqual(hot, [("B", 3, ["CA", "O"]), ("B", 4, ["N"])])         # 12A is the third residue, 13 the fourth
+        self.assertIn('contig: "50-120, /0, B1-4"', yaml)
+        self.assertIn("sel('B/*/3/[CA,O]')", yaml)
+        self.assertNotIn("sel('A", yaml)
+        self.assertEqual([(r["upload_chain"], r["chain"], r["pdb_number"], r["icode"], r["model_number"]) for r in table][2], ("A", "B", 12, "A", 3))
+        self.assertEqual(warn, [])
+
+    def test_two_chains_become_b_and_c_in_the_given_order(self):
+        _, table, yaml, _, _, tc = self.prep([("B", "1-1"), ("A", "10-11")], [("A", "11", ["CA"])])
+        self.assertEqual(tc, [("B", 1), ("C", 2)])                              # the first target given gets B whatever its id in the upload
+        self.assertIn('contig: "50-120, /0, B1-1, /0, C1-2"', yaml)
+        self.assertIn("sel('C/*/2/[CA]')", yaml)
+        self.assertEqual({(r["upload_chain"], r["chain"]) for r in table}, {("B", "B"), ("A", "C")})
+
+    def test_gap_becomes_a_warning(self):
+        *_, warn, _ = self.prep([("A", "13-20")], [])
+        self.assertEqual(len(warn), 1)
+        self.assertIn("13", warn[0])
+
+    def test_refusals(self):
+        bad = [dict(targets=[("A", "11-13"), ("A", "10-10")], hotspots=[]),                 # one range per chain
+               dict(targets=[("A", "11-13")], hotspots=[("A", "10", ["CA"])]),             # residue 10 is outside the selected range
+               dict(targets=[("A", "11-13")], hotspots=[("A", "12", ["CB"])]),             # SER 12 has no CB in the file
+               dict(targets=[("A", "11-13")], hotspots=[("B", "1", ["CA"])]),              # chain B is not a target chain
+               dict(targets=[("A", "11-13")], hotspots=[("A", "12", ["CA"])], length=(0, 5)),
+               dict(targets=[], hotspots=[])]
+        for kw in bad:
+            kw.setdefault("length", (50, 120))
+            with self.assertRaises((spec.SpecError, st.StructureError), msg=str(kw)):
+                self.prep(kw["targets"], kw["hotspots"], kw["length"])
+
+    def test_hotspot_argument(self):
+        self.assertEqual(run_job.parse_hotspot_arg("A:56:CG,OH"), ("A", "56", ["CG", "OH"]))
+        self.assertEqual(run_job.parse_hotspot_arg("B:52A:N"), ("B", "52A", ["N"]))
+        for t in ["A:56", "A:56:", "AB:56:CG", "A:x:CG", "A:56:cg", "A:56:CG;rm", "A:56:CG,"]:
+            with self.assertRaises(spec.SpecError, msg=t):
+                run_job.parse_hotspot_arg(t)
+
+
+class FailureReasonTests(unittest.TestCase):
+    def test_reasons_are_read_from_the_logs(self):
+        import pathlib, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            self.assertIn("cause was not found", run_job.design_failure_reason(d))
+            (d / "run.log").write_text("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.20 GiB. GPU 0 has a total capacity of 7.78 GiB of which")
+            self.assertIn("out of GPU memory", run_job.design_failure_reason(d))
+            self.assertIn("1.20 GiB", run_job.design_failure_reason(d))
+            (d / "run.log").write_text("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 512.00 MiB. GPU 0 has a total capacity of 7.78 GiB of which")
+            self.assertIn("512.00 MiB", run_job.design_failure_reason(d))
+            (d / "run.log").write_text("GUARD KILL: runtime > 3000 s\n")
+            self.assertIn("stopped by the safety guard (runtime > 3000 s)", run_job.design_failure_reason(d))
+
+
+class LocalIndexTests(unittest.TestCase):
+    def test_only_finished_jobs_are_listed_and_targets_come_from_the_job(self):
+        import json, pathlib, tempfile
+
+        def job(i, status, n_designs):
+            return dict(id=i, status=status, target=i + "_target", variant="recipe", title="T " + i, designs=[dict(id=f"seed{k}") for k in range(n_designs)], failed_calls=[dict(seed=9)],
+                        inputs=dict(binder_length_range="50-120", target_chains=[dict(id="B", residues=5)], hotspots=[dict(chain="B", res_id=2, res_name="ALA", atoms=["CB"])], hotspot_atoms=1))
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            for i, status, n in (("b_done", "done", 2), ("a_failed", "failed", 0), ("c_running", "running", 0), ("a_done", "done", 1)):
+                (d / "jobs" / i).mkdir(parents=True)
+                (d / "jobs" / i / "job.json").write_text(json.dumps(job(i, status, n)))
+            ix = local_index.write_index(d)
+            self.assertEqual([j["id"] for j in ix["jobs"]], ["a_done", "b_done"])              # sorted, finished only
+            self.assertEqual([j["n_designs"] for j in ix["jobs"]], [1, 2])
+            self.assertEqual(ix["jobs"][0]["path"], "jobs/a_done/job.json")
+            self.assertEqual([t["id"] for t in ix["targets"]], ["a_done_target", "b_done_target"])
+            self.assertEqual(ix["targets"][0]["chains"], [dict(id="B", residues=5)])
+            self.assertEqual(json.loads((d / "index.json").read_text()), ix)
+            self.assertTrue((d / "metrics.json").exists())
 
 
 if __name__ == "__main__":

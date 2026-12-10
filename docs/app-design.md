@@ -58,6 +58,8 @@ A job is a folder `jobs/<job_id>/`:
 
 [R] The S0 pilot already produces most of this (`results/2026-12-target-set/`); the missing parts are small.
 
+[R, built in M4 slice 1] The jobs of this machine use the layout of `data/demo` (`DIR/jobs/<id>/job.json`, `spec.yaml`, `designs.tsv`, `inputs/`, `designs/<seed>/` with `design.pdb`, `sequence.json`, `metrics.json`, `esmfold2.cif.gz`, `esmfold2.json`, `esmfold2_pae.u8`, `logs/`), not the file names of the list above (the demo's names were chosen first and the page reads them); `server/jobs/run_job.py` writes them.
+
 ## 4. Python service and worker [R unless marked]
 
 - API (JSON): list targets; upload and parse a structure (chains, residues, numbering, size check); preview the recipe for given inputs; submit a job; job status and queue position; list designs of a job with metrics; fetch files; assistant (section 8); admin (section 10).
@@ -180,7 +182,7 @@ State on 2026-12-08: no Hugging Face token existed on the development machine [V
 | M2 | Front end with `StaticBackend`: Learn, Targets, New job, Results | scripted browser run in Chrome (click-through, console free of errors, screenshots kept in `results/`); a human look |
 | M2b | Help: question-sized notes and word-matching search, pilot with 16 notes and the 19 metrics | `build_help.py --check`; `tests/help_check.mjs` (right note first or among the first three, on held-out questions); browser test of the Help page |
 | M3 | Deploy the demo to the Space | the operator is asked before each push; open the public URL afterwards |
-| M4 | Python service and worker locally: a real job from the browser to designs and metrics. Slices (operator, 2026-12-09): 1 job runner on the command line (uploaded target to job folder); 2 local service (FastAPI, run from `esm-env`) and one-at-a-time worker; 3 page connected to the service, real New job page; 4 limits, stop, errors | a real run on the GPU; compare the job folder with a direct pipeline run; tests per slice |
+| M4 | Python service and worker locally: a real job from the browser to designs and metrics. Slices (operator, 2026-12-09): 1 job runner on the command line (uploaded target to job folder); 2 local service (FastAPI, run from `esm-env`) and one-at-a-time worker; 3 page connected to the service, real New job page; 4 limits, stop, errors | a real run on the GPU; compare the job folder with a direct pipeline run; tests per slice. **Slice 1 done 2026-12-09** (`docs/logbook/2026-12-09_job-runner-step1.md`): the runner's code equals the demo data for the 28 pilot designs; PD-L1 and three-chain TNF-alpha jobs run from uploaded PDB files and open in the page |
 | M5 | Assistant locally with each candidate provider | test questions, answers recorded in the logbook |
 | M6 | Reference overlay | after the registered benchmark analysis has been run on the ESMFold2 data (code tested first with the permuted-label control of the plan) |
 | M7 | Hosted app on a GPU Space | the test list in `specification.md` section 9 step 6 |
