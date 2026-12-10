@@ -1,0 +1,140 @@
+{
+ "format_version": 1,
+ "section": "tutorial",
+ "steps": [
+  {
+   "id": "pick-a-target",
+   "title": "Choose a target",
+   "order": 1,
+   "summary": "What a target and a binder are, what you decide when you choose a target, and the example this walk follows.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
+   "links": [
+    "training-data"
+   ],
+   "builtin": "",
+   "body": "This walk follows one example from the first choice to the last number: a binder designed for PD-L1. The demo holds this example with all its numbers, made by earlier runs. In each step you will see what to do in the app. Where the way the model was trained explains a choice, the step points to a chapter of the [Learn page](#/learn).\n\n## What a target and a binder are\n\nA **target** is the protein you want something to bind to. A **binder** is a new protein, usually small, that the model invents to sit on a chosen patch of the target's surface.\n\nThe model creates the shape of the binder and its amino-acid sequence together, in one run. You do not need a second program to write a sequence for the shape.\n\n## What you decide in this step\n\nYou choose the target. In the app that means three things:\n\n- a structure file of the target (PDB or mmCIF) that you upload;\n- the chain, or chains, to design against;\n- the range of residues to keep, with the numbers as they are written in your file.\n\nYou may keep only part of a chain. The target and the binder are processed together, so a very large target may not fit into the memory of the graphics card. On the 8 GB card used to build this app, the largest case that was run, 529 residues in total (target and binder together), just fitted.\n\n## In the example\n\nIn the demo the target is already prepared. The PD-L1 card on the Targets page shows its chain and its size: one chain of 115 residues. The designs you will look at later were made earlier with exactly these inputs.\n\n> Try it: open the [Targets page](#/targets), find PD-L1, and note its chain and number of residues.\n\nNext: [give the target to the model](#/tutorial/give-the-target). To see why the model can be asked this kind of question at all, read [what the model was trained on](#/learn/training-data)."
+  },
+  {
+   "id": "give-the-target",
+   "title": "Give the target to the model",
+   "order": 2,
+   "summary": "How the target is handed to the model: the chains and residues you keep, the atoms that are given, and internal against absolute coordinates.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "describing-structures"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "choose-hotspots",
+   "title": "Choose the hotspots",
+   "order": 3,
+   "summary": "Mark the target atoms the binder should touch, and see which atoms the app proposes and why.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "hotspots-in-training"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "length-and-seeds",
+   "title": "Set the binder length and the seeds",
+   "order": 4,
+   "summary": "Choose the range of binder lengths and the seeds; what each of them changes and what it does not.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "lengths"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "before-generate",
+   "title": "Before you press Generate",
+   "order": 5,
+   "summary": "A pause once the inputs are chosen: what the model will do with them, and a look inside it.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "opening-the-box"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "generate",
+   "title": "Generate",
+   "order": 6,
+   "summary": "What happens when you press Generate: the stages of a job, what you can watch, and how long it takes.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "generation"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "second-opinion",
+   "title": "Ask a second model",
+   "order": 7,
+   "summary": "Why each design is checked by a different model, what is sent to it, and what is compared.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "second-model"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "read-the-numbers",
+   "title": "Read the numbers",
+   "order": 8,
+   "summary": "Each metric for the example, next to the reference values of binders that were tested in the laboratory.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "metrics"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "what-went-wrong",
+   "title": "What went wrong, and how the numbers show it",
+   "order": 9,
+   "summary": "The failure patterns that appear in the example designs and how to recognise them in the metrics.",
+   "status": "outline",
+   "refs": [],
+   "links": [
+    "failure-modes"
+   ],
+   "builtin": "",
+   "body": ""
+  },
+  {
+   "id": "what-comes-after",
+   "title": "What comes after",
+   "order": 10,
+   "summary": "What the results are and are not, and what a laboratory test would add.",
+   "status": "outline",
+   "refs": [],
+   "links": [],
+   "builtin": "",
+   "body": ""
+  }
+ ]
+}

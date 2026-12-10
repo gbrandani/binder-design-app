@@ -2,9 +2,10 @@
 // StaticBackend reads the files of a data folder (the demo). A later HttpBackend (Python service) must offer the same methods.
 
 export class StaticBackend {
-  constructor(root, helpUrl) {
+  constructor(root, helpUrl, pagesUrls = {}) {
     this.root = root.replace(/\/$/, "");
     this.helpUrl = helpUrl;
+    this.pagesUrls = pagesUrls; // { learn: url, tutorial: url }: the chapter files of the Learn and Tutorial pages
     this.cache = new Map();
   }
   url(path) { return `${this.root}/${path}`; }
@@ -39,6 +40,15 @@ export class StaticBackend {
     if (!this._help) this._help = fetch(this.helpUrl).then((r) => { if (!r.ok) throw new Error(`${this.helpUrl}: HTTP ${r.status}`); return r.json(); }).catch((e) => { this._help = null; throw e; });
     return this._help;
   }
+  // The chapters of the Learn page or the steps of the Tutorial (built by server/tools/build_pages.py). Part of the page, like the help notes.
+  pages(section) {
+    this._pages = this._pages || {};
+    if (!this._pages[section]) {
+      this._pages[section] = fetch(this.pagesUrls[section]).then((r) => { if (!r.ok) throw new Error(`${this.pagesUrls[section]}: HTTP ${r.status}`); return r.json(); })
+        .catch((e) => { delete this._pages[section]; throw e; });
+    }
+    return this._pages[section];
+  }
   dictionary() { return this._get("metrics.json", "json"); }
   async job(id) {
     const idx = await this.index();
@@ -72,5 +82,5 @@ export async function makeBackend(configUrl = "config.json") {
   if (!r.ok) throw new Error("config.json: HTTP " + r.status);
   const cfg = await r.json();
   if (cfg.backend !== "static") throw new Error("this build only knows the static backend");
-  return { backend: new StaticBackend(cfg.dataRoot, cfg.help), config: cfg };
+  return { backend: new StaticBackend(cfg.dataRoot, cfg.help, { learn: cfg.learn, tutorial: cfg.tutorial }), config: cfg };
 }

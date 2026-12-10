@@ -1,7 +1,7 @@
-// Targets, New job, Jobs and Learn. In the demo the New job page only shows the steps and opens a pre-computed job; nothing is computed.
+// Targets, New job and Jobs (Learn and Tutorial are in learn.js). In the demo the New job page only shows the steps and opens a pre-computed job; nothing is computed.
 import { h, fmt, parsePdb, residuesOf, caOf } from "./util.js";
 import { createViewer } from "./viewer.js";
-import { recipeCard, hotspotText, hotspotShort, sequenceStrip, metricLabel, SOURCE_NAME } from "./common.js";
+import { recipeCard, hotspotText, hotspotShort, sequenceStrip } from "./common.js";
 
 const jobIdFor = (index, target, variant) => (index.jobs.find((j) => j.target === target && j.variant === variant) || {}).id;
 const VARIANT_NAME = { recipe: "backbone atoms, internal coordinates (the documented default)", absolute: "backbone atoms, absolute coordinates (the input as shipped with the model)" };
@@ -136,30 +136,4 @@ export async function newJobPage(app, query) {
   }
   root.addEventListener("mounted", render);
   return root;
-}
-
-// ---------------------------------------------------------------- Learn
-export async function learnPage(app) {
-  const { dict, index } = app;
-  const item = (m) => h("article", { class: "card metric", id: `metric-${m.id}` },
-    h("h3", {}, metricLabel(m)),
-    h("p", { class: "muted" }, `from ${SOURCE_NAME[m.source]}${m.range ? `; ${m.range[1] == null ? `values from ${m.range[0]}, no upper limit` : `range ${m.range[0]} to ${m.range[1]}`}` : ""}`),
-    h("p", {}, h("strong", {}, "Says: "), m.says),
-    ...(m.does_not_say ? [h("p", {}, h("strong", {}, "Does not say: "), m.does_not_say)] : []),
-    ...(m.limits ? [h("p", {}, h("strong", {}, "Known limits: "), m.limits)] : []));
-  return h("div", {},
-    h("h1", {}, "Learn"),
-    h("h2", {}, "How to read the numbers"),
-    h("ul", {},
-      h("li", {}, "Every value is a measurement or the output of a predictor. The app does not call a design good or bad, does not rank designs and does not remove any."),
-      h("li", {}, "No threshold is given. Each metric has ways of misleading, listed below; look at several together."),
-      h("li", {}, "Predictions are not experiments. None of the metrics shown here has been checked against laboratory results by the people who built this page."),
-      h("li", {}, `The validator, ESMFold2-Fast, receives the sequences of the target and of the binder as one complex and predicts its structure and its own error estimates; it is not given the designed structure (no template, no alignments). Details: ${index.validator.name}, model ${index.validator.model}.`)),
-    h("h2", {}, "What this demo is, and is not"),
-    h("ul", {},
-      h("li", {}, "Real: the designs, the predictions and every number come from earlier runs on four targets (28 designs). The page code reads them from files."),
-      h("li", {}, "Not real: the New job page does not compute anything; the target descriptions are drafts."),
-      h("li", {}, "Not in the demo: uploading your own target, a queue, the assistant, reference values for experimentally tested binders, the second validator (AlphaFold2) kept as a backup.")),
-    h("h2", {}, "The metrics"),
-    h("div", { class: "cards" }, ...dict.list.map(item)));
 }

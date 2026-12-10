@@ -135,3 +135,16 @@ article.metric h3 { margin-bottom: 2px; }
 .help-all { margin-top: 0.2em; }
 .help-note .card { max-width: 82ch; }
 .help-note .card > p:first-child { font-size: 1.05rem; margin-top: 0.3em; }
+
+/* Learn and Tutorial */
+.course-list { list-style: none; padding: 0; margin: 12px 0; counter-reset: step; }
+.course-list li.card { max-width: 80ch; counter-increment: step; }
+.course-list li.card h2::before { content: counter(step) ". "; color: var(--ink2); font-weight: 500; }
+.course-list h2 { font-size: 1.1rem; margin-bottom: 0.2em; }
+.course-body { max-width: 82ch; }
+.course-body h2 { font-size: 1.15rem; }
+.callout { background: #eef4fc; border-left: 4px solid var(--blue); padding: 2px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; max-width: 78ch; }
+.badge { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 0.8rem; border: 1px solid var(--axis); color: var(--ink2); background: var(--surface); }
+.badge.draft { border-color: #f0d58a; background: #fff8e6; color: #6b5200; }
+.badge.reviewed { border-color: #9bd6c4; background: #e9f8f3; color: #0b5d47; }
+.course-nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0; }

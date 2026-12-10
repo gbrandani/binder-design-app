@@ -5,6 +5,10 @@ Usage (any Python 3; the Biohub key must be in the environment variable named in
     python3 run_job.py --data-dir DIR --job-id NAME --upload FILE --target A:17-131 [--target B:1-146 ...] --binder-length 50-120
                        [--hotspot A:56:CG,OH ...] --seed 101 [--seed 102 ...] [--title TEXT]
 
+A job is made in two steps (slice 2 of M4 uses them separately): create_job() checks the inputs and writes the job folder with status "queued" (nothing heavy runs);
+execute_job() runs the seeds and keeps job.json up to date (status, progress, finished designs). The command line does both; the local service calls create_job() when a
+job is submitted and starts "run_job.py --data-dir DIR --job-id NAME --execute-only" as a separate process (so that stopping a job is stopping one process group).
+
 Numbers are those of the PDB file (chain, first-last residue, insertion codes allowed); --hotspot is chain:residue:atom names (numbers as in the PDB file too).
 One design is made per seed. The target chains are written to the design model's input under the ids B, C, D ... (the model then names the binder A, as in the pilot
 runs: docs/logbook/2026-12-09_job-runner-step1.md); the table that maps them back to the upload's chain ids and residue numbers is stored in job.json.
@@ -132,8 +136,9 @@ def generation_info(runs_parent, seed):
     return dict(wall_s=None, gpu_peak_MiB=None, total_tokens=None)
 
 
-def run_one_seed(job_dir, job_id, seed, yaml_path, hotspots_given):  # job_dir = <data dir>/jobs/<job id>
-    """Design, convert, validate, assemble one design. Returns (design record, None) or (None, failure record)."""
+def run_one_seed(job_dir, job_id, seed, yaml_path, hotspots_given, progress=lambda stage: None):  # job_dir = <data dir>/jobs/<job id>
+    """Design, convert, validate, assemble one design. Returns (design record, None) or (None, failure record). progress(stage) is called when a stage starts:
+    designing, converting, folding, assembling."""
     did, name = f"seed{seed}", f"{job_id}__seed{seed}"
     work, logs = job_dir / "work" / did, job_dir / "logs" / did
     work.mkdir(parents=True)
@@ -142,6 +147,7 @@ def run_one_seed(job_dir, job_id, seed, yaml_path, hotspots_given):  # job_dir =
     run_dir = Path(config.RFD4_TOOLS) / "runs" / run_name
     t0 = time.time()
     say(f"{did}: design run (guarded), run folder {run_dir}")
+    progress("designing")
     rc = run([config.RUN_GUARDED, run_name, yaml_path, f"seed={seed}", "num_replicates=1"], logs / "guard_stdout.txt", env=dict(os.environ, B=config.RFD4_TOOLS))
     for lf in ("run.log", "time.log", "guard.log", "DONE"):
         if (run_dir / lf).exists():
@@ -154,6 +160,7 @@ def run_one_seed(job_dir, job_id, seed, yaml_path, hotspots_given):  # job_dir =
     shutil.copyfile(cifs[0], work / "generated.cif")
     generation = generation_info(run_dir.parent, seed)
     say(f"{did}: design written ({generation['wall_s']} s on the GPU machine); converting")
+    progress("converting")
     cmd = [config.RFD4_PY, "-I", HERE / "convert_design.py", work / "generated.cif", work / "design.pdb", work / "design_info.json"] + ([] if hotspots_given else ["--no-hotspots"])
     if run(cmd, logs / "convert.txt", env=dict(os.environ, PYTHONNOUSERSITE="1")) != 0:
         raise JobError(f"{did}: converting the design failed; see {logs / 'convert.txt'}")
@@ -170,10 +177,12 @@ def run_one_seed(job_dir, job_id, seed, yaml_path, hotspots_given):  # job_dir =
                         target_seq="/".join(info["target_chains"].values()), binder_seq=info["binder_sequence"], A_length=len(info["binder_sequence"]),
                         B_length=sum(len(s) for s in info["target_chains"].values()), in_pilot=1, in_shuffle_control=0))
     say(f"{did}: ESMFold2-Fast call (Biohub, model {config.FOLD_MODEL})")
+    progress("folding")
     cmd = [config.FOLD_PY, "-I", REPO / "pipeline" / "benchmark" / "run_esmfold2.py", "--manifest", vdir / "manifest.tsv", "--pdb-dir", vdir / "input_pdbs",
            "--out-dir", vdir / "esmfold2", "--subset", "all", "--model", config.FOLD_MODEL, "--key-var", config.KEY_VAR, "--max-per-minute", config.FOLD_MAX_PER_MINUTE]
     run(cmd, logs / "esmfold2_stdout.txt", env=dict(os.environ, PYTHONNOUSERSITE="1"))
     say(f"{did}: assembling the design record")
+    progress("assembling")
     gen_file = work / "generation.json"
     gen_file.write_text(json.dumps(generation))
     cmd = [config.FOLD_PY, "-I", HERE / "assemble_design.py", "--work", work, "--name", name, "--out", job_dir / "designs" / did, "--job", job_id, "--design", did,
@@ -194,64 +203,120 @@ def write_designs_tsv(data_dir, job_dir, designs):
             w.writerow([d["id"], d["seed"]] + ["" if m[k] is None else m[k] for k in METRIC_ORDER])
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--data-dir", required=True)
-    ap.add_argument("--job-id", required=True)
-    ap.add_argument("--upload", required=True)
-    ap.add_argument("--target", action="append", required=True, metavar="CHAIN:FIRST-LAST")
-    ap.add_argument("--binder-length", required=True, metavar="LOW-HIGH")
-    ap.add_argument("--hotspot", action="append", default=[], metavar="CHAIN:RESIDUE:ATOMS")
-    ap.add_argument("--seed", action="append", type=int, required=True)
-    ap.add_argument("--title", default=None)
-    ap.add_argument("--rationale", default=None)
-    a = ap.parse_args(argv)
 
-    if not re.fullmatch(r"[A-Za-z0-9_]{1,60}", a.job_id):
-        sys.exit("the job id may contain only letters, digits and underscores (at most 60)")
+
+# ------------------------------------------------------------------ job record: create, rerun, execute
+class InputProblem(ValueError):
+    """The inputs cannot be used as given; the message tells the user what to change."""
+
+
+JOB_ID = re.compile(r"[A-Za-z0-9_]{1,60}")
+# Plain-language text of each stage, shown to the user while a job runs (job.json: progress.label).
+STAGE_LABELS = dict(preparing="preparing the job", designing="the design model is generating the binder", converting="reading the generated design",
+                    folding="ESMFold2-Fast is predicting the complex of the designed binder and the target", assembling="computing the metrics",
+                    finished="finished")
+
+
+def new_job_id():
+    return time.strftime("j%Y%m%d_%H%M%S_") + os.urandom(2).hex()
+
+
+def require_key():
     if not os.environ.get(config.KEY_VAR):
-        sys.exit(f"the environment variable {config.KEY_VAR} (Biohub key) is not set; set it before the run so that no GPU time is spent without a validator")
-    data_dir = Path(a.data_dir).resolve()
-    job_dir = data_dir / "jobs" / a.job_id
+        raise JobError(f"the environment variable {config.KEY_VAR} (Biohub key) is not set; set it before the run so that no GPU time is spent without a validator")
+
+
+def create_job(data_dir, job_id, display_name, upload_bytes, targets, hotspots, length_range, seeds, title=None, rationale=None, rerun_of=None):
+    """Check the inputs and write the job folder with status "queued". Nothing heavy runs here (a few milliseconds to a second for a large file).
+    targets: ['A:17-131', ...]; hotspots: ['A:56:CG,OH', ...] (the strings of the command line); length_range: '50-120'; seeds: [101, ...].
+    Raises InputProblem (nothing is left on disk) when the inputs cannot be used. Returns the job record."""
+    data_dir = Path(data_dir).resolve()
+    job_dir = data_dir / "jobs" / job_id
+    if not JOB_ID.fullmatch(job_id):
+        raise InputProblem("the job id may contain only letters, digits and underscores (at most 60)")
     if job_dir.exists():
-        sys.exit(f"{job_dir} exists; not overwriting")
+        raise InputProblem(f"a job called {job_id} already exists")
+    if not seeds or len(set(seeds)) != len(seeds) or any(not isinstance(x, int) or isinstance(x, bool) or not 0 <= x < 2**31 for x in seeds):
+        raise InputProblem("give at least one seed; seeds must be different whole numbers from 0 to 2147483647")
+    if b"\x00" in upload_bytes:
+        raise InputProblem("this does not look like a text file (PDB or mmCIF)")
+    text = upload_bytes.decode("utf-8", errors="replace")
+    shown = re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(display_name or "upload"))[:100] or "upload"
+    stored = "upload.cif" if "_atom_site." in text else "upload.pdb"   # the user's file name is shown, never used as a path
     try:
-        targets = []
-        for t in a.target:
+        tg = []
+        for t in targets:
             c, _, rng = t.partition(":")
             if not c or not rng:
                 raise spec.SpecError(f"cannot read the target {t!r}; write chain:first-last, for example A:17-131")
-            targets.append((c, rng))
-        hotspots = [parse_hotspot_arg(h) for h in a.hotspot]
-        length_range = spec.parse_length_range(a.binder_length)
-        upload = Path(a.upload)
+            tg.append((c, rng))
+        hs = [parse_hotspot_arg(x) for x in hotspots]
+        lr = spec.parse_length_range(length_range)
         (job_dir / "inputs").mkdir(parents=True)
-        shutil.copyfile(upload, job_dir / "inputs" / upload.name)
-        cif, table, yaml_text, model_hot, warnings, target_chains = prepare(upload.read_text(errors="replace"), targets, hotspots, length_range, a.job_id,
-                                                                            str(job_dir / "inputs" / "target_clean.cif"))
+        (job_dir / "inputs" / stored).write_bytes(upload_bytes)
+        cif, table, yaml_text, model_hot, warnings, target_chains = prepare(text, tg, hs, lr, job_id, str(job_dir / "inputs" / "target_clean.cif"))
     except (structure.StructureError, spec.SpecError) as e:
         shutil.rmtree(job_dir, ignore_errors=True)
-        sys.exit(f"problem with the input: {e}")
+        raise InputProblem(str(e)) from None
+    except BaseException:
+        shutil.rmtree(job_dir, ignore_errors=True)
+        raise
     (job_dir / "inputs" / "target_clean.cif").write_text(cif)
     (job_dir / "spec.yaml").write_text(yaml_text)
-    for w in warnings:
-        say("warning: " + w)
     date = datetime.date.today().isoformat()
-    job = dict(format_version=1, id=a.job_id, kind="local", status="running", created=now(), finished=None, target=a.job_id + "_target",
-               variant="recipe", title=a.title or f"{upload.name}: {', '.join(f'{c} {r}' for c, r in targets)}", recipe=dict(config.RECIPE, hotspots="typed by the user (atoms listed in inputs)"),
-               inputs=dict(binder_length_range=f"{length_range[0]}-{length_range[1]}", target_chains=[dict(id=c, residues=n) for c, n in target_chains],
+    job = dict(format_version=1, id=job_id, kind="local", status="queued", created=now(), started=None, finished=None, target=job_id + "_target", variant="recipe",
+               title=title or f"{shown}: {', '.join(f'{c} {r}' for c, r in tg)}", recipe=dict(config.RECIPE, hotspots="typed by the user (atoms listed in inputs)"),
+               inputs=dict(binder_length_range=f"{lr[0]}-{lr[1]}", target_chains=[dict(id=c, residues=n) for c, n in target_chains],
                            hotspots=[], hotspot_atoms=sum(len(x[2]) for x in model_hot), hotspots_typed=[dict(chain=c, res_id=n, atoms=at) for c, n, at in model_hot],
-                           upload=dict(file=upload.name, sha256=sha256(upload)), input_file_sha256=sha256(job_dir / "inputs" / "target_clean.cif"), seeds=a.seed, designs_per_call=1,
-                           target_numbering=table, warnings=warnings),
+                           upload=dict(file=shown, stored=f"inputs/{stored}", sha256=hashlib.sha256(upload_bytes).hexdigest()),
+                           input_file_sha256=sha256(job_dir / "inputs" / "target_clean.cif"), seeds=list(seeds), designs_per_call=1, target_numbering=table, warnings=warnings),
                settings=config.SETTINGS, versions=dict(config.VERSIONS_DESIGN, validator=f"ESMFold2-Fast through the Biohub API, model name {config.FOLD_MODEL}, run {date}; "
                                                        "one prediction per design, target and binder sequences as one complex, no MSA, no template"),
-               designs=[], failed_calls=[], rationale=a.rationale, demo_note="Run on this machine from an uploaded structure.")
+               designs=[], failed_calls=[], rationale=rationale, rerun_of=rerun_of, message=None, progress=None,
+               demo_note="Run on this machine from an uploaded structure.")
+    # the inputs exactly as given, so that the job can be run again (rerun_job)
+    jdump(job_dir / "request.json", dict(display_name=shown, stored=stored, targets=list(targets), hotspots=list(hotspots), binder_length=length_range, seeds=list(seeds),
+                                         title=title, rationale=rationale))
     jdump(job_dir / "job.json", job)
+    return job
+
+
+def rerun_job(data_dir, old_id, new_id):
+    """A new job with the inputs of an existing one (for example one that was interrupted). The old job is not touched."""
+    data_dir = Path(data_dir).resolve()
+    old = data_dir / "jobs" / old_id
+    if not JOB_ID.fullmatch(old_id) or not (old / "request.json").exists():
+        raise InputProblem(f"no job {old_id} with saved inputs")
+    r = json.loads((old / "request.json").read_text())
+    return create_job(data_dir, new_id, r["display_name"], (old / "inputs" / r["stored"]).read_bytes(), r["targets"], r["hotspots"], r["binder_length"], r["seeds"],
+                      title=r.get("title"), rationale=r.get("rationale"), rerun_of=old_id)
+
+
+def execute_job(data_dir, job_id):
+    """Run a job that create_job() wrote (status "queued"): one design per seed, each validated and assembled. job.json is rewritten at every stage
+    (status, progress, finished designs), always as a whole file in one step, so that a reader never sees half a file. Returns the final status."""
+    data_dir = Path(data_dir).resolve()
+    job_dir = data_dir / "jobs" / job_id
+    job = json.loads((job_dir / "job.json").read_text())
+    if job["status"] != "queued":
+        raise JobError(f"job {job_id} has status {job['status']!r}; only a queued job can be run")
+    request = json.loads((job_dir / "request.json").read_text())
+    seeds, hotspots_given = job["inputs"]["seeds"], bool(request["hotspots"])
+    # pid and process group are written so that a restarted service can find and stop a runner that outlived it
+    job.update(status="running", started=now(), runner=dict(pid=os.getpid(), pgid=os.getpgid(0)))
+
+    def set_progress(stage, k=None):
+        job["progress"] = dict(stage=stage, label=STAGE_LABELS[stage], seed=None if k is None else seeds[k], seed_index=None if k is None else k + 1, seeds_total=len(seeds),
+                               stage_started=now(), updated=now())
+        jdump(job_dir / "job.json", job)
+
+    set_progress("preparing")
     designs, failed = [], []
     t0 = time.time()
     try:
-        for seed in a.seed:
-            d, f = run_one_seed(job_dir, a.job_id, seed, str(job_dir / "spec.yaml"), bool(hotspots))
+        require_key()
+        for k, seed in enumerate(seeds):
+            d, f = run_one_seed(job_dir, job_id, seed, str(job_dir / "spec.yaml"), hotspots_given, progress=lambda stage, k=k: set_progress(stage, k))
             if d:
                 designs.append(d)
                 job["inputs"]["hotspots"] = json.loads((job_dir / "work" / d["id"] / "design_info.json").read_text())["hotspots"]
@@ -259,16 +324,51 @@ def main(argv=None):
                 failed.append(f)
             job.update(designs=designs, failed_calls=failed)
             jdump(job_dir / "job.json", job)
-    except JobError as e:
-        job.update(status="failed", finished=now(), error=str(e))
+        job.update(status="done", finished=now(), timings=dict(total_s=round(time.time() - t0, 1)))
+        job["progress"] = dict(stage="finished", label=STAGE_LABELS["finished"], seed=None, seed_index=None, seeds_total=len(seeds), stage_started=now(), updated=now())
         jdump(job_dir / "job.json", job)
-        sys.exit(f"job failed: {e}")
-    job.update(status="done", finished=now(), timings=dict(total_s=round(time.time() - t0, 1)))
-    jdump(job_dir / "job.json", job)
-    if designs:
-        write_designs_tsv(data_dir, job_dir, designs)
+        if designs:
+            write_designs_tsv(data_dir, job_dir, designs)
+    except JobError as e:
+        job.update(status="failed", finished=now(), message=str(e))
+        jdump(job_dir / "job.json", job)
+    except Exception as e:  # a bug: say so in the job and in the log, do not leave the job "running"
+        import traceback
+        traceback.print_exc()
+        job.update(status="failed", finished=now(), message=f"unexpected error in the job runner ({type(e).__name__}: {e}); see logs/job.log")
+        jdump(job_dir / "job.json", job)
     local_index.write_index(data_dir)
-    say(f"done: {len(designs)} designs, {len(failed)} failed calls, {job['timings']['total_s']} s -> {job_dir}")
+    if job["status"] == "done":
+        say(f"done: {len(designs)} designs, {len(failed)} failed calls, {job['timings']['total_s']} s -> {job_dir}")
+    else:
+        say(f"job failed: {job['message']}")
+    return job["status"]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--job-id", required=True)
+    ap.add_argument("--execute-only", action="store_true", help="run the already created (queued) job of that id; the other options are not used (the local service does this)")
+    ap.add_argument("--upload")
+    ap.add_argument("--target", action="append", metavar="CHAIN:FIRST-LAST")
+    ap.add_argument("--binder-length", metavar="LOW-HIGH")
+    ap.add_argument("--hotspot", action="append", default=[], metavar="CHAIN:RESIDUE:ATOMS")
+    ap.add_argument("--seed", action="append", type=int)
+    ap.add_argument("--title", default=None)
+    ap.add_argument("--rationale", default=None)
+    a = ap.parse_args(argv)
+    if not a.execute_only:
+        missing = [n for n, v in (("--upload", a.upload), ("--target", a.target), ("--binder-length", a.binder_length), ("--seed", a.seed)) if not v]
+        if missing:
+            ap.error("required: " + ", ".join(missing))
+        try:
+            require_key()
+            upload = Path(a.upload)
+            create_job(a.data_dir, a.job_id, upload.name, upload.read_bytes(), a.target, a.hotspot, a.binder_length, a.seed, title=a.title, rationale=a.rationale)
+        except (JobError, InputProblem) as e:
+            sys.exit(f"problem with the input: {e}")
+    sys.exit(0 if execute_job(a.data_dir, a.job_id) == "done" else 1)
 
 
 if __name__ == "__main__":

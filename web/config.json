@@ -1,5 +1,7 @@
 {
   "backend": "static",
   "dataRoot": "../data/demo",
-  "help": "help/help.json"
+  "help": "help/help.json",
+  "learn": "learn/learn.json",
+  "tutorial": "tutorial/tutorial.json"
 }

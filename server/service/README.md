@@ -1,0 +1,47 @@
+# server/service/: the local service
+
+Slice 2 of build step M4 (`docs/app-design.md` sections 4 and 13). A small web API over the job runner (`server/jobs/run_job.py`) and a one-at-a-time worker. It is the local app: it listens on this machine only (127.0.0.1), has no login, and uses the Biohub key of the person who starts it.
+
+| File | What |
+| --- | --- |
+| `app.py` | the API (FastAPI); routes are listed in its docstring |
+| `worker.py` | the queue and the worker (standard library only); the restart rule |
+| `serve.py` | starts the service with uvicorn |
+
+## Start
+
+From the repository folder, with the Biohub key in the environment variable named in `server/jobs/config.py` (`KEY_VAR`) and the Python of `esm-env` (it has FastAPI, uvicorn and python-multipart; nothing else is needed):
+
+```
+/home/brandani/anaconda3/envs/esm-env/bin/python -I server/service/serve.py [--port 8765] [--data-dir DIR]
+```
+
+The data folder (`config.DATA_DIR`, default `<RFD4 tools>/runs/app_local/data`) has the layout of `data/demo`: `index.json`, `metrics.json`, `jobs/<id>/...`. The service serves it as files under `/data/`, so the page can read finished jobs the way it reads the demo. Stop the service with Ctrl-C.
+
+## What it does with a job
+
+1. `POST /api/jobs` (upload + choices). The inputs are checked at once with the same code as the command line (`run_job.create_job`); a problem comes back as a plain sentence (422) and nothing is written. Otherwise the job folder is written with status `queued`.
+2. The worker takes the oldest queued job and starts `run_job.py --execute-only` as a separate process in its own process group. One job at a time; each job makes one design per seed.
+3. The runner keeps `job.json` up to date: `status`, `progress` (stage, plain-language label, seed k of n, when the stage started), the designs finished so far. The page reads it with `GET /api/jobs/{id}`; the runner's own messages are in `GET /api/jobs/{id}/log`.
+4. When the runner ends, the data folder's `index.json` is refreshed (finished jobs only).
+
+Statuses: `queued`, `running`, `done`, `failed` (with `message`), `interrupted` (with `message`).
+
+## Restart rule
+
+Decided with the operator on 2026-12-10: **when the service starts, or is stopped, a job that is running or waiting is stopped and marked `interrupted`, with a message that it did not finish and that the same inputs can be run again** (`POST /api/jobs/{id}/rerun` makes a new job with the saved inputs). Designs finished before the stop are kept in the job. Nothing starts again by itself, so a restart never spends GPU time or Biohub calls on a job nobody asked for after it.
+
+A runner process that outlived the service (for example after the service was killed with `kill -9`) is found through the process number saved in `job.json`, checked to be this job's runner (the command line must name `run_job.py` and the job id, because the number may belong to something else after a reboot), and stopped together with the design model it started. A runner started by hand from a shell is stopped alone, not its shell's group.
+
+## Not in this slice (slice 4)
+
+Stopping a job on request, limits (size of the queue, sequence lengths, number of designs), a reply to a job that sits in the queue for a long time. The upload size limit (`APP_MAX_UPLOAD_MB`, default 20) is the only limit now.
+
+## Tests
+
+```
+python3 -I tests/test_worker.py                                              # queue, crash, restart rule, stopping a job with its children (stand-in runner)
+/home/brandani/anaconda3/envs/esm-env/bin/python -I tests/test_service.py    # the API with the same stand-in runner
+```
+
+The real runner, GPU and Biohub were tested by hand; see `docs/logbook/2026-12-10_local-service.md`.

@@ -58,3 +58,5 @@ Date, machine, retroactive or live.
 | 2026-12-09 | [M4 slice 1: a design from any uploaded target, validated, as a job folder in the format of the demo data; the numbering trap; equality with the demo for 28 designs; PD-L1 and the three-chain TNF-alpha run](2026-12-09_job-runner-step1.md) |
 | 2026-12-09 | [Which atoms of a chosen residue should be flagged as hotspots: what the sources say, four measurements, a discrepancy found](2026-12-09_hotspot-atoms.md) |
 | 2026-12-09 | [Reference distributions of the ESMFold2 metrics for experimentally tested binders, non-binders and shuffled sequences: code test, results](2026-12-09_benchmark-reference.md) |
+| 2026-12-10 | [M4 slice 2: the local service, the one-at-a-time worker, progress and the restart rule; real runs, hard-kill test, mutation checks](2026-12-10_local-service.md) |
+| 2026-12-10 | [Learn and Tutorial as two separate pages: chapter files, builder, page code, first chapter of each drafted; what is and is not checked](2026-12-10_learn-tutorial-pages.md) |

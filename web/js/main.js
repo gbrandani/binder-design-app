@@ -1,13 +1,14 @@
-// Router and start-up. Routes (hash): #/targets, #/new, #/jobs, #/job/<id>, #/job/<id>/<design>, #/learn[/<metric>], #/help[/<note>][?q=<question>]
+// Router and start-up. Routes (hash): #/targets, #/new, #/jobs, #/job/<id>, #/job/<id>/<design>, #/tutorial[/<step>], #/learn[/<chapter or metric>], #/help[/<note>][?q=<question>]
 import { h } from "./util.js";
 import { makeBackend } from "./backend.js";
 import { hideTip } from "./plots.js";
-import { targetsPage, jobsPage, newJobPage, learnPage } from "./pages.js";
+import { targetsPage, jobsPage, newJobPage } from "./pages.js";
+import { learnPage, tutorialPage } from "./learn.js";
 import { jobPage, designPage } from "./results.js";
 import { helpPage } from "./help.js";
 import { releaseDetachedViewers } from "./viewer.js";
 
-const NAV = [["targets", "Targets"], ["new", "New job"], ["jobs", "Jobs"], ["learn", "Learn"], ["help", "Help"]];
+const NAV = [["targets", "Targets"], ["new", "New job"], ["jobs", "Jobs"], ["tutorial", "Tutorial"], ["learn", "Learn"], ["help", "Help"]];
 let app = null, token = 0;
 
 function parseHash() {
@@ -36,7 +37,8 @@ async function route() {
     else if (top === "jobs") page = await jobsPage(app);
     else if (top === "job" && parts[1] && parts[2]) page = await designPage(app, parts[1], parts[2]);
     else if (top === "job" && parts[1]) page = await jobPage(app, parts[1]);
-    else if (top === "learn") page = await learnPage(app);
+    else if (top === "tutorial") page = await tutorialPage(app, parts[1]);
+    else if (top === "learn") page = await learnPage(app, parts[1]);
     else if (top === "help") page = await helpPage(app, parts[1], query);
     else page = h("div", {}, h("h1", {}, "Page not found"), h("p", {}, h("a", { href: "#/targets" }, "Go to the targets")));
     if (my !== token) return;
@@ -44,7 +46,8 @@ async function route() {
     releaseDetachedViewers(); // the viewer of the page that was just replaced
     document.title = (page.querySelector("h1") ? page.querySelector("h1").textContent + " · " : "") + "Binder design (demo)";
     page.dispatchEvent(new Event("mounted"));
-    if (top === "learn" && parts[1]) { const el = document.getElementById("metric-" + parts[1]); if (el) el.scrollIntoView(); } else window.scrollTo(0, 0);
+    const metricEl = top === "learn" && parts[1] ? document.getElementById("metric-" + parts[1]) : null;
+    if (metricEl) metricEl.scrollIntoView(); else window.scrollTo(0, 0);
   } catch (e) {
     if (my !== token) return;
     console.error(e);
