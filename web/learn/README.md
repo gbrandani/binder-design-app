@@ -1,9 +1,9 @@
 # web/learn/ and web/tutorial/: the Learn and Tutorial pages
 
-Two separate pages (decided with the operator on 2026-12-10; they may be merged later, after both have been used):
+Two separate pages (decided with the operator on 2026-12-10; they may be merged later, after both have been used). Each is **one page** with a contents list at the left (operator, 2026-12-11):
 
 - **Tutorial** (`web/tutorial/steps/*.md`): one worked example from the first choice to the last number. Each step says what you do in the app and what to look at, and points to the Learn chapter that gives the model's side of the step.
-- **Learn** (`web/learn/chapters/*.md`): how the method works and how the model was trained, one chapter per step of the Tutorial plus the reading of the numbers. The chapter "Opening the box" (the training task, the networks, the shared latent space, the comparison with ESM3) is the main lesson on training; the Tutorial step "Before you press Generate" is the pause where the reader is sent to it.
+- **Learn** (`web/learn/chapters/*.md`): how the method works and how the model was trained, one chapter per step of the Tutorial plus the reading of the numbers. The chapters follow the story of one design (operator, 2026-12-11): the problem; how a model can learn to design; opening the box (the training task, the autoencoder and the shared latent space, attention, the comparison with ESM3; the main lesson on training, where the Tutorial step "Before you press Generate" sends the reader); what you give it (the target, the hotspots, the length); running it; the second model; whether its numbers can be trusted (the reference data set); reading the numbers; what goes wrong.
 
 The files are the source. `python3 server/tools/build_pages.py` builds `web/learn/learn.json` and `web/tutorial/tutorial.json` from them (do not edit those; commit them with the files). The page code is `web/js/learn.js`; the small Markdown it understands is in `web/js/markdown.js`.
 
@@ -24,7 +24,7 @@ builtin: metrics               (Learn only, optional; the page's own code adds c
 body
 ```
 
-Body: paragraphs; `## ` and `### ` headings; `- ` lists; `1. ` numbered lists; `> ` a call-out box: if the first words are `**Principle.**`, `**Try it.**` or `**For your target.**` the box is labelled (the last one has its own colour), otherwise it is a plain call-out; a table (a header line, a `|---|---|` line, then rows, each line starting and ending with `|`); `**bold**`, `` `code` ``; `[text](#/examples)` links inside the app, `[text](https://...)` links outside, `[[learn:chapter-id]]`, `[[tutorial:step-id]]` and `[[help-note-id]]` links by id.
+Body: paragraphs; `## ` and `### ` headings; `- ` lists; `1. ` numbered lists; `> ` a call-out box: if the first words are `**Principle.**`, `**Try it.**` or `**For your target.**` the box is labelled (the last one has its own colour), otherwise it is a plain call-out; a table (a header line, a `|---|---|` line, then rows, each line starting and ending with `|`); `**bold**`, `` `code` ``; `[text](#/examples)` links inside the app, `[text](https://...)` links outside, `[[learn:chapter-id]]`, `[[tutorial:step-id]]` and `[[help-note-id]]` links by id; a **figure** on a line of its own: `![alt text](learn/figures/name.svg "caption")` (the alt text and the caption are required, the file must exist under `web/`; the builder checks it). The two figures are drawn by `server/tools/make_learn_figures.py` (`--check` compares the files with the drawing); they are our own schematics, with illustrative numbers that the figure and its caption say are illustrative. The table of the chapter `reference-data` is printed by `server/tools/make_reference_table.py` from `data/demo/reference.json`; `tests/test_learn_reference.py` compares the two.
 
 ## Status
 

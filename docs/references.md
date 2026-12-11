@@ -59,6 +59,20 @@ Client: `esm==3.4.1.post1` (`env/esmfold2-env-requirements.txt`); model identifi
 
 **R14. AtomWorks 3.0.4** (https://github.com/RosettaCommons/atomworks `[verified: package metadata]`; installed in the RFD4 environment, `env/rfd4-env-requirements.txt`). Used by RFD4 to read structures and to expand binder length ranges (`atomworks/ml/utils/expandable_segment.py`, function `realize_expandable_segments`, line 575 `[verified: file and line, 2026-12-09]`).
 
+## Background papers and data used by the Learn page (added 2026-12-11)
+
+**R15. Vaswani et al. 2017, Attention Is All You Need (the transformer).**
+Vaswani A., Shazeer N., Parmar N., Uszkoreit J., Jones L., Gomez A. N., Kaiser L., Polosukhin I. (2017). *Attention Is All You Need.* arXiv:1706.03762, https://arxiv.org/abs/1706.03762 (NeurIPS 2017) `[verified: the arXiv record found by search, 2026-12-11; the author list is from memory of the paper and is not shown on the pages]`. Cited for the idea of attention that the figure of the Learn page draws; the figure is our schematic, not a figure of the paper.
+
+**R16. Ho, Jain and Abbeel 2020, Denoising Diffusion Probabilistic Models.**
+Ho J., Jain A., Abbeel P. (2020). *Denoising Diffusion Probabilistic Models.* arXiv:2006.11239, https://arxiv.org/abs/2006.11239 (NeurIPS 2020) `[verified: the arXiv record found by search, 2026-12-11]`. Cited for the idea of learning to remove noise step by step.
+
+**R17. Lipman et al. 2023, Flow Matching for Generative Modeling.**
+Lipman Y., Chen R. T. Q., Ben-Hamu H., Nickel M., Le M. (2023). *Flow Matching for Generative Modeling.* arXiv:2210.02747, https://arxiv.org/abs/2210.02747 (ICLR 2023) `[verified: the arXiv record found by search, 2026-12-11; the venue is from memory]`. Cited for the idea of learning a velocity that carries noise to a sample. Whether RFD4-Proteina is trained exactly as in this paper is not claimed on the pages; what the page says about the model comes from R2.
+
+**R18. Meta-analysis of 3,766 experimentally characterised binders, and its data (the reference set of the benchmark).**
+*Predicting Experimental Success in De Novo Binder Design: A Meta-Analysis of 3,766 Experimentally Characterised Binders.* bioRxiv, DOI 10.1101/2025.08.14.670059 (a preprint). Data: Zenodo record 15722219, https://zenodo.org/records/15722219, published 2025-08-14, version 1.0.0, CC-BY-4.0 (file `final_dataset.csv`, SHA-256 in `logbook/2026-12-04_binder-benchmark-plan.md`) `[verified: the Zenodo record and the title of the preprint found by search, 2026-12-11; the author list was not confirmed, the plan calls the collection "Overath et al."]`. Our use: `logbook/2026-12-04_binder-benchmark-plan.md` and `logbook/2026-12-09_benchmark-reference.md`.
+
 ## Software environment (as installed 2026-12-02/03)
 
 Python 3.12.16, torch 2.14.1+cu126, numpy 2.5.5, atomworks 3.0.4, biotite 1.6.0 for RFD4 (full list: `env/rfd4-env-requirements.txt`); Python 3.11, jax 0.10.1, dm-haiku 0.0.17, colabdesign 1.1.1 for the AF2 check. Hardware: NVIDIA RTX 2080 SUPER 8192 MiB (Turing, compute capability 7.5), driver 580.178.04, Ubuntu 24.04.5 LTS, kernel 7.0.0-44-generic.

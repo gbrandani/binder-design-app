@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 import build_help  # noqa: E402  (read_references, resolve_refs)
 
 REPO = HERE.parents[1]
+WEB = REPO / "web"
 PAGES = {
     "learn": dict(src=REPO / "web" / "learn" / "chapters", out=REPO / "web" / "learn" / "learn.json", other="tutorial", link_key="tutorial", item="chapters"),
     "tutorial": dict(src=REPO / "web" / "tutorial" / "steps", out=REPO / "web" / "tutorial" / "tutorial.json", other="learn", link_key="learn", item="steps"),
@@ -87,6 +88,14 @@ def parse(path, section, problems, references):
         problems.append(f"{path.name}: an outline has no body (give it status draft when it has one)")
     if meta.get("status") in ("draft", "reviewed") and not body and not meta.get("builtin"):
         problems.append(f"{path.name}: status {meta['status']} but the body is empty")
+    # a figure is a block of its own: ![alt text](learn/figures/name.svg "caption"); the file must exist under web/ and the alt text and caption must be given
+    for blk in re.split(r"\n{2,}", body):
+        if blk.startswith("!["):
+            fm = re.match(r'^!\[([^\]]+)\]\(((?:learn|tutorial)/figures/[a-z0-9_-]+\.(?:svg|png))\s+"([^"]+)"\)$', blk.strip())
+            if not fm:
+                problems.append(f"{path.name}: a figure must be written ![alt text](learn/figures/name.svg \"caption\") on a line of its own: {blk[:60]!r}")
+            elif not (WEB / fm.group(2)).is_file():
+                problems.append(f"{path.name}: the figure file {fm.group(2)} does not exist under web/")
     lk = PAGES[section]["link_key"]
     links = [x.strip() for x in meta.get(lk, "").split(",") if x.strip()]
     refs = build_help.resolve_refs(path.name, [x.strip() for x in meta.get("refs", "").split(";") if x.strip()], references, problems)

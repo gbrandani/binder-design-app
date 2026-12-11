@@ -1,7 +1,7 @@
 ---
 id: training-data
-title: What the model was trained on
-order: 1
+title: How a model can learn to design
+order: 2
 summary: The collection of structures the model learned from, how an example becomes a question, and what that means for the target you choose.
 status: draft
 refs: R2
@@ -32,4 +32,4 @@ An example is not shown to the model whole. Each one is turned into a task by ch
 
 > **For your target.** Experimental structures deposited before 2024 were eligible for training, so a target deposited earlier may have been among the examples. The paper does not list which structures were used; the supplement points to dataset configuration files in the released code for that, and we have not looked there. We do not know whether the example target of the Tutorial, PD-L1 (PDB entry 5O45), was among them. Nothing in this chapter says how well a design for your target will work. For that, look at each design with the numbers in [[learn:metrics]].
 
-The Tutorial step for this chapter is [[tutorial:pick-a-target]]. The next chapter, [[learn:describing-structures]], is about how your target is handed to the model.
+The Tutorial step for this chapter is [[tutorial:pick-a-target]]. The next chapter, [[learn:opening-the-box]], looks inside the model: just enough to see what you are controlling.

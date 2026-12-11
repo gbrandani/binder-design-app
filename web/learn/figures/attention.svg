@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 345" width="760" height="345" role="img" aria-labelledby="t d">
+<title id="t">Attention: one building block takes a weighted mix of all the others</title>
+<desc id="d">Seven building blocks in a row. Block 4 is highlighted. Arcs from every block to block 4 have widths that follow illustrative weights that add up to 1.</desc>
+<rect width="760" height="345" fill="#ffffff"/>
+<text x="380.0" y="28" font-size="17.0" fill="#191919" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">Attention, in one picture</text>
+<text x="380.0" y="50" font-size="14.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">Block 4 asks: which other blocks matter for me?</text>
+<path d="M80 206 Q230.0 55.599999999999994 380 206" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+<text x="80" y="292" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">weight 0.04</text>
+<path d="M180 206 Q280.0 84.39999999999999 380 206" fill="none" stroke="#f47230" stroke-width="3.6" stroke-linecap="round" opacity="0.75"/>
+<text x="180" y="292" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">weight 0.08</text>
+<path d="M280 206 Q330.0 113.19999999999999 380 206" fill="none" stroke="#f47230" stroke-width="9.3" stroke-linecap="round" opacity="0.75"/>
+<text x="280" y="292" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">weight 0.30</text>
+<path d="M480 206 Q430.0 113.19999999999999 380 206" fill="none" stroke="#f47230" stroke-width="8.8" stroke-linecap="round" opacity="0.75"/>
+<text x="480" y="292" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">weight 0.28</text>
+<path d="M580 206 Q480.0 84.39999999999999 380 206" fill="none" stroke="#f47230" stroke-width="5.1" stroke-linecap="round" opacity="0.75"/>
+<text x="580" y="292" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">weight 0.14</text>
+<path d="M680 206 Q530.0 55.599999999999994 380 206" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+<text x="680" y="292" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">weight 0.04</text>
+<text x="380" y="292" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">weight 0.12</text>
+<circle cx="80" cy="230" r="22" fill="#257de0" opacity="0.85"/>
+<text x="80" y="235" font-size="15.0" fill="#ffffff" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">1</text>
+<text x="80" y="274" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">block</text>
+<circle cx="180" cy="230" r="22" fill="#257de0" opacity="0.85"/>
+<text x="180" y="235" font-size="15.0" fill="#ffffff" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">2</text>
+<text x="180" y="274" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">block</text>
+<circle cx="280" cy="230" r="22" fill="#257de0" opacity="0.85"/>
+<text x="280" y="235" font-size="15.0" fill="#ffffff" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">3</text>
+<text x="280" y="274" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">block</text>
+<circle cx="380" cy="230" r="22" fill="#f47230" opacity="1.0"/>
+<text x="380" y="235" font-size="15.0" fill="#ffffff" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">4</text>
+<text x="380" y="274" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">block</text>
+<circle cx="480" cy="230" r="22" fill="#257de0" opacity="0.85"/>
+<text x="480" y="235" font-size="15.0" fill="#ffffff" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">5</text>
+<text x="480" y="274" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">block</text>
+<circle cx="580" cy="230" r="22" fill="#257de0" opacity="0.85"/>
+<text x="580" y="235" font-size="15.0" fill="#ffffff" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">6</text>
+<text x="580" y="274" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">block</text>
+<circle cx="680" cy="230" r="22" fill="#257de0" opacity="0.85"/>
+<text x="680" y="235" font-size="15.0" fill="#ffffff" text-anchor="middle" font-weight="bold"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">7</text>
+<text x="680" y="274" font-size="12.0" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">block</text>
+<text x="380.0" y="328" font-size="12.5" fill="#666666" text-anchor="middle" font-weight="normal"  font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">The weights add up to 1; a thick arc means a large weight. The numbers are illustrative, not taken from the model.</text>
+</svg>

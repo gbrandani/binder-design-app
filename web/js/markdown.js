@@ -1,6 +1,6 @@
 // The small part of Markdown the help notes and the Learn and Tutorial chapters use: paragraphs, "## " and "### " headings, "- " lists, "1. " numbered lists,
 // "> " call-out boxes (a first word in bold, "Principle", "For your target" or "Try it", gives the box its kind), "| a | b |" tables (second line "| --- | --- |"), **bold**, `code`, [[note-id]] links to help notes, [[learn:id]] and [[tutorial:id]] links to chapters and steps,
-// [text](https://...) and [text](#/page) links. Built with text nodes only (see h() in util.js): a text can never inject markup.
+// [text](https://...) and [text](#/page) links, and figures on a line of their own: ![alt text](learn/figures/name.svg "caption"). Built with text nodes only (see h() in util.js): a text can never inject markup.
 import { h } from "./util.js";
 
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[\[[^\]]+\]\]|\[[^\]]+\]\((?:https?:\/\/|#)[^)\s]*\))/;
@@ -34,6 +34,11 @@ export function renderMarkdown(md, titleOf, { shift = 0, idPrefix = null } = {})
       const attrs = {};
       if (idPrefix !== null) { let id = idPrefix + slug(head[2]), k = 2; while (used.has(id)) id = `${idPrefix}${slug(head[2])}-${k++}`; used.add(id); attrs.id = id; }
       out.push(h(`h${head[1].length + shift}`, attrs, ...inline(head[2], titleOf)));
+    }
+    else if (lines.length === 1 && /^!\[[^\]]+\]\((?:learn|tutorial)\/figures\/[a-z0-9_-]+\.(?:svg|png)\s+"[^"]+"\)$/.test(lines[0])) {
+      // a figure: ![alt text](learn/figures/name.svg "caption"); only files of the figures folders of the page are allowed
+      const f = lines[0].match(/^!\[([^\]]+)\]\(([^\s]+)\s+"([^"]+)"\)$/);
+      out.push(h("figure", { class: "figure" }, h("img", { src: f[2], alt: f[1] }), h("figcaption", {}, ...inline(f[3], titleOf))));
     }
     else if (lines.every((l) => l.startsWith("- "))) out.push(h("ul", {}, ...lines.map((l) => h("li", {}, ...inline(l.slice(2), titleOf)))));
     else if (lines.every((l) => /^\d+\. /.test(l))) out.push(h("ol", {}, ...lines.map((l) => h("li", {}, ...inline(l.replace(/^\d+\. /, ""), titleOf)))));

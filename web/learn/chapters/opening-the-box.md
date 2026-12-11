@@ -1,10 +1,10 @@
 ---
 id: opening-the-box
 title: Opening the box
-order: 5
-summary: What the model was asked to do while it learned, the two networks inside it, what the shared latent space is, and how all this compares with ESM3.
+order: 3
+summary: What the model was asked to do while it learned, how an autoencoder gives every building block one shared description, how the design network works in that space, and how all this compares with ESM3.
 status: draft
-refs: R2
+refs: R2; R15
 tutorial: before-generate
 ---
 You have chosen a target, hotspots and a length. Before you press Generate, a question: what is the thing that will produce your binder? Not a recipe of rules about binders, and not a search through a library of known proteins. It is a model that learned, from a very large number of examples, to fill in what was left out. This chapter opens the box.
@@ -14,7 +14,8 @@ You have chosen a target, hotspots and a length. Before you press Generate, a qu
 ## In short
 
 - **The task.** In training, some parts of an example are shown to the model and the rest is hidden. The model learns to restore the hidden part.
-- **Two networks.** An autoencoder, trained first and then frozen, turns every building block into a compact description. A second network, trained on those descriptions, generates new ones.
+- **Two stages.** An autoencoder, trained first and then frozen, turns every building block into a compact description (a point and 32 numbers). A second network, trained on those descriptions, generates new ones, starting from noise.
+- **Attention.** Inside the second network, every building block weighs all the others and takes a weighted mix of what they hold.
 - **One space.** Amino acids, nucleotides and sugars are described by the same kind of object, so one network can work on all of them.
 - **Compared with ESM3.** The idea of hidden and revealed parts is shared with ESM3. What is hidden, how structure is represented and how generation works differ (table at the end).
 
@@ -39,30 +40,42 @@ The rows are our shortening of the paper's table, which has more tasks. Two poin
 
 When you ask for a binder, you pose the last row of the table. That is what [[learn:training-data]] said, and it is why the hotspots of [[learn:hotspots-in-training]] look the way they do.
 
-## Two networks
+## Two stages: first a shared language, then the design
 
-The model is built of two separately trained networks.
+Two networks are trained one after the other, and the figure shows how they fit together. In the first stage an **autoencoder** learns to describe every building block in the same compact way. In the second stage a **design network** learns to make new descriptions, step by step, starting from noise. When the design network has finished, the first one is used again, in reverse, to turn the descriptions back into atoms.
 
-### 1. The autoencoder, trained first, then frozen
+![The two stages: an autoencoder that describes each building block as a point and 32 numbers, and a design network that starts from noise and moves the points step by step. A frozen decoder turns the result into atoms and a sequence.](learn/figures/denoising.svg "The two stages of the model. Stage 1 is trained first and then frozen. In stage 2 the design network works on points and numbers; the decoder of stage 1 turns the result into atoms and a sequence. Our schematic of what the preprint describes (R2); the positions of the dots and the steps 0, 20, 40 and 60 are illustrative.")
 
-Atoms are many, and their numbers are of little use to a network if given one by one. So the authors first trained an **autoencoder**: a pair of networks, an encoder and a decoder, trained so that the decoder can rebuild what the encoder compressed. The encoder turns every building block (an amino acid, a nucleotide, a sugar) into two things:
+### Stage 1: the autoencoder, trained first, then frozen
+
+Proteins are built from amino acids that differ in size and shape, and the model also handles nucleotides and sugars. A network is easier to build if every building block is described in the same way, whatever it is. We read this as the reason for the autoencoder (the paper's reasons are in the supplement; we have not checked that it states this one).
+
+An **autoencoder** is a pair of networks, an encoder and a decoder, trained so that the decoder can rebuild what the encoder compressed. The encoder turns every building block (an amino acid, a nucleotide, a sugar) into two things:
 
 - one **anchor point**, whose position says where the block is (the alpha carbon for an amino acid);
 - a list of **32 numbers**, called the **latent vector**, which describes the identity of the block and how its atoms are arranged locally.
 
-The decoder takes anchors and latent vectors and gives back all the atoms and the identity of each residue.
+The decoder takes anchors and latent vectors and gives back all the atoms and the identity of each residue. Together, the anchors and latent vectors are a **latent space**: a space of compact descriptions in which every building block, of any kind, is one point with 32 numbers attached.
 
 The autoencoder was trained from scratch, first and alone (about 4,000 graphics-card hours on the type of card the authors used). It was then kept **frozen**: it does not change while the second network is trained. A further training step made the decoder favour physically plausible structures, using an energy term from the Rosetta software; the authors report that this reduced severe bond-angle deviations by 62%, compared with fine-tuning on reconstruction alone.
 
 What do the 32 numbers mean? They are a description the autoencoder learned, not a table of properties. We found no statement in the paper of what any single number stands for. There is evidence that distances in this space follow chemistry: for 44% of modified amino acids the nearest neighbour in the space is the unmodified amino acid they come from, and for 99% of RNA nucleotides it is the DNA nucleotide of the same kind.
 
-### 2. The flow network, which works in that space
+### Stage 2: the design network works in that space
 
-The second network is a **transformer**, the type of network behind modern language models, and it is trained to generate in the autoencoder's space. It does not generate atoms. It generates anchor points and latent vectors, and the frozen decoder turns them into atoms and sequence at the end.
+The second network does not draw atoms. It generates **anchor points and latent vectors**, and the frozen decoder turns them into atoms and sequence at the end. This is what "the denoising lives in the latent space" means: the part that is designed starts as random points with random 32-number vectors, and the design network moves the points and changes the numbers, step by step, until they describe a protein. The target is given and stays fixed. How the steps add up to a design is in [[learn:generation]]; here it is enough to know that the structure and the sequence are made together, because both are carried by the same points and numbers.
 
-Inside, it keeps two sets of numbers. A **single** representation holds one vector for every building block. A **pair** representation holds one for every pair of blocks, with distances, bonds and chain membership. The network has 14 layers; the pair information steers the attention in each, and the pair track is updated every other layer with triangle multiplicative updates, an operation the supplement takes from AlphaFold 2. The conditions of your problem (the coordinates that are given, the sequence, the hotspots) enter as inputs to these representations.
+### Inside the design network: attention
 
-At each step the network outputs how to move the anchors and change the latent vectors, a guess of the residue identity, and the correspondence of motif residues. The chapter [[learn:generation]] describes how these steps add up to a design.
+The second network is a **transformer**, the type of network behind modern language models (R15). Its central operation is **attention**, shown in the next figure.
+
+![Seven building blocks in a row. Block 4 is highlighted; arcs of different widths lead to it from all the others, with weights that add up to 1.](learn/figures/attention.svg "Attention. One building block (4) asks which of the others matter for it. It gets one weight for each block, the weights add up to 1, and it updates what it holds with a weighted mix of what the others hold. Every block does this at the same time. Our schematic of the idea; the numbers are illustrative.")
+
+Every building block holds a vector of numbers. In one attention operation, every block gets a weight for each of the other blocks, and updates its own vector with a mix of theirs, weighted accordingly. This happens for all blocks at once and is repeated layer after layer: the network has 14 layers. We read this as how information from the target reaches the blocks of the binder and the other way round, since the target's blocks are among the others; the paper does not describe it in these words.
+
+Inside, the network keeps two sets of numbers. A **single** representation holds one vector for every building block. A **pair** representation holds one for every pair of blocks, with distances, bonds and chain membership. The pair information steers the attention in each layer, and the pair track is updated every other layer with triangle multiplicative updates, an operation the supplement takes from AlphaFold 2. The conditions of your problem (the coordinates that are given, the sequence, the hotspots) enter as inputs to these representations.
+
+At each step the network outputs how to move the anchors and change the latent vectors, a guess of the residue identity, and the correspondence of motif residues.
 
 Training of this second network took far more effort than the first: about 16,000 graphics-card hours of pretraining and about 2,000 of fine-tuning. For comparison, generating one design on the graphics card of this app took 60 to 98 seconds in our pilot with PD-L1 (binders of 71 to 113 residues).
 
@@ -86,4 +99,4 @@ So the core of the picture holds: parts are given or hidden, the hidden parts ar
 
 > **For your target.** When you press Generate, nothing in the model looks up a known binder. The input is your problem sheet: the target, the hotspots and the length. The output is a new structure and sequence that the model produced from what it learned. This is also why the design has to be checked afterwards by something else: a model that generates a structure has no independent way of saying that it is right. [[learn:second-model]] explains that check.
 
-The Tutorial pauses at this point as the step [[tutorial:before-generate]]. The short answers are in [[how-it-works]] and [[needs-proteinmpnn]].
+The next chapter, [[learn:describing-structures]], starts with what you give the model: the target. The Tutorial pauses at this point as the step [[tutorial:before-generate]]. The short answers are in [[how-it-works]] and [[needs-proteinmpnn]].

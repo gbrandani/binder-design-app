@@ -1,7 +1,7 @@
 ---
 id: generation
 title: From noise to a binder
-order: 6
+order: 7
 summary: How a design is generated: starting from noise, about 60 steps with repeated passes, what the seed fixes, and which settings the app uses.
 status: draft
 refs: R1; R2
@@ -10,6 +10,8 @@ tutorial: generate
 How can a program that starts from nothing but random numbers end up with a protein? The answer is that it does not make the protein in one go. It starts from noise and cleans it up a little at a time, with the problem sheet of [[learn:opening-the-box]] in front of it.
 
 ## Removing noise, step by step
+
+The figure of [[learn:opening-the-box]] shows the idea: the points that describe the binder start as noise and are moved, step by step, to an arrangement that the frozen decoder turns into atoms and sequence. Here are the details.
 
 The model is a **flow-matching** model, a relative of the diffusion models used to generate images. The idea, in outline:
 

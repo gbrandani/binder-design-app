@@ -1,7 +1,7 @@
 ---
 id: describing-structures
 title: How a structure is described to the model
-order: 2
+order: 4
 summary: What the model is shown of your target: which atoms, and whether their positions are fixed in space or only their shape.
 status: draft
 refs: R1; R2

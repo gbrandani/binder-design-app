@@ -1,52 +1,24 @@
-// Learn (how the method works and how the model was trained): ONE page with all chapters and a contents list at the side (operator, 2026-12-10).
-// Tutorial (one worked example, step by step): one page per step. Two separate pages (operator, 2026-12-10).
+// Learn (how the method works and how the model was trained) and Tutorial (one worked example, step by step): each is ONE page with all its parts
+// and a contents list at the side (operator, 2026-12-10 for Learn, 2026-12-11 for the Tutorial). Two separate pages.
 // The texts are chapter files built by server/tools/build_pages.py into web/learn/learn.json and web/tutorial/tutorial.json (format: web/learn/README.md).
-// A link #/learn/<id> opens the Learn page at the element with that id: a chapter (its id), a section of a chapter (<chapter>--<heading>) or a metric (metric-<id> or the bare metric id).
+// A link #/learn/<id> or #/tutorial/<id> opens the page at the element with that id: a chapter or step (its id), a section of it (<id>--<heading>) or, in Learn, a metric (metric-<id> or the bare metric id).
 import { h } from "./util.js";
 import { renderMarkdown, slug } from "./markdown.js";
 import { metricLabel, SOURCE_NAME } from "./common.js";
 
 const refItem = (r) => h("li", {}, r.url ? h("a", { href: r.url, target: "_blank", rel: "noopener" }, `${r.id}: ${r.label}`) : `${r.id}: ${r.label}`);
 
-const SECTIONS = {
-  tutorial: { title: "Tutorial", other: "learn", otherTitle: "Learn", unit: "Step", otherUnit: "chapter",
-    lead: "One worked example from the first choice to the last number: a binder designed for PD-L1. Each step says what you do in the app and what to look at. The reasons behind the choices are in the chapters of the Learn page that each step points to." },
+const DOCS = {
+  learn: { title: "Learn", other: "tutorial", otherTitle: "Tutorial", linkLead: "Used in the Tutorial: ", unit: "chapter",
+    lead: "How the method works and how the model was trained, in the order in which the ideas build on one another. The list on the left jumps to a chapter or a section; to find a word, use the search of your browser (Ctrl+F), because everything is on this one page. The Tutorial applies the same ideas to one example." },
+  tutorial: { title: "Tutorial", other: "learn", otherTitle: "Learn", linkLead: "The model's side of this step, on the Learn page: ", unit: "step",
+    lead: "One worked example from the first choice to the last number: a binder designed for PD-L1. Each step says what you do in the app and what to look at. The list on the left jumps to a step or a section; to find a word, use the search of your browser (Ctrl+F). The reasons behind the choices are in the chapters of the Learn page that each step points to." },
 };
 
 async function load(app, section) { return (await app.backend.pages(section))[section === "learn" ? "chapters" : "steps"]; }
 
-function listPage(section, items, other) {
-  const S = SECTIONS[section];
-  const otherTitle = (id) => (other.find((x) => x.id === id) || {}).title || id;
-  return h("div", { class: "course" },
-    h("h1", {}, S.title),
-    h("p", { class: "lead" }, S.lead),
-    h("p", {}, h("a", { href: `#/${S.other}` }, `Go to the ${S.otherTitle} page`)),
-    h("ol", { class: "course-list" }, ...items.map((c) => h("li", { class: "card" },
-      h("h2", {}, c.status === "outline" ? c.title : h("a", { href: `#/${section}/${c.id}` }, c.title)),
-      h("p", {}, c.summary),
-      ...(c.links.length ? [h("p", { class: "muted" }, "Explained in ", ...c.links.flatMap((l, k) => [...(k ? [", "] : []), h("a", { href: `#/${S.other}/${l}` }, otherTitle(l))]))] : [])))));
-}
-
 // the title of a chapter or step named in a [[learn:id]] or [[tutorial:id]] link
 const titleLookup = (lists) => (i) => { const m = i.match(/^(learn|tutorial):(.+)$/); return m ? ((lists[m[1]] || []).find((x) => x.id === m[2]) || {}).title : null; };
-
-function tutorialStepPage(items, learn, id) {
-  const S = SECTIONS.tutorial;
-  const k = items.findIndex((c) => c.id === id);
-  const c = items[k];
-  const otherTitle = (x) => (learn.find((o) => o.id === x) || {}).title || x;
-  const nav = (x, label) => x ? h("a", { class: "button", href: `#/tutorial/${x.id}` }, `${label}: ${x.title}`) : null;
-  return h("div", { class: "course-item" },
-    h("p", {}, h("a", { href: "#/tutorial" }, `← ${S.title}`)),
-    h("h1", {}, c.title),
-    h("p", { class: "muted" }, `${S.unit} ${k + 1} of ${items.length}`),
-    ...(c.status === "outline" ? [h("p", { class: "card" }, c.summary, " This step is announced but not written yet.")] : []),
-    ...(c.body ? [h("div", { class: "card course-body" }, ...renderMarkdown(c.body, titleLookup({ learn, tutorial: items })))] : []),
-    ...(c.links.length ? [h("p", {}, "The model's side of this step, on the Learn page: ", ...c.links.flatMap((l, i) => [...(i ? [", "] : []), h("a", { href: `#/learn/${l}` }, otherTitle(l))]))] : []),
-    ...(c.refs.length ? [h("h2", {}, "Sources"), h("ul", { class: "help-refs" }, ...c.refs.map(refItem))] : []),
-    h("p", { class: "course-nav" }, nav(items[k - 1], "Previous"), " ", nav(items[k + 1], "Next")));
-}
 
 // The metrics: what the page showed before the chapters existed, unchanged except that the headings are one level lower (chapter "metrics" of Learn).
 // Returns the sections (for the contents list) and the elements.
@@ -83,7 +55,7 @@ function metricsContent(app) {
   return { sections: sections.map(([id, title]) => ({ id: `metrics--${id}`, title })), node };
 }
 
-// ---------------------------------------------------------------- the Learn page: every chapter on one page, the contents at the side
+// ---------------------------------------------------------------- Learn and Tutorial: every part on one page, the contents at the side
 function sectionsOf(body, chapterId) {
   const out = [];
   const seen = new Set();
@@ -98,42 +70,45 @@ function sectionsOf(body, chapterId) {
   return out;
 }
 
-// Move the page to the element a link points to (a chapter, a section, a metric); with nothing named, to the top.
-export function scrollLearn(id) {
+// Move the page to the element a link points to (a chapter or step, a section, a metric); with nothing named, to the top.
+export function scrollDoc(id) {
   const el = id ? document.getElementById(id) || document.getElementById(`metric-${id}`) : null;
   if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
 }
 
-export async function learnPage(app, id) {
+async function documentPage(app, section) {
+  const D = DOCS[section];
   const [chapters, steps] = await Promise.all([load(app, "learn"), load(app, "tutorial")]);
+  const items = section === "learn" ? chapters : steps;
+  const others = section === "learn" ? steps : chapters;
   const title = titleLookup({ learn: chapters, tutorial: steps });
-  const stepTitle = (x) => (steps.find((o) => o.id === x) || {}).title || x;
-  const entries = chapters.map((c) => {
+  const otherTitle = (x) => (others.find((o) => o.id === x) || {}).title || x;
+  const entries = items.map((c) => {
     if (c.builtin === "metrics") { const m = metricsContent(app); return { c, sections: m.sections, node: m.node }; }
     return { c, sections: c.body ? sectionsOf(c.body, c.id) : [], node: c.body ? h("div", {}, ...renderMarkdown(c.body, title, { shift: 1, idPrefix: `${c.id}--` })) : null };
   });
-  const toc = h("nav", { class: "learn-toc", "aria-label": "Contents of the Learn page" },
-    h("p", { class: "learn-toc-title" }, "Contents"),
+  const toc = h("nav", { class: "doc-toc", "aria-label": `Contents of the ${D.title} page` },
+    h("p", { class: "doc-toc-title" }, "Contents"),
     h("ol", {}, ...entries.map(({ c, sections }) => h("li", {},
-      h("a", { href: `#/learn/${c.id}`, "data-target": c.id }, c.title),
-      ...(sections.length ? [h("ol", {}, ...sections.map((x) => h("li", {}, h("a", { href: `#/learn/${x.id}`, "data-target": x.id }, x.title))))] : [])))));
-  const body = entries.map(({ c, node }, k) => h("article", { class: "learn-chapter", id: c.id },
+      h("a", { href: `#/${section}/${c.id}`, "data-target": c.id }, c.title),
+      ...(sections.length ? [h("ol", {}, ...sections.map((x) => h("li", {}, h("a", { href: `#/${section}/${x.id}`, "data-target": x.id }, x.title))))] : [])))));
+  const body = entries.map(({ c, node }, k) => h("article", { class: "doc-chapter", id: c.id },
     h("h2", {}, `${k + 1}. ${c.title}`),
-    ...(c.status === "outline" ? [h("p", { class: "card" }, c.summary, " This chapter is announced but not written yet.")] : []),
+    ...(c.status === "outline" ? [h("p", { class: "card" }, c.summary, ` This ${D.unit} is announced but not written yet.`)] : []),
     ...(node ? [h("div", { class: "course-body" }, node)] : []),
-    ...(c.links.length ? [h("p", { class: "muted" }, "Used in the Tutorial: ", ...c.links.flatMap((l, i) => [...(i ? [", "] : []), h("a", { href: `#/tutorial/${l}` }, stepTitle(l))]))] : []),
+    ...(c.links.length ? [h("p", { class: "muted" }, D.linkLead, ...c.links.flatMap((l, i) => [...(i ? [", "] : []), h("a", { href: `#/${D.other}/${l}` }, otherTitle(l))]))] : []),
     ...(c.refs.length ? [h("h3", { id: `${c.id}--sources` }, "Sources"), h("ul", { class: "help-refs" }, ...c.refs.map(refItem))] : [])));
-  const page = h("div", { class: "learn-page" },
+  const page = h("div", { class: "doc-page", "data-section": section },
     toc,
-    h("div", { class: "learn-main" },
-      h("h1", {}, "Learn"),
-      h("p", { class: "lead" }, "How the method works and how the model was trained, in the order in which the ideas build on one another. The list on the left jumps to a chapter or a section; to find a word, use the search of your browser (Ctrl+F), because everything is on this one page. The Tutorial applies the same ideas to one example."),
-      h("p", {}, h("a", { href: "#/tutorial" }, "Go to the Tutorial")),
+    h("div", { class: "doc-main" },
+      h("h1", {}, D.title),
+      h("p", { class: "lead" }, D.lead),
+      h("p", {}, h("a", { href: `#/${D.other}` }, `Go to the ${D.otherTitle} page`)),
       ...body));
   // the entry of the contents list that matches what is on the screen
   page.addEventListener("mounted", () => {
     const links = new Map([...toc.querySelectorAll("a")].map((a) => [a.dataset.target, a]));
-    const marks = [...page.querySelectorAll(".learn-chapter, .learn-chapter h3[id]")].filter((e) => links.has(e.id));
+    const marks = [...page.querySelectorAll(".doc-chapter, .doc-chapter h3[id]")].filter((e) => links.has(e.id));
     const current = () => {
       if (!page.isConnected) { window.removeEventListener("scroll", current); return; } // the page was replaced by another one
       let on = null;
@@ -146,9 +121,5 @@ export async function learnPage(app, id) {
   return page;
 }
 
-export async function tutorialPage(app, id) {
-  const [chapters, steps] = await Promise.all([load(app, "learn"), load(app, "tutorial")]);
-  if (!id) return listPage("tutorial", steps, chapters);
-  if (!steps.some((s) => s.id === id)) return h("div", {}, h("h1", {}, "Step not found"), h("p", {}, "There is no step ", h("code", {}, id), ". ", h("a", { href: "#/tutorial" }, "Back to the Tutorial")));
-  return tutorialStepPage(steps, chapters, id);
-}
+export const learnPage = (app) => documentPage(app, "learn");
+export const tutorialPage = (app) => documentPage(app, "tutorial");

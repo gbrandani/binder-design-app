@@ -1,7 +1,7 @@
 ---
 id: second-model
 title: Why a second model checks the design
-order: 7
+order: 8
 summary: Why a design is checked by a model that did not make it, what ESMFold2 is, and why its agreement with the design is information and not proof.
 status: draft
 refs: R2; R13
@@ -53,4 +53,4 @@ The app keeps a second check as a backup: AlphaFold 2, run as in the Baker lab's
 
 > **For your target.** Every design in the results has two sides: the structure that was designed and the structure that the second model predicted from the sequences alone. The numbers compare them. A design that the second model does not recover is not shown as failed, and one that it recovers is not shown as good: you see the numbers and nothing is hidden or ranked for you (see [[no-ranking]]).
 
-The Tutorial step for this chapter is [[tutorial:second-opinion]]. The short answers are in [[why-second-predictor]], [[design-vs-prediction]] and [[score-is-not-proof]]. The next chapter, [[learn:failure-modes]], looks at the ways a design goes wrong and how the numbers show them.
+The Tutorial step for this chapter is [[tutorial:second-opinion]]. The next chapter, [[learn:reference-data]], asks whether the numbers of this second model can be trusted, using designs that other groups tested. The short answers are in [[why-second-predictor]], [[design-vs-prediction]] and [[score-is-not-proof]]. The next chapter, [[learn:failure-modes]], looks at the ways a design goes wrong and how the numbers show them.

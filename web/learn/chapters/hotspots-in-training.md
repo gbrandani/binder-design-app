@@ -1,7 +1,7 @@
 ---
 id: hotspots-in-training
 title: Hotspots as the model saw them
-order: 3
+order: 5
 summary: How a hotspot was defined and sampled during training, what that implies for the hotspots you give, and what is not known.
 status: draft
 refs: R1; R2

@@ -1,7 +1,7 @@
 ---
 id: lengths
 title: Lengths in training and in design
-order: 4
+order: 6
 summary: Who decides how long the binder is, how a range of lengths becomes one length per design, and how the model met lengths in training.
 status: draft
 refs: R1; R2; R14
@@ -47,4 +47,4 @@ Why can the model still work at any length of the range? Here we can only offer 
 
 > **For your target.** The range you give is used exactly as described above. A narrow range gives designs of similar length; a fixed length gives one length. With several seeds you get several draws from the range, one per seed.
 
-The Tutorial step for this chapter is [[tutorial:length-and-seeds]]. The short answers are in [[binder-length]] and [[batch-lengths]]. The next chapter, [[learn:opening-the-box]], looks inside the model.
+The Tutorial step for this chapter is [[tutorial:length-and-seeds]]. The short answers are in [[binder-length]] and [[batch-lengths]]. The next chapter, [[learn:generation]], runs the model.

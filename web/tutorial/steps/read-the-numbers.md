@@ -5,7 +5,7 @@ order: 8
 summary: How to use the results table, the plots and the 3D view, what the columns say, and what the four PD-L1 designs look like, without ranking them.
 status: draft
 refs: R2; R13
-learn: metrics
+learn: metrics, reference-data
 ---
 Four designs, ten columns. Which design is the one? The app will not tell you, and this step is about why that is a feature and what you can do instead.
 

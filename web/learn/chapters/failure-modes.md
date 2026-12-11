@@ -1,7 +1,7 @@
 ---
 id: failure-modes
 title: How a design can go wrong
-order: 9
+order: 11
 summary: The ways a binder design fails, which numbers show each of them, and when a number can mislead. Measured on the example designs of the demo.
 status: draft
 refs: R2
