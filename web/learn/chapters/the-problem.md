@@ -10,6 +10,10 @@ Many proteins do their work by sticking to another molecule: an enzyme to its su
 
 Nature supplies binders such as antibodies. Protein design asks for something else: make a new protein that has never existed and that binds a target of your choice. The text of the amino acids (the **sequence**) decides how a protein folds into a three-dimensional **structure**, and the structure decides what it can bind. So a design has two parts that belong together, a structure and a sequence that folds into it.
 
+Two directions connect them, shown in the figure. **Folding** (structure prediction) goes from an amino acid sequence to the three-dimensional structure it adopts. **Design** goes the other way: you start from a structure, or from a function you want, and look for a sequence that gives it.
+
+![An amino acid sequence written as letters on the left and a folded three-dimensional structure on the right. A blue arrow labelled folding (structure prediction) points from the sequence to the structure; an orange arrow labelled design points back from the structure to the sequence.](learn/figures/folding-and-design.svg "Folding and design are opposite directions between sequence and structure. Left to right: folding (structure prediction) goes from an amino acid sequence to the structure it adopts. Right to left: design goes from a structure, or a function you want, to a sequence that gives it. Our own schematic; the letters and the fold are illustrations, not a real protein.")
+
 > **Principle.** A design is a proposal. The app can make proposals and measure them in several ways, but whether a protein binds is settled only by testing it in a laboratory.
 
 ## What you give and what you get

@@ -26,3 +26,6 @@ Date: 2026-12-11, live. Operator's requests (2026-12-11): the Tutorial also one 
 - RD.3 (what each source group did) relies on the collection's description and on our logbook, not on a reading of the paper of each experiment; RD.5 and the last items of "what this does not tell you" are stated on the page as not checked.
 - `tests/browser_check.mjs` runs on software rendering; the figures were looked at in a screenshot of headless Chrome and in an ImageMagick rendering, not on other browsers.
 - The Learn pages for the chapters that were only reordered (describing-structures, hotspots-in-training, lengths, generation, second-model, metrics, failure-modes) were not rewritten in a narrative style yet.
+
+## Addition, 2026-12-11 (late): ESM3 removed from the Learn page
+At the operator's request (ESM3 is not part of the course; the focus stays on RFD4) the section "Compared with ESM3", its table, its two figures (and the figure files) and the other mentions of ESM3 in the chapter "Opening the box" were removed. The folding-and-design figure was redrawn as an own SVG (`folding-and-design.svg`), so no third-party artwork is left in the Learn page. The statements about the two models that this chapter made are withdrawn in the evidence register (rows OB.24 to OB.29, OB.33, OB.45, OB.46).

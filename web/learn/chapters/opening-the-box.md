@@ -2,7 +2,7 @@
 id: opening-the-box
 title: Opening the box
 order: 3
-summary: What the model was asked to do while it learned, how an autoencoder gives every building block one shared description, how the design network works in that space, and how all this compares with ESM3.
+summary: What the model was asked to do while it learned, how an autoencoder gives every building block one shared description, how the design network works in that space.
 status: draft
 refs: R2; R15
 tutorial: before-generate
@@ -17,7 +17,6 @@ You have chosen a target, hotspots and a length. Before you press Generate, a qu
 - **Two stages.** An autoencoder, trained first and then frozen, turns every building block into a compact description (a point and 32 numbers). A second network, trained on those descriptions, generates new ones, starting from noise.
 - **Attention.** Inside the second network, every building block weighs all the others and takes a weighted mix of what they hold.
 - **One space.** Amino acids, nucleotides and sugars are described by the same kind of object, so one network can work on all of them.
-- **Compared with ESM3.** The idea of hidden and revealed parts is shared with ESM3. What is hidden, how structure is represented and how generation works differ (table at the end).
 
 ## The task: hide part of an example, ask for it back
 
@@ -35,7 +34,7 @@ The training of this model works in the same way. The supplement states: "Traini
 
 The rows are our shortening of the paper's table, which has more tasks. Two points matter for you.
 
-- The hiding is chosen by the task, as the table shows. It is not random position by position. We read this as a difference from ESM3, which masks randomly.
+- The hiding is chosen by the task, as the table shows.
 - A hotspot, a secondary-structure label, a fold class and so on are further things that can be revealed. They enter the network as separate inputs, described in the supplement as "conditions".
 
 When you ask for a binder, you pose the last row of the table. That is what [[learn:training-data]] said, and it is why the hotspots of [[learn:hotspots-in-training]] look the way they do.
@@ -82,20 +81,6 @@ Training of this second network took far more effort than the first: about 16,00
 ## What "one shared space" means, and what it does not
 
 It means that amino acids, modified amino acids, nucleotides and sugars are all described by an anchor and 32 numbers, so one network can design across them. It does not mean that hotspots, secondary-structure labels and the other conditions are mixed into that space. They are separate inputs to the transformer.
-
-## Compared with ESM3
-
-If you know the protein language model ESM3, the picture is partly familiar. Our comparison, with what the two papers say:
-
-| | ESM3 | RFD4-Proteina |
-| --- | --- | --- |
-| What is hidden in training | positions in its tracks (sequence, structure, function and others), chosen at random, with a varying share hidden | parts of an example, chosen by the task |
-| What the model outputs | tokens for each of its tracks | the structure (anchors and latent vectors, decoded to atoms and sequence); the conditions are inputs only |
-| How structure is represented | discrete tokens from a discrete autoencoder, trained fully before ESM3 and frozen during its training | an anchor and 32 continuous numbers per block, from an autoencoder trained first and frozen |
-| How it generates | masked positions are filled in over several rounds until none is left | noise is removed in about 60 steps, with repeated passes in each step |
-| How coordinates enter | geometric attention in the first block of the transformer | as input features of the single representation (absolute or internal coordinates) |
-
-So the core of the picture holds: parts are given or hidden, the hidden parts are recovered, a separate autoencoder is trained first, and everything is processed in one internal representation. The differences are in the details of the table. The ESM3 column is taken from the ESM3 paper and its supplement; we have not tried that model.
 
 > **For your target.** When you press Generate, nothing in the model looks up a known binder. The input is your problem sheet: the target, the hotspots and the length. The output is a new structure and sequence that the model produced from what it learned. This is also why the design has to be checked afterwards by something else: a model that generates a structure has no independent way of saying that it is right. [[learn:second-model]] explains that check.
 

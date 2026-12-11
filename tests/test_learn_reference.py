@@ -73,7 +73,14 @@ class Figures(unittest.TestCase):
             for m in re.finditer(r"!\[[^\]]+\]\(((?:learn|tutorial)/figures/[a-z0-9_-]+\.(?:svg|png))\s+\"", f.read_text(encoding="utf-8")):
                 used.add(m.group(1))
                 self.assertTrue((REPO / "web" / m.group(1)).is_file(), f"{f.name}: {m.group(1)}")
-        self.assertEqual(used, {"learn/figures/" + n for n in mlf.FIGURES}, "every drawn figure is used once, and none else")
+        on_disk = {"learn/figures/" + p.name for p in mlf.OUT.iterdir() if p.suffix in (".svg", ".png")}
+        self.assertEqual(used, on_disk, "every figure file is used, and every figure used is in the folder")
+
+    def test_every_figure_file_has_a_source_row(self):
+        rows = (mlf.OUT / "SOURCES.md").read_text(encoding="utf-8")
+        for p in mlf.OUT.iterdir():
+            if p.suffix in (".svg", ".png"):
+                self.assertIn(f"| `{p.name}` |", rows, f"{p.name} has no row in web/learn/figures/SOURCES.md")
 
 
 class Links(unittest.TestCase):

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Draw the two schematic figures of the Learn page (web/learn/figures/*.svg).
+"""Draw the schematic figures of the Learn page (web/learn/figures/*.svg).
 
     python3 server/tools/make_learn_figures.py            write the files
     python3 server/tools/make_learn_figures.py --check    fail if the files on disk differ from what this script draws
 
-Both figures are our own drawings of ideas (sources R2, R15, R16, R17 of docs/references.md); they are schematics, not data.
+All figures are our own drawings of ideas (sources R2, R15, R16, R17 of docs/references.md for the first two; the third, folding and design, shows the plain definition of the two directions); they are schematics, not data.
 The numbers in them (attention weights, positions of the dots) are illustrative and are marked as such in the figures
 and in the captions. Only the standard library is used; a fixed seed makes the drawing repeatable.
 """
@@ -29,9 +29,9 @@ TEXT_SCALE = {"denoising": 1.14}                                   # the wide fi
 _scale = [1.0]
 
 
-def text(x, y, s, size=14, fill=INK, anchor="middle", weight="normal", style=""):
+def text(x, y, s, size=14, fill=INK, anchor="middle", weight="normal", style="", font=FONT):
     size = round(size * _scale[0], 1)
-    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" {style} {FONT}>{s}</text>\n'
+    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" {style} {font}>{s}</text>\n'
 
 
 def attention():
@@ -146,7 +146,46 @@ def denoising():
     return s
 
 
-FIGURES = {"attention.svg": attention, "denoising.svg": denoising}
+def folding_and_design():
+    """Two directions between a sequence and a structure. Own drawing; the letters and the shape of the fold are illustrations."""
+    _scale[0] = 1.0
+    w, h = 760, 330
+    s = head(w, h, "Folding and design are opposite directions between a sequence and a structure",
+             "On the left an amino acid sequence written as letters, on the right a folded three-dimensional structure drawn as a ribbon. A blue arrow from the sequence to the structure is labelled folding, structure prediction. An orange arrow from the structure back to the sequence is labelled design.")
+    s += text(w / 2, 30, "Two directions between a sequence and a structure", 17, weight="bold")
+    # left: the sequence, as a row of letters in small boxes (an illustrative sequence, two rows)
+    letters = "MKTAYIAKQRLEHDSGVNFWPC"
+    s += f'<rect x="30" y="85" width="220" height="130" rx="12" fill="#ffffff" stroke="{GRID}" stroke-width="2"/>\n'
+    for i, ch in enumerate(letters):
+        r, c = divmod(i, 8)
+        x, y = 46 + 24 * c, 104 + 26 * r
+        s += f'<rect x="{x}" y="{y}" width="21" height="21" rx="4" fill="{BLUE}" opacity="0.14"/>\n'
+        s += text(x + 10.5, y + 15.5, ch, 13, INK, weight="bold", font='font-family="ui-monospace, SFMono-Regular, Menlo, monospace"')
+    s += text(140, 236, "Amino acid sequence", 15, weight="bold")
+    s += text(140, 256, "a text of letters, one per amino acid", 12.5, INK2)
+    # right: a folded chain drawn as a thick ribbon with a helix and a loop (illustrative)
+    s += f'<rect x="510" y="85" width="220" height="130" rx="12" fill="#ffffff" stroke="{GRID}" stroke-width="2"/>\n'
+    helix = "M528 190 c10 -34 22 -34 30 -6 c8 -34 20 -34 28 -6 c8 -34 20 -34 28 -6"
+    s += f'<path d="{helix}" fill="none" stroke="{ORANGE}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>\n'
+    s += f'<path d="M614 170 C640 160 650 120 676 112 C700 106 712 128 700 150 C690 168 664 160 668 138" fill="none" stroke="{AQUA}" stroke-width="7" stroke-linecap="round"/>\n'
+    s += f'<path d="M541 118 L600 118" fill="none" stroke="{BLUE}" stroke-width="7" stroke-linecap="round"/>\n'
+    s += f'<path d="M600 118 l-10 -9 m10 9 l-10 9" fill="none" stroke="{BLUE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>\n'
+    s += text(620, 236, "Three-dimensional structure", 15, weight="bold")
+    s += text(620, 256, "where every atom sits in space", 12.5, INK2)
+    # the two arrows
+    s += f'<path d="M270 128 L490 128" stroke="{BLUE}" stroke-width="5" stroke-linecap="round"/>\n<path d="M490 128 l-14 -9 m14 9 l-14 9" fill="none" stroke="{BLUE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>\n'
+    s += text(380, 108, "Folding", 16, BLUE, weight="bold")
+    s += text(380, 152, "structure prediction", 12.5, INK2)
+    s += f'<path d="M490 172 L270 172" stroke="{ORANGE}" stroke-width="5" stroke-linecap="round"/>\n<path d="M270 172 l14 -9 m-14 9 l14 9" fill="none" stroke="{ORANGE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>\n'
+    s += text(380, 198, "Design", 16, ORANGE, weight="bold")
+    s += text(380, 217, "from a structure, or a wanted function,", 12.5, INK2)
+    s += text(380, 234, "to a sequence that gives it", 12.5, INK2)
+    s += text(w / 2, 304, "Schematic. The letters and the shape of the fold are illustrations, not a real protein.", 12.5, INK2)
+    s += "</svg>\n"
+    return s
+
+
+FIGURES = {"attention.svg": attention, "denoising.svg": denoising, "folding-and-design.svg": folding_and_design}
 
 
 def main():
