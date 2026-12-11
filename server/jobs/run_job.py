@@ -190,6 +190,11 @@ def run_one_seed(job_dir, job_id, seed, yaml_path, hotspots_given, progress=lamb
     if run(cmd, logs / "assemble.txt", env=dict(os.environ, PYTHONNOUSERSITE="1")) != 0:
         tail = (logs / "assemble.txt").read_text(errors="replace").strip().splitlines()[-1:]
         raise JobError(f"{did}: {tail[0] if tail else 'assembling failed'} (see {logs})")
+    try:
+        import design_cif   # here and not at the top: it needs biotite, which the tools that only read job folders do not need
+        design_cif.write_for_design(job_dir, did)   # the file the user downloads: the design with the record of the job
+    except Exception as e:
+        raise JobError(f"{did}: writing design.cif failed: {e}") from None
     return dict(id=did, seed=seed, binder_length=len(info["binder_sequence"]), path=f"jobs/{job_id}/designs/{did}"), None
 
 
@@ -229,9 +234,11 @@ def require_key():
         raise JobError(f"the environment variable {config.KEY_VAR} (Biohub key) is not set; set it before the run so that no GPU time is spent without a validator")
 
 
-def create_job(data_dir, job_id, display_name, upload_bytes, targets, hotspots, length_range, seeds, title=None, rationale=None, rerun_of=None):
+def create_job(data_dir, job_id, display_name, upload_bytes, targets, hotspots, length_range, seeds, title=None, rationale=None, rerun_of=None, user=None, based_on=None):
     """Check the inputs and write the job folder with status "queued". Nothing heavy runs here (a few milliseconds to a second for a large file).
     targets: ['A:17-131', ...]; hotspots: ['A:56:CG,OH', ...] (the strings of the command line); length_range: '50-120'; seeds: [101, ...].
+    user: {"name", "email"} of the person who made the request, or None; it is kept in job.json and written into the design files. based_on: "<job>/<design>" of
+    the design file this request was loaded from, or None.
     Raises InputProblem (nothing is left on disk) when the inputs cannot be used. Returns the job record."""
     data_dir = Path(data_dir).resolve()
     job_dir = data_dir / "jobs" / job_id
@@ -275,16 +282,24 @@ def create_job(data_dir, job_id, display_name, upload_bytes, targets, hotspots, 
                            input_file_sha256=sha256(job_dir / "inputs" / "target_clean.cif"), seeds=list(seeds), designs_per_call=1, target_numbering=table, warnings=warnings),
                settings=config.SETTINGS, versions=dict(config.VERSIONS_DESIGN, validator=f"ESMFold2-Fast through the Biohub API, model name {config.FOLD_MODEL}, run {date}; "
                                                        "one prediction per design, target and binder sequences as one complex, no MSA, no template"),
-               designs=[], failed_calls=[], rationale=rationale, rerun_of=rerun_of, message=None, progress=None,
+               designs=[], failed_calls=[], rationale=rationale, rerun_of=rerun_of, user=_clean_user(user), message=None, progress=None,
                demo_note="Run on this machine from an uploaded structure.")
     # the inputs exactly as given, so that the job can be run again (rerun_job)
     jdump(job_dir / "request.json", dict(display_name=shown, stored=stored, targets=list(targets), hotspots=list(hotspots), binder_length=length_range, seeds=list(seeds),
-                                         title=title, rationale=rationale))
+                                         title=title, rationale=rationale, **({"based_on": based_on} if based_on else {})))
     jdump(job_dir / "job.json", job)
     return job
 
 
-def rerun_job(data_dir, old_id, new_id):
+def _clean_user(user):
+    """{"name", "email"} with plain short strings, or None."""
+    if not user:
+        return None
+    out = {k: re.sub(r"[\x00-\x1f]", " ", str(user.get(k) or ""))[:200].strip() for k in ("name", "email")}
+    return out if any(out.values()) else None
+
+
+def rerun_job(data_dir, old_id, new_id, user=None):
     """A new job with the inputs of an existing one (for example one that was interrupted). The old job is not touched."""
     data_dir = Path(data_dir).resolve()
     old = data_dir / "jobs" / old_id
@@ -292,7 +307,7 @@ def rerun_job(data_dir, old_id, new_id):
         raise InputProblem(f"no job {old_id} with saved inputs")
     r = json.loads((old / "request.json").read_text())
     return create_job(data_dir, new_id, r["display_name"], (old / "inputs" / r["stored"]).read_bytes(), r["targets"], r["hotspots"], r["binder_length"], r["seeds"],
-                      title=r.get("title"), rationale=r.get("rationale"), rerun_of=old_id)
+                      title=r.get("title"), rationale=r.get("rationale"), rerun_of=old_id, user=user, based_on=r.get("based_on"))
 
 
 def execute_job(data_dir, job_id):

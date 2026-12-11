@@ -161,9 +161,15 @@ def flow(c, upload, targets, residues, rule, rule_seed, binder_length, n_designs
             continue
         missing = [i for i in ids if i not in m["metrics"]]
         check(not missing, f"design {d['id']}: all {len(ids)} metrics present" + (f" (missing: {', '.join(missing)})" if missing else ""))
-        for fname in ("design.pdb", "esmfold2.cif.gz", "esmfold2.json", "sequence.json"):
-            s, _ = c.call("GET", f"{base}/{fname}", raw=True)
+        for fname in ("design.pdb", "design.cif", "esmfold2.cif.gz", "esmfold2.json", "sequence.json"):
+            s, body = c.call("GET", f"{base}/{fname}", raw=True)
             check(s == 200, f"design {d['id']}: {fname} is served")
+            if fname == "design.cif" and s == 200:
+                # the file the user downloads must say what was requested, and the service must be able to read that record back
+                s2, back = c.call("POST", "/api/design-file", files=[("file", ("design.cif", body.encode()))])
+                check(s2 == 200 and back.get("can_run_again") is True and back["info"]["job_id"] == jid and back["info"]["design_id"] == d["id"],
+                      f"design {d['id']}: the record inside design.cif is read back (job, design, request and target file)")
+                check(s2 == 200 and back["request"]["targets"] == list(targets), f"design {d['id']}: the request in the file has the targets that were asked for")
         rows.append((d["id"], d["binder_length"], m["metrics"]))
         if out:
             (Path(out) / f"{jid}_{d['id']}_metrics.json").write_text(json.dumps(m, indent=1))

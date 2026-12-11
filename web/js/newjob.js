@@ -42,8 +42,9 @@ export async function liveNewJobPage(app) {
   const st = {
     file: null, text: "", format: "pdb", info: null, use: {}, range: {},
     hotText: "", rule: rules.default, seed: "1", atoms: null, atomsError: "", manual: new Map(),
-    length: "50-120", n: "3", firstSeed: "101", title: "", rationale: "",
+    length: "50-120", n: "3", firstSeed: "101", title: "", rationale: "", basedOn: "",
   };
+  const fieldInputs = {};
   const viewer = createPreviewViewer({ height: 320 });
   const fileMsg = h("div", { role: "status" }), chainsBox = h("div"), stripsBox = h("div"), hotspotOut = h("div"), summary = h("div"), submitBox = h("div");
   const root = h("div", { class: "new-job" });
@@ -76,9 +77,8 @@ export async function liveNewJobPage(app) {
 
   // ------------------------------------------------ step 1: the file
   const fileInput = h("input", { type: "file", id: "upload", accept: ".pdb,.ent,.cif,.mmcif,.txt", "aria-describedby": "upload-note" });
-  fileInput.addEventListener("change", async () => {
-    const f = fileInput.files[0];
-    if (!f) return;
+  fileInput.addEventListener("change", () => { if (fileInput.files[0]) { st.basedOn = ""; loadMsg.replaceChildren(); useFile(fileInput.files[0]); } });
+  async function useFile(f) {
     fileMsg.replaceChildren(h("p", { class: "muted" }, "Reading the file…"));
     try {
       const [text, info] = await Promise.all([f.text(), backend.inspect(f)]);
@@ -90,6 +90,48 @@ export async function liveNewJobPage(app) {
       fileMsg.replaceChildren(h("p", { class: "error", role: "alert" }, e.message));
     }
     renderChains(); refreshAll();
+  }
+
+  // ------------------------------------------------ start from a design file of this app (the record inside it holds the request and the target file)
+  const loadMsg = h("div", { role: "status" });
+  const designInput = h("input", { type: "file", id: "design-file", accept: ".cif,.mmcif,.txt", "aria-describedby": "design-file-note" });
+  designInput.addEventListener("change", async () => {
+    const f = designInput.files[0];
+    if (!f) return;
+    loadMsg.replaceChildren(h("p", { class: "muted" }, "Reading the record in the file…"));
+    try {
+      const r = await backend.designFile(f);
+      const info = r.info, who = [r.user.name, r.user.email].filter(Boolean).join(", ");
+      const rows = [["Made by", who || "not given"], ["Job and design", `${info.job_id}, ${info.design_id} (seed ${info.seed})`], ["Job created", info.created || "not recorded"],
+        ["Design model", (r.versions || {}).design_model || "not recorded"], ["Validator", (r.versions || {}).validator || "not recorded"]];
+      const rec = h("dl", { class: "record" }, ...rows.flatMap(([k, v]) => rowOf(k, v)));
+      if (!r.can_run_again) {
+        loadMsg.replaceChildren(h("p", {}, "The record of this file was read. It does not hold the request and the target file (for example a pre-computed demo design), so it cannot fill this form."), rec);
+        return;
+      }
+      const bytes = Uint8Array.from(atob(r.upload.base64), (c) => c.charCodeAt(0));
+      await useFile(new File([bytes], r.upload.name, { type: "text/plain" }));
+      const rq = r.request;
+      st.use = {}; st.range = {}; st.manual = new Map(); st.atoms = null;
+      for (const t of rq.targets) { const i = t.indexOf(":"); st.use[t.slice(0, i)] = true; st.range[t.slice(0, i)] = t.slice(i + 1); }
+      const hot = rq.hotspots.map((x) => x.split(":"));
+      st.hotText = [...new Set(hot.map(([c, l]) => `${c}:${l}`))].join(", ");
+      for (const [c, l, atoms] of hot) st.manual.set(`${c}:${l}`, new Set(atoms.split(",")));
+      Object.assign(st, { length: rq.binder_length, title: rq.title || "", rationale: rq.rationale || "", basedOn: `${info.job_id}/${info.design_id}` });
+      const sd = rq.seeds, consecutive = sd.every((s, k) => s === sd[0] + k);
+      st.n = String(sd.length); st.firstSeed = String(sd[0]);
+      hotInput.value = st.hotText; titleInput.value = st.title; rationale.value = st.rationale;
+      for (const k of ["length", "n", "firstSeed"]) fieldInputs[k].value = st[k];
+      renderChains(); refreshAll();
+      const v = r.versions || {}, now = status.versions;
+      const differs = ["design_model", "checkpoint_revision"].filter((k) => v[k] && v[k] !== now[k]);
+      loadMsg.replaceChildren(h("p", {}, "Loaded: the target file, the chains and residues, the hotspot atoms, the length range, the seeds and the rationale of this file are filled in below. Change what you like and start the job as usual. ",
+        "Started unchanged, the job repeats the design, because the same inputs and the same seed give the same design on the same installation."), rec,
+        ...(consecutive ? [] : [h("p", { class: "notice" }, `The seeds of the file (${sd.join(", ")}) are not consecutive; the form can only give consecutive seeds, so ${st.n} designs from seed ${st.firstSeed} are set.`)]),
+        ...(differs.length ? [h("p", { class: "notice" }, `This installation uses another ${differs.map((k) => k === "design_model" ? "design model version" : "checkpoint").join(" and ")} than the one that made the design (file: ${differs.map((k) => v[k]).join("; ")}; here: ${differs.map((k) => now[k]).join("; ")}), so the new designs can differ.`)] : []));
+    } catch (e) {
+      loadMsg.replaceChildren(h("p", { class: "error", role: "alert" }, e.message));
+    }
   });
 
   function renderChains() {
@@ -204,6 +246,7 @@ export async function liveNewJobPage(app) {
   const field = (key, props = {}) => {
     const inp = h("input", { type: "text", value: st[key], ...props });
     inp.addEventListener("input", () => { st[key] = inp.value; renderSummary(); });
+    fieldInputs[key] = inp;
     return inp;
   };
   const rationale = h("textarea", { rows: 3, placeholder: "Why this target, this hotspot, these settings? (optional; stored with the job)" });
@@ -224,7 +267,7 @@ export async function liveNewJobPage(app) {
         rows.push(h("tr", {}, h("td", {}, (idx.targets.find((t) => t.id === ref.target) || {}).title || ref.target), h("td", { class: "num" }, String(job.inputs.target_chains.reduce((a, c) => a + c.residues, 0))),
           h("td", { class: "num" }, String(ds.length)), h("td", { class: "num" }, range((d) => d.generation.total_tokens)), h("td", { class: "num" }, range((d) => d.generation.wall_s)), h("td", { class: "num" }, range((d) => d.generation.gpu_peak_MiB))));
       }
-      measured.replaceChildren(h("p", {}, "Measured on the 8 GB GPU of this computer in the pilot (one design at a time, 32-bit precision). Each row is one target; the ranges are over its designs. The time of the check by the Biohub service comes on top."),
+      measured.replaceChildren(h("p", {}, "Measured on the 8 GB GPU of the computer used for the pilot (one design at a time, 32-bit precision). Each row is one target; the ranges are over its designs. The time of the check by the Biohub service comes on top."),
         h("table", { class: "designs small" }, h("thead", {}, h("tr", {}, ...["Target", "Target residues", "Designs", "Tokens (target + binder)", "Generation time (s)", "Peak GPU memory (MiB)"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", {}, ...rows)),
         h("p", { class: "muted" }, "Limits of the computer (largest target, longest binder) are not enforced by this page yet; a job that does not fit stops with an error that is shown on its page."));
     } catch (e) { measured.replaceChildren(h("p", { class: "error", role: "alert" }, e.message)); }
@@ -236,6 +279,7 @@ export async function liveNewJobPage(app) {
     const ahead = (status.worker.running ? 1 : 0) + status.worker.queued.length;
     summary.replaceChildren(h("details", { class: "card recipe", open: true }, h("summary", {}, "Recipe card: what will be done"),
       h("dl", {},
+        ...(st.basedOn ? rowOf("Started from", `the design file of ${st.basedOn}`) : []),
         ...rowOf("Structure file", st.info ? `${st.info.file} (sha256 ${st.info.sha256.slice(0, 12)}…)` : "not chosen yet"),
         ...rowOf("Target", chainsUsed().length ? targets().map((t) => `chain ${t.replace(":", ", residues ")}`).join("; ") : "not chosen yet"),
         ...rowOf("Hotspot", hs.length ? hs.map((x) => x.replace(/^(.+?):(.+?):/, "$1 $2: ")).join("; ") : "none given (the model is not told where the binder should bind)"),
@@ -245,7 +289,9 @@ export async function liveNewJobPage(app) {
         ...rowOf("Settings", `${status.settings.sampling_steps} sampling steps, ${status.settings.precision}, ${status.settings.recycling}, batch size ${status.settings.batch_size}`),
         ...rowOf("Design model", status.versions.design_model),
         ...rowOf("Validator", `ESMFold2-Fast (${status.fold_model}) through the Biohub API`),
-        ...rowOf("What leaves this computer", "The sequences of the target and of each designed binder, to the Biohub API for the check. The structure file and the designed structures stay here."),
+        ...(app.hosted
+          ? rowOf("Where the data go", "The structure file you give and the designed structures are kept on the server of this app (a Hugging Face Space), on a disk that Hugging Face erases when the Space restarts or is rebuilt. The sequences of the target and of each designed binder go to the Biohub API for the check.")
+          : rowOf("What leaves this computer", "The sequences of the target and of each designed binder, to the Biohub API for the check. The structure file and the designed structures stay here.")),
         ...rowOf("Waiting time", ahead ? `${ahead} job${ahead === 1 ? " is" : "s are"} running or waiting; this job starts after them (one design at a time).` : "Nothing is running or waiting; the job starts at once."))));
     renderSubmit();
   }
@@ -258,7 +304,7 @@ export async function liveNewJobPage(app) {
     go.addEventListener("click", async () => {
       submitting = true; renderSubmit();
       try {
-        const r = await backend.createJob(st.file, { targets: targets(), binderLength: lengthRange(st.length), seeds: seeds(), hotspots: hotspotArgs(), title: st.title.trim(), rationale: st.rationale.trim() });
+        const r = await backend.createJob(st.file, { targets: targets(), binderLength: lengthRange(st.length), seeds: seeds(), hotspots: hotspotArgs(), title: st.title.trim(), rationale: st.rationale.trim(), basedOn: st.basedOn });
         location.hash = `#/job/${r.id}`;
       } catch (e) {
         submitting = false; renderSubmit();
@@ -279,9 +325,13 @@ export async function liveNewJobPage(app) {
   titleInput.addEventListener("input", () => { st.title = titleInput.value; });
 
   const steps = h("div", { class: "steps" },
+    h("section", { class: "step" }, h("h2", {}, "Start from a design file (optional)"),
+      h("p", {}, "A design file downloaded from this app (mmCIF) holds the whole request and the target file that were used. Load one to fill all the steps below with it, then change what you want, or leave it as it is to repeat the design."),
+      h("p", { id: "design-file-note", class: "muted" }, `Only the record inside the file is read, by ${app.hosted ? "the server of this app" : "the service on this computer"}. To use a structure file of your own instead, skip this and go to step 1.`),
+      h("p", {}, h("label", { for: "design-file" }, "Design file: "), designInput), loadMsg),
     h("section", { class: "step" }, h("h2", {}, "1. Target"),
       h("p", {}, "The target is the protein you want a binder for. Give its structure as a PDB or mmCIF file, for example from the Protein Data Bank."),
-      h("p", { id: "upload-note", class: "muted" }, "The file is sent to the service on this computer only. It must be a text file (PDB or mmCIF); only the first model is read."),
+      h("p", { id: "upload-note", class: "muted" }, (app.hosted ? "The file is sent to the server of this app and kept on its disk. " : "The file is sent to the service on this computer only. ") + "It must be a text file (PDB or mmCIF); only the first model is read."),
       h("p", {}, h("label", { for: "upload" }, "Structure file: "), fileInput), fileMsg, chainsBox, viewer.el, stripsBox),
     h("section", { class: "step" }, h("h2", {}, "2. Hotspot"),
       h("p", {}, "The hotspot tells the model which target atoms the binder should touch. You give residues; a rule chooses which atoms of each residue are flagged, and you can change every atom."),
@@ -297,12 +347,14 @@ export async function liveNewJobPage(app) {
       h("p", {}, h("label", {}, "Name of the job: "), titleInput)),
     h("section", { class: "step" }, h("h2", {}, "5. Rationale"), rationale),
     h("section", { class: "step" }, h("h2", {}, "6. Review and start"),
-      h("p", {}, "The recipe card shows exactly what will be done and what leaves this computer."), submitBox));
+      h("p", {}, `The recipe card shows exactly what will be done and ${app.hosted ? "where the data go" : "what leaves this computer"}.`), submitBox));
 
   root.replaceChildren(
     h("h1", {}, "New job"),
-    h("p", { class: "lead" }, "A job is one target, an optional hotspot, a binder length range and a number of designs. All steps are on this page; the recipe card on the right shows what will be done. The job runs on this computer."),
-    ...(!status.biohub_key_set ? [h("p", { class: "notice", role: "alert" }, "The service does not have the Biohub key, so it would refuse a job (the designs could not be checked). Set the key in the environment and start the service again.")] : []),
+    h("p", { class: "lead" }, `A job is one target, an optional hotspot, a binder length range and a number of designs. All steps are on this page; the recipe card on the right shows what will be done. The job runs on ${app.hosted ? "the server of this app" : "this computer"}.`),
+    ...(status.gpu_visible === false ? [h("p", { class: "notice", role: "alert" }, "This server has no GPU at the moment, so it cannot design binders; the page can be looked at, and a job would be refused. If you run this app, switch the Space to a GPU machine.")] : []),
+    ...(!status.biohub_key_set ? [h("p", { class: "notice", role: "alert" }, app.hosted ? "The server does not have the Biohub key, so it would refuse a job (the designs could not be checked). The key has to be added as a secret of the Space, and the Space restarted."
+      : "The service does not have the Biohub key, so it would refuse a job (the designs could not be checked). Set the key in the environment and start the service again.")] : []),
     h("div", { class: "new-grid" }, steps, h("aside", { class: "job-side" }, summary)));
   renderSummary();
   renderHotspot();

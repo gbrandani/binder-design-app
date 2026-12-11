@@ -3,7 +3,10 @@ folder, with the stand-in runner of test_worker.py instead of the GPU pipeline, 
 
     /home/brandani/anaconda3/envs/esm-env/bin/python -I tests/live_server.py
 
-Prints one line "PORT <n> UPLOAD <path>" when it is ready (UPLOAD: a small structure file the test can choose in the page), then serves until it is stopped.
+Prints one line "PORT <n> UPLOAD <path> DESIGN <path>" when it is ready (UPLOAD: a small structure file the test can choose in the page; DESIGN: a design file of the app, made by A. User, that holds a request), then serves until it is stopped.
+With the argument --auth the service is the hosted version: the sign-in is on (server/service/auth.py) against a stand-in for Hugging Face that runs in this process,
+and the line also carries "PROVIDER <n>" (the stand-in's port). POST http://127.0.0.1:<n>/_test/profile with field name = prof | stranger | named chooses who the
+stand-in signs in. The list of allowed people: the e-mail address prof@example.org (if Hugging Face says it is verified) and the user name teacher.
 Test-only route: POST /_test/mode with form field mode = ok | hang | crash sets what the stand-in runner does for the jobs submitted from then on.
 The temporary folder holds one finished job ("jfixture") made from a demo job, so that the results page of a job of this computer can be looked at.
 """
@@ -18,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "server" / "service"))
+sys.path.insert(0, str(REPO / "server" / "jobs"))
 os.environ.setdefault("BIOHUB_API_KEY_KU", "test-value-not-a-key")
 import uvicorn  # noqa: E402
 from fastapi import Form  # noqa: E402
@@ -25,6 +29,8 @@ from fastapi import Form  # noqa: E402
 import app as service  # noqa: E402
 from test_jobs import make_pdb  # noqa: E402
 from test_worker import STUB  # noqa: E402
+import test_design_cif  # noqa: E402
+import design_cif  # noqa: E402
 
 FIXTURE_FROM = "05_CD45__recipe"
 FIXTURE = "jfixture"
@@ -44,15 +50,96 @@ def make_fixture(data):
     (dst / "job.json").write_text(json.dumps(j))
 
 
+PROFILES = {"prof": dict(sub="1", preferred_username="prof", name="Prof X", email="prof@example.org", email_verified=True),
+            "stranger": dict(sub="3", preferred_username="stranger", name="Some One", email="stranger@example.org", email_verified=True),
+            "named": dict(sub="4", preferred_username="teacher", name="T. Eacher", email="t@example.org", email_verified=False)}
+
+
+def start_provider():
+    """A stand-in for Hugging Face: discovery, authorize (approves at once), token (checks the code, the PKCE verifier and the client secret) and userinfo."""
+    import base64
+    import hashlib
+    import http.server
+    import threading
+    import urllib.parse
+    state = dict(profile="prof", challenges={}, port=None)
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def send(self, code, body=b"", headers=()):
+            self.send_response(code)
+            for k, v in headers:
+                self.send_header(k, v)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def js(self, code, obj):
+            self.send(code, json.dumps(obj).encode(), [("Content-Type", "application/json")])
+
+        def do_GET(self):
+            u = urllib.parse.urlsplit(self.path)
+            q = dict(urllib.parse.parse_qsl(u.query))
+            me = f"http://127.0.0.1:{state['port']}"
+            if u.path == "/.well-known/openid-configuration":
+                return self.js(200, dict(authorization_endpoint=me + "/oauth/authorize", token_endpoint=me + "/oauth/token", userinfo_endpoint=me + "/oauth/userinfo"))
+            if u.path == "/oauth/authorize":
+                if q.get("response_type") != "code" or q.get("code_challenge_method") != "S256" or "email" not in q.get("scope", "").split():
+                    return self.send(400, b"bad request")
+                state["challenges"]["good-code"] = q["code_challenge"]
+                back = q["redirect_uri"] + "?" + urllib.parse.urlencode(dict(code="good-code", state=q["state"]))
+                return self.send(302, b"", [("Location", back)])
+            if u.path == "/oauth/userinfo":
+                if self.headers.get("Authorization") != "Bearer tok-" + state["profile"]:
+                    return self.js(401, {})
+                return self.js(200, PROFILES[state["profile"]])
+            self.send(404)
+
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(n)
+            if self.path == "/_test/profile":
+                state["profile"] = dict(urllib.parse.parse_qsl(body.decode()))["name"]
+                return self.js(200, dict(profile=state["profile"]))
+            if self.path == "/oauth/token":
+                form = dict(urllib.parse.parse_qsl(body.decode()))
+                want = state["challenges"].get(form.get("code"))
+                got = base64.urlsafe_b64encode(hashlib.sha256(form.get("code_verifier", "").encode()).digest()).rstrip(b"=").decode()
+                basic = "Basic " + base64.b64encode(b"test-client:test-secret").decode()
+                if self.headers.get("Authorization") != basic or not want or want != got:
+                    return self.js(400, dict(error="invalid_grant"))
+                return self.js(200, dict(access_token="tok-" + state["profile"], token_type="bearer"))
+            self.send(404)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    state["port"] = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, state["port"]
+
+
 def main():
+    use_auth = "--auth" in sys.argv
     tmp = Path(tempfile.mkdtemp(prefix="live-test-"))
     data = tmp / "data"
     (data / "jobs").mkdir(parents=True)
     make_fixture(data)
     upload = tmp / "upload.pdb"
     upload.write_text(make_pdb())
+    # a design file of this app, as a user would send it on: the request and the target file inside (UPLOAD above), made by a named person
+    src = test_design_cif.make_job(tmp / "src", user=dict(name="A. User", email="user@example.org"), upload=make_pdb().encode(),
+                                   request=dict(display_name="upload.pdb", stored="upload.pdb", targets=["A:10-13"], hotspots=["A:10:CA"], binder_length="50-60", seeds=[101, 102],
+                                                title=None, rationale="a rationale written by the user"))
+    design = tmp / "design.cif"
+    design.write_text(design_cif.write_for_design(src, "seed101").read_text())
     mode = {"value": "ok"}
-    app = service.create_app(data, command=lambda jid: [sys.executable, "-c", STUB, str(data), jid, mode["value"]], grace_s=2.0)
+    auth, provider_port = None, None
+    if use_auth:
+        import auth as authmod
+        provider, provider_port = start_provider()
+        auth = authmod.HfAuth("test-client", "test-secret", provider_url=f"http://127.0.0.1:{provider_port}", allowed_emails=["prof@example.org"], allowed_users=["teacher"], log=lambda *a: None)
+    app = service.create_app(data, command=lambda jid: [sys.executable, "-c", STUB, str(data), jid, mode["value"]], grace_s=2.0, auth=auth, deployment="hosted" if use_auth else "local")
 
     @app.post("/_test/mode")
     def set_mode(mode_value: str = Form(alias="mode")):
@@ -68,7 +155,7 @@ def main():
     while not server.started:
         time.sleep(0.05)
     port = server.servers[0].sockets[0].getsockname()[1]
-    print(f"PORT {port} UPLOAD {upload}", flush=True)
+    print(f"PORT {port} UPLOAD {upload} DESIGN {design}" + (f" PROVIDER {provider_port}" if use_auth else ""), flush=True)
     try:
         sys.stdin.read()  # runs until the test closes our input or kills us
     finally:

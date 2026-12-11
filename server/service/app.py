@@ -1,7 +1,8 @@
 """The local service (slice 2 of build step M4, docs/app-design.md section 4): a small web API over the job runner and a one-at-a-time worker.
 
 Run it with serve.py from the esm-env Python (FastAPI, uvicorn and python-multipart are installed there; the design and fold steps run in their own environments,
-as the job runner starts them). The service listens on this machine only (127.0.0.1) and has no login: it is the operator's own local app. The Biohub key is
+as the job runner starts them). By default the service listens on this machine only (127.0.0.1) and has no login: it is the operator's own local app. For the hosted
+version it can be started on another address with the sign-in of auth.py (APP_AUTH=hf); it refuses to listen beyond this machine without it. The Biohub key is
 read from the environment variable named in config.KEY_VAR by the job runner; it is never sent to a browser, written to a job folder or printed.
 
 Routes (JSON unless noted; errors are {"detail": "<plain text>"}):
@@ -18,6 +19,8 @@ Routes (JSON unless noted; errors are {"detail": "<plain text>"}):
     POST /api/jobs/{id}/rerun             a new job with the same inputs (for an interrupted or failed job) -> 201 {id, status, jobs_ahead}
     GET  /data/...                        the data folder as files (index.json, metrics.json, jobs/<id>/designs/...), the same layout as data/demo
     GET  /demo/...                        the demo data of the repository (data/demo), read-only
+    GET  /api/me                          who is signed in (only with APP_AUTH=hf); with the sign-in on, every route under /api/ and /data/ except /api/status and /api/me answers 401
+                                          to a person who is not signed in and on the list (auth.py)
     GET  /web/...                         the page itself (web/); /web/config.json tells the page to use this service; GET / forwards to /web/index.html
 Job status: queued, running, done, failed, interrupted (see worker.py for the restart rule).
 """
@@ -31,6 +34,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "jobs"))
 import config  # noqa: E402
+import auth as authmod  # noqa: E402
+import design_cif  # noqa: E402
 import local_index  # noqa: E402
 import run_job  # noqa: E402
 import structure  # noqa: E402
@@ -38,7 +43,7 @@ from worker import Worker  # noqa: E402
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.exceptions import RequestValidationError  # noqa: E402
-from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 JOB_ID = re.compile(r"[A-Za-z0-9_]{1,60}")
@@ -48,12 +53,23 @@ def default_command(data_dir):
     return lambda job_id: [sys.executable, "-I", str(HERE.parent / "jobs" / "run_job.py"), "--data-dir", str(data_dir), "--job-id", job_id, "--execute-only"]
 
 
+def nvidia_smi_ok():
+    """True when a GPU answers nvidia-smi (the design model needs one)."""
+    import subprocess
+    try:
+        return subprocess.run(["nvidia-smi", "-L"], capture_output=True, timeout=15).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 REPO = HERE.parents[1]
 
 
-def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None, grace_s=10.0, web_dir=None, demo_dir=None):
+def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None, grace_s=10.0, web_dir=None, demo_dir=None, auth=None, deployment=None, gpu_check=None):
     """data_dir, command (job id -> argument list) and require_key are parameters so that the tests can use a stand-in for the heavy runner.
-    web_dir and demo_dir (default: web/ and data/demo of the repository) are served under /web and /demo so that one address gives the page, its data and the API."""
+    web_dir and demo_dir (default: web/ and data/demo of the repository) are served under /web and /demo so that one address gives the page, its data and the API.
+    auth: an auth.HfAuth (the sign-in of the hosted version) or None. deployment: "local" or "hosted" (what the page says about where files go; default APP_DEPLOYMENT or local).
+    gpu_check: a function that says whether a GPU is there (default: nvidia-smi); used only by the hosted version, which refuses jobs when there is none."""
     data_dir = Path(data_dir or config.DATA_DIR).resolve()
     (data_dir / "jobs").mkdir(parents=True, exist_ok=True)
     web_dir, demo_dir = Path(web_dir or REPO / "web"), Path(demo_dir or REPO / "data" / "demo")
@@ -76,9 +92,32 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         # keep a copy, but ask the service every time whether it is still the current one (an unchanged file answers 304, a few bytes).
         resp = await call_next(request)
         if request.url.path.startswith(("/web/", "/data/", "/demo/")):
-            resp.headers["Cache-Control"] = "no-cache"
+            resp.headers["Cache-Control"] = "private, no-cache" if auth and request.url.path.startswith("/data/") else "no-cache"
         return resp
     app.state.worker = worker
+    deployment = deployment or os.environ.get("APP_DEPLOYMENT") or "local"
+    gpu_check = gpu_check or nvidia_smi_ok
+    gpu_seen = {"at": 0.0, "ok": None}
+
+    def gpu_visible():   # asked at most once a minute; the local app does not ask (its runner has its own guard)
+        import time
+        if deployment != "hosted":
+            return None
+        if gpu_seen["ok"] is None or time.time() - gpu_seen["at"] > 60:
+            gpu_seen.update(at=time.time(), ok=bool(gpu_check()))
+        return gpu_seen["ok"]
+
+    @app.middleware("http")
+    async def gate(request: Request, call_next):
+        # With the sign-in on, the API and the data folder of the jobs answer only to a person who is signed in and on the list. A request that changes
+        # something must also come from the app's own pages (a cookie is sent by the browser also when another site posts to this address).
+        path = request.url.path
+        if auth and path.startswith(authmod.GATED) and path not in authmod.OPEN_API:
+            if not auth.user_of(request):
+                return JSONResponse(status_code=401, content={"detail": "Sign in with Hugging Face to use this part of the app."}, headers={"Cache-Control": "no-store"})
+            if request.method not in authmod.SAFE_METHODS and not auth.same_origin(request):
+                return JSONResponse(status_code=403, content={"detail": "This request did not come from a page of this app."}, headers={"Cache-Control": "no-store"})
+        return await call_next(request)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(request, exc):  # plain text instead of the framework's list
@@ -110,6 +149,9 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         return j
 
     def submit(make):
+        if gpu_visible() is False:
+            raise HTTPException(503, "This server has no GPU at the moment, so it cannot design binders (it can only show the pages). "
+                                     "If you run this app, switch the Space to a GPU machine and try again.")
         if require_key and not key_is_set():
             raise HTTPException(503, f"the Biohub key is not available to the service (environment variable {config.KEY_VAR} is not set), so designs cannot be checked; "
                                      "set it and start the service again")
@@ -127,7 +169,7 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
     # ------------------------------------------------------------------ routes
     @app.get("/api/status")
     def status():
-        return dict(service="binder design, local service", worker=worker.snapshot(), biohub_key_set=key_is_set(), max_upload_mb=limit // (1024 * 1024),
+        return dict(service="binder design, local service", worker=worker.snapshot(), biohub_key_set=key_is_set(), gpu_visible=gpu_visible(), max_upload_mb=limit // (1024 * 1024),
                     recipe=config.RECIPE, settings=config.SETTINGS, versions=config.VERSIONS_DESIGN, fold_model=config.FOLD_MODEL)  # what a new job will use, for the page's recipe card
 
     @app.post("/api/inspect")
@@ -143,10 +185,31 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         return dict(file=re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(file.filename or "upload"))[:100], size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest(),
                     chains=structure.describe(chains))
 
+    def current_user(request: Request):
+        """Who is making this request: {"name", "email"} or None. Without a sign-in (a local run) it is the person named in APP_USER_NAME and APP_USER_EMAIL, if any."""
+        if auth:
+            u = auth.user_of(request)
+            return dict(name=f"{u['name']} ({u['username']})" if u["name"] else u["username"], email=u["email"]) if u else None
+        return config.LOCAL_USER if any(config.LOCAL_USER.values()) else None
+
+    @app.post("/api/design-file")
+    async def design_file(request: Request, file: UploadFile = File(...)):
+        """Read the record of a design file of this app (mmCIF written by this app) and give back what it says, so that the page can fill the New job form."""
+        data = await read_upload(request, file)
+        try:
+            r = design_cif.read_text(data.decode("utf-8", errors="replace"))
+        except design_cif.DesignFileError as e:
+            raise HTTPException(422, str(e))
+        import base64
+        up = r.pop("upload")
+        r["upload"] = None if up is None else dict(name=up["name"], sha256=up["sha256"], size_bytes=len(up["bytes"]), base64=base64.b64encode(up["bytes"]).decode())
+        r["can_run_again"] = bool(r["request"] and up)
+        return r
+
     @app.post("/api/jobs")
     async def create(request: Request, file: UploadFile = File(...), target: list[str] = Form(default=[]), binder_length: str = Form(default=""),
                      seed: list[str] = Form(default=[]), hotspot: list[str] = Form(default=[]), title: str | None = Form(default=None),
-                     rationale: str | None = Form(default=None)):
+                     rationale: str | None = Form(default=None), based_on: str | None = Form(default=None)):
         data = await read_upload(request, file)
         if not target:
             raise HTTPException(422, "give at least one target chain and residue range, for example A:17-131")
@@ -157,7 +220,8 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         except ValueError:
             raise HTTPException(422, "seeds must be whole numbers")
         return submit(lambda job_id: run_job.create_job(data_dir, job_id, file.filename or "upload", data, target, hotspot, binder_length.strip(), seeds,
-                                                         title=(title or "").strip() or None, rationale=(rationale or "").strip() or None))
+                                                         title=(title or "").strip() or None, rationale=(rationale or "").strip() or None,
+                                                         user=current_user(request), based_on=(based_on or "").strip()[:200] or None))
 
     @app.get("/api/hotspot-rules")
     def hotspot_rules():
@@ -212,9 +276,55 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         return "\n".join(p.read_text(errors="replace").splitlines()[-max(1, min(lines, 2000)):]) + "\n"
 
     @app.post("/api/jobs/{job_id}/rerun")
-    def rerun(job_id: str):
+    def rerun(job_id: str, request: Request):
         job_or_404(job_id)
-        return submit(lambda new_id: run_job.rerun_job(data_dir, job_id, new_id))
+        return submit(lambda new_id: run_job.rerun_job(data_dir, job_id, new_id, user=current_user(request)))
+
+    @app.get("/api/me")
+    def me(request: Request):
+        u = auth.user_of(request) if auth else None
+        return dict(sign_in_required=bool(auth), signed_in=bool(u), user=u, login=authmod.LOGIN if auth else None, logout=authmod.LOGOUT if auth else None)
+
+    if auth:
+        def page(title, text, status=200):
+            import html
+            return HTMLResponse(f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title><body style='font:16px sans-serif;max-width:40em;margin:3em auto;padding:0 1em'>"
+                                f"<h1>{html.escape(title)}</h1><p>{html.escape(text)}</p><p><a href='/web/index.html'>Back to the app</a></p>", status_code=status,
+                                headers={"Cache-Control": "no-store"})
+
+        def cookie_args(request):
+            return dict(httponly=True, samesite="lax", secure=auth.origin(request).startswith("https://"), path="/")
+
+        @app.get(authmod.LOGIN, include_in_schema=False)
+        def login(request: Request, next: str = "/web/index.html"):
+            try:
+                url, pending = auth.start(request, next)
+            except authmod.AuthError as e:
+                return page("Sign-in is not possible now", str(e), 502)
+            resp = RedirectResponse(url, status_code=302)
+            resp.set_cookie(authmod.PENDING, pending, max_age=600, **cookie_args(request))
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+
+        @app.get(authmod.CALLBACK, include_in_schema=False)
+        def callback(request: Request, code: str = "", state: str = "", error: str = ""):
+            if error:
+                return page("Sign-in did not finish", "Hugging Face did not complete the sign-in (" + error[:80] + ").", 400)
+            try:
+                info, nxt = auth.finish(request, code, state)
+            except authmod.AuthError as e:
+                return page("Sign-in did not work", str(e), 403)
+            resp = RedirectResponse(nxt, status_code=302)
+            resp.set_cookie(authmod.SESSION, auth.session_cookie(info), max_age=int(auth.ttl), **cookie_args(request))
+            resp.delete_cookie(authmod.PENDING, path="/")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+
+        @app.get(authmod.LOGOUT, include_in_schema=False)
+        def logout():
+            resp = RedirectResponse("/web/index.html", status_code=302)
+            resp.delete_cookie(authmod.SESSION, path="/")
+            return resp
 
     @app.get("/", include_in_schema=False)
     def root():
@@ -222,7 +332,7 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
 
     @app.get("/web/config.json", include_in_schema=False)  # must come before the mount of /web: this page uses this service, not the static demo
     def page_config():
-        return dict(backend="http", dataRoot="/data", demoRoot="/demo" if demo_dir.is_dir() else None, apiRoot="/api",
+        return dict(backend="http", deployment=deployment, dataRoot="/data", demoRoot="/demo" if demo_dir.is_dir() else None, apiRoot="/api",
                     help="help/help.json", learn="learn/learn.json", tutorial="tutorial/tutorial.json")
 
     app.mount("/data", StaticFiles(directory=str(data_dir)), name="data")

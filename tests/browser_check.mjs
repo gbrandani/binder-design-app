@@ -50,13 +50,14 @@ let nextId = 1;
 const pending = new Map();
 const consoleMsgs = [], failedReq = [], extReq = [];
 let liveBase = null; // address of the test service while the part "live" runs; requests to it are local too
+let providerBase = null; // address of the stand-in for Hugging Face while the part "auth" runs
 ws.addEventListener("message", (ev) => {
   const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result); return; }
   if (m.method === "Runtime.consoleAPICalled") consoleMsgs.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description ?? "").join(" ")}`);
   else if (m.method === "Runtime.exceptionThrown") consoleMsgs.push("exception: " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
   else if (m.method === "Log.entryAdded") consoleMsgs.push(`log-${m.params.entry.level}: ${m.params.entry.text} ${m.params.entry.url || ""}`);
-  else if (m.method === "Network.requestWillBeSent") { if (!m.params.request.url.startsWith(base) && !(liveBase && m.params.request.url.startsWith(liveBase)) && !m.params.request.url.startsWith("blob:") && !m.params.request.url.startsWith("data:")) extReq.push(m.params.request.url); }
+  else if (m.method === "Network.requestWillBeSent") { if (!m.params.request.url.startsWith(base) && !(liveBase && m.params.request.url.startsWith(liveBase)) && !(providerBase && m.params.request.url.startsWith(providerBase)) && !m.params.request.url.startsWith("blob:") && !m.params.request.url.startsWith("data:")) extReq.push(m.params.request.url); }
   else if (m.method === "Network.responseReceived" && m.params.response.status >= 400) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
 });
 const send = (method, params = {}) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
@@ -323,7 +324,7 @@ try {
     ok(true, "Learn: #/learn/<metric> opens the page at the metric");
     await go("#/learn/describing-structures", `document.querySelector('#describing-structures table')`, "chapter with a table");
     await shot("07c-learn-chapter-table");
-    // the story order, the two figures, and the chapter that the results pages link to
+    // the story order, the two figures of the chapter (both our own drawings), and the chapter that the results pages link to
     ok((await evalJs(`[...document.querySelectorAll('.doc-chapter')].map((c) => c.id).join(' ')`)) === learn.map((c) => c.id).join(" ") && learn[0].id === "the-problem", "Learn: the chapters stand in the story order, the problem first");
     await go("#/learn/opening-the-box", `document.querySelectorAll('#opening-the-box figure.figure img').length === 2`, "chapter with two figures");
     await settle(400);
@@ -451,7 +452,7 @@ try {
       const svc = spawn(py, ["-I", path.join(repo, "tests", "live_server.py")], { stdio: ["pipe", "pipe", "inherit"] });
       let seen = "";
       const info = await new Promise((res, rej) => {
-        svc.stdout.on("data", (d) => { seen += d; const m = seen.match(/PORT (\d+) UPLOAD (\S+)/); if (m) res({ port: m[1], upload: m[2] }); });
+        svc.stdout.on("data", (d) => { seen += d; const m = seen.match(/PORT (\d+) UPLOAD (\S+) DESIGN (\S+)/); if (m) res({ port: m[1], upload: m[2], design: m[3] }); });
         svc.on("exit", () => rej(new Error("the test service exited"))); setTimeout(() => rej(new Error("the test service did not start")), 30000);
       });
       liveBase = `http://127.0.0.1:${info.port}`;
@@ -484,9 +485,34 @@ try {
         await shot("11-live-job");
         const did = (await (await fetch(`${liveBase}/api/jobs/jfixture`)).json()).designs[0].id;
         await goLive(`#/job/jfixture/${did}`, `${q(".seq-chain")} >= 2`, "fixture design page");
+        const dl = await evalJs(`[...document.querySelectorAll('ul.downloads a')].map((a) => a.getAttribute('download') + ' <- ' + a.getAttribute('href')).join(' | ')`);
+        ok(dl.includes("_design.cif <- ") && !dl.includes("design.pdb"), "service: the structure is offered as mmCIF (design.cif) and not as PDB (" + dl.slice(0, 90) + "…)");
+        const cifHref = await evalJs(`document.querySelector('ul.downloads a[download$="_design.cif"]').href`);
+        const cifText = await evalJs(`fetch(${JSON.stringify(cifHref)}).then((r) => r.text()).then((t) => t.slice(0, 40))`);
+        ok(cifText.startsWith("data_"), "service: the link of design.cif gives an mmCIF file (starts with " + JSON.stringify(cifText.slice(0, 20)) + ")");
         ok((await evalJs(`[...document.querySelectorAll('.seq-chain')].map((e) => e.textContent).join(' | ')`)).includes("of your file"), "service: the sequence strips of the target say which residues of the file they are");
-        // ---- New job with an uploaded file
+        // ---- New job started from a design file: the request and the target file inside fill the form
+        await goLive("#/new", `document.getElementById('design-file')`, "new job (design file)");
+        const doc0 = await send("DOM.getDocument", {});
+        const dn = await send("DOM.querySelector", { nodeId: doc0.root.nodeId, selector: "#design-file" });
+        await send("DOM.setFileInputFiles", { files: [info.design], nodeId: dn.nodeId });
+        await waitFor(`document.querySelector('dl.record') && document.querySelector('[aria-label="use chain A as target"]') && document.querySelector('[aria-label="use chain A as target"]').checked`, "form filled from the design file");
+        const rec = await evalJs(`document.querySelector('dl.record').innerText`);
+        ok(rec.includes("A. User") && rec.includes("user@example.org") && rec.includes("seed101"), "design file: the page shows who made it and which design it is");
+        await waitFor(q("fieldset.atoms"), "hotspot atoms from the file");
+        ok((await evalJs(`document.querySelector('[aria-label="residue range of chain A"]').value`)) === "10-13" && (await evalJs(`document.getElementById('hotspot-residues').value`)) === "A:10", "design file: target range and hotspot residue are filled in");
+        ok((await evalJs(`[...document.querySelectorAll('fieldset.atoms input:checked')].length`)) === 1 && (await evalJs(`document.querySelector('fieldset.atoms legend').textContent`)).includes("edited by hand"), "design file: the hotspot atom of the file (CA only) is ticked, exactly as in the file");
+        ok((await evalJs(`[...document.querySelectorAll('.step input[type=text]')].some((i) => i.value === "50-60")`)) && (await evalJs(`document.querySelector('textarea:not(#hotspot-residues)').value`)) === "a rationale written by the user", "design file: length range and rationale are filled in");
+        const rc = await evalJs(`document.querySelector('.job-side .recipe').textContent`);
+        ok(rc.includes("Started from") && rc.includes("job1/seed101") && rc.includes("2 (seeds 101, 102)"), "design file: the recipe card says what the job was started from and shows the two seeds");
+        await shot("11b-live-new-job-from-design-file");
+        // a structure file that is not a design file of the app is refused with a sentence
+        await send("DOM.setFileInputFiles", { files: [info.upload], nodeId: dn.nodeId });
+        await waitFor(`document.querySelector('#design-file').closest('section').querySelector('.error[role=alert]')`, "message for a file without a record");
+        ok((await evalJs(`document.querySelector('#design-file').closest('section').querySelector('.error').textContent`)).includes("not a readable mmCIF") || (await evalJs(`document.querySelector('#design-file').closest('section').querySelector('.error').textContent`)).includes("no record"), "design file: a file without the app's record is refused with a sentence");
+        // ---- New job with an uploaded file (leave the page first: the same address would keep the form as it is)
         await setMode("crash");
+        await goLive("#/jobs", `document.querySelector('#app h1')`, "jobs");
         await goLive("#/new", `document.getElementById('upload')`, "new job (service)");
         ok((await evalJs(`document.body.innerText`)).includes("The job runs on this computer"), "New job (service): says that the job runs on this computer");
         ok((await evalJs(`document.getElementById('start-job').disabled`)), "New job: Start is disabled until a file and a target are chosen");
@@ -551,6 +577,77 @@ try {
         svc.stdin.end();
         await new Promise((r) => { svc.on("exit", r); setTimeout(r, 15000); });
         liveBase = null;
+      }
+    }
+  }
+  if (want("auth")) {
+    // the hosted version: the sign-in is on, against a stand-in for Hugging Face (tests/live_server.py --auth)
+    const py = process.env.ESM_PY || "/home/brandani/anaconda3/envs/esm-env/bin/python";
+    if (!fs.existsSync(py)) console.log("skip auth: no esm-env Python at " + py + " (set ESM_PY)");
+    else {
+      const svc = spawn(py, ["-I", path.join(repo, "tests", "live_server.py"), "--auth"], { stdio: ["pipe", "pipe", "inherit"] });
+      let seen = "";
+      const info = await new Promise((res, rej) => {
+        svc.stdout.on("data", (d) => { seen += d; const m = seen.match(/PORT (\d+) UPLOAD (\S+) DESIGN (\S+) PROVIDER (\d+)/); if (m) res({ port: m[1], upload: m[2], design: m[3], provider: m[4] }); });
+        svc.on("exit", () => rej(new Error("the test service exited"))); setTimeout(() => rej(new Error("the test service did not start")), 30000);
+      });
+      liveBase = `http://127.0.0.1:${info.port}`; providerBase = `http://127.0.0.1:${info.provider}`;
+      const goAuth = async (hash, readyExpr, what) => {
+        await send("Page.navigate", { url: `${liveBase}/web/index.html${hash}` });
+        await waitFor(`document.readyState === 'complete'`, "load");
+        await waitFor(readyExpr, what);
+      };
+      const click = (sel) => evalJs(`document.querySelector(${JSON.stringify(sel)}).click()`);
+      const asProfile = (name) => fetch(`${providerBase}/_test/profile`, { method: "POST", body: new URLSearchParams({ name }) });
+      try {
+        // signed out: the page is open, the pages that need the service say what to do
+        await goAuth("#/new", `document.getElementById('sign-in-card')`, "sign-in card on New job");
+        ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Test version on a Hugging Face Space"), "hosted: the banner says this is a test version on a Space, not the local app");
+        ok((await evalJs(`document.getElementById('foot').textContent`)).includes("kept on its disk until the Space restarts"), "hosted: the footer says that an uploaded file is kept on the server's disk");
+        ok((await evalJs(`document.getElementById('sign-in') !== null && document.getElementById('who') === null`)), "hosted: the top bar offers the sign-in");
+        ok((await evalJs(`!document.getElementById('upload')`)), "hosted: signed out, the New job form is not shown");
+        await noVerdict("sign-in card");
+        await shot("16-auth-signed-out");
+        ok((await evalJs(`fetch('/api/jobs').then((r) => r.status)`)) === 401 && (await evalJs(`fetch('/data/index.json').then((r) => r.status)`)) === 401, "hosted: the API and the job data answer 401 to a person who is not signed in");
+        await goAuth("#/jobs", `document.getElementById('sign-in-card') && document.querySelector('table.designs')`, "jobs signed out");
+        ok((await evalJs(`document.querySelectorAll('table.designs tbody tr').length`)) >= 4, "hosted: signed out, the Jobs page still lists the demo jobs");
+        await goAuth("#/learn/the-problem", `document.querySelector('#the-problem')`, "learn signed out");
+        ok(true, "hosted: Learn is open without a sign-in");
+        // a person who is not on the list is refused with a sentence and gets nothing
+        await asProfile("stranger");
+        await goAuth("#/new", `document.getElementById('sign-in')`, "sign-in button");
+        await click("#sign-in");
+        await waitFor(`location.pathname.includes('/oauth/huggingface/callback')`, "answer page");
+        const refusal = await evalJs(`document.body.innerText`);
+        ok(refusal.includes("not on the list"), "hosted: an account that is not on the list is refused with a sentence (" + refusal.slice(0, 80).replace(/\s+/g, " ") + ")");
+        ok((await evalJs(`fetch('/api/me').then((r) => r.json()).then((j) => j.signed_in)`)) === false, "hosted: the refused person is not signed in");
+        // a person on the list: back to the page they were on
+        await asProfile("prof");
+        await goAuth("#/new", `document.getElementById('sign-in')`, "sign-in button again");
+        await click("#sign-in");
+        await waitFor(`document.getElementById('who') && location.hash === '#/new'`, "signed in and back on New job", 30000);
+        ok((await evalJs(`document.getElementById('who').textContent`)) === "Signed in as prof", "hosted: the top bar says who is signed in");
+        await waitFor(`document.getElementById('upload')`, "New job form");
+        const lead = await evalJs(`document.body.innerText`);
+        ok(lead.includes("The job runs on the server of this app") && lead.includes("Where the data go") && !lead.includes("What leaves this computer"), "hosted: New job says that the job runs on the server and where the data go");
+        await shot("17-auth-signed-in");
+        ok((await evalJs(`fetch('/api/jobs').then((r) => r.status)`)) === 200, "hosted: signed in, the API answers");
+        await goAuth("#/jobs", `document.querySelector('tr[data-job]')`, "jobs signed in");
+        ok((await evalJs(`document.getElementById('sign-in-card')`)) === null, "hosted: signed in, the Jobs page lists the jobs of the app and has no sign-in card");
+        // sign out
+        await click("#sign-out");
+        await waitFor(`document.getElementById('sign-in') && location.pathname === '/web/index.html'`, "signed out again");
+        ok((await evalJs(`fetch('/api/jobs').then((r) => r.status)`)) === 401, "hosted: after signing out the API is closed again");
+        // a user name on the list needs no verified e-mail address
+        await asProfile("named");
+        await goAuth("#/new", `document.getElementById('sign-in')`, "sign-in button (named)");
+        await click("#sign-in");
+        await waitFor(`document.getElementById('who')`, "signed in by user name", 30000);
+        ok((await evalJs(`document.getElementById('who').textContent`)) === "Signed in as teacher", "hosted: a user name on the list is let in without a verified e-mail address");
+      } finally {
+        svc.stdin.end();
+        await new Promise((r) => { svc.on("exit", r); setTimeout(r, 15000); });
+        liveBase = null; providerBase = null;
       }
     }
   }

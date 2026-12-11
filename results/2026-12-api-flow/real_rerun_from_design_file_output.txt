@@ -1,0 +1,12 @@
+# Output of the check "run again from the design file" on 2026-12-11, one real design (RFD4-Proteina on the 8 GB GPU, ESMFold2-Fast through the Biohub API).
+# Service: server/start.sh --port 8791 with an empty scratch data folder; the first job was made by tests/api_flow.py (real_replay_pdl1_5o45_design_file_output.txt).
+# The steps below were run with a scratch script that tests/api_rerun_from_file.py now contains (same calls); the lines are as printed.
+record read: 200 j20261211_144054_973_7698 seed101 user: {'name': None, 'email': None} can_run_again: True
+embedded upload identical to the file that was uploaded: True 416826
+start: 201 {'id': 'j20261211_144307_916_3105', 'status': 'queued', 'jobs_ahead': 0}
+status: done
+binder sequence identical: True 113 113
+plddt_binder 0.8094 0.8094
+ipae_mean 20.294 20.294
+binder_fold_rmsd 0.409 0.409
+j20261211_144054_973_7698/seed101     (the based_on field in request.json of the new job)

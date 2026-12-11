@@ -36,6 +36,8 @@ export class StaticBackend {
   }
 
   index() { return this._get("index.json", "json"); }
+  // Who is signed in. The static demo has no sign-in.
+  me() { return Promise.resolve({ sign_in_required: false, signed_in: true, user: null }); }
   // The help notes (built by server/tools/build_help.py). They are part of the page, not of the data folder.
   async help() {
     if (!this._help) this._help = fetch(this.helpUrl).then((r) => { if (!r.ok) throw new Error(`${this.helpUrl}: HTTP ${r.status}`); return r.json(); }).catch((e) => { this._help = null; throw e; });
@@ -86,6 +88,7 @@ export class HttpBackend extends StaticBackend {
   constructor(cfg) {
     super(cfg.dataRoot, cfg.help, { learn: cfg.learn, tutorial: cfg.tutorial });
     this.live = true;
+    this.hosted = cfg.deployment === "hosted"; // a server for several people (a Hugging Face Space), not the computer of the person who reads the page
     this.apiRoot = cfg.apiRoot.replace(/\/$/, "");
     this.demoRoot = cfg.demoRoot ? cfg.demoRoot.replace(/\/$/, "") : null;
     this.demoJobs = new Map();
@@ -96,7 +99,7 @@ export class HttpBackend extends StaticBackend {
   // A call to the service; the answer is never remembered. An error carries the service's plain-text reason.
   async api(path, opts) {
     let r;
-    try { r = await fetch(`${this.apiRoot}/${path}`, opts); } catch (e) { throw new Error("the service on this computer did not answer (is it running?)"); }
+    try { r = await fetch(`${this.apiRoot}/${path}`, opts); } catch (e) { throw new Error(this.hosted ? "the server of this app did not answer (it may be starting or asleep; try again in a minute)" : "the service on this computer did not answer (is it running?)"); }
     if (!r.ok) {
       let why = "";
       try { why = (await r.json()).detail; } catch (e) { /* not JSON */ }
@@ -110,11 +113,12 @@ export class HttpBackend extends StaticBackend {
   }
   // The jobs of this machine that are done (index.json, written by the service) followed by the demo jobs; fresh at every call.
   async index() {
-    const [demo, localRes] = await Promise.all([this._demoIndex(), fetch(this.url("index.json"), { cache: "no-store" })]);
-    const local = localRes.ok ? await localRes.json() : { targets: [], jobs: [] };
+    const [demo, localRes] = await Promise.all([this._demoIndex(), this.localData === false ? null : fetch(this.url("index.json"), { cache: "no-store" })]); // localData is false when the sign-in is on and nobody is signed in
+    const local = localRes && localRes.ok ? await localRes.json() : { targets: [], jobs: [] };
     return {
       ...demo, kind: "service", title: "Binder design",
-      banner: "Local app. Jobs run on this computer. The jobs marked demo are real outputs of earlier runs.",
+      banner: this.hosted ? "Test version on a Hugging Face Space. Jobs run on the server of this app, for people who are signed in. The jobs marked demo are real outputs of earlier runs."
+        : "Local app. Jobs run on this computer. The jobs marked demo are real outputs of earlier runs.",
       targets: [...local.targets.map((t) => ({ ...t, source: "local" })), ...demo.targets.map((t) => ({ ...t, source: "demo" }))],
       jobs: [...local.jobs.map((j) => ({ ...j, source: "local" })), ...demo.jobs.map((j) => ({ ...j, source: "demo", path: DEMO + j.path }))],
     };
@@ -130,10 +134,13 @@ export class HttpBackend extends StaticBackend {
   }
   // ----- what only the service can do
   status() { return this.api("status"); }
+  me() { return this.api("me"); }
   jobs() { return this.api("jobs"); }
   jobLog(id, lines = 60) { return this.api(`jobs/${encodeURIComponent(id)}/log?lines=${lines}`); }
   rerun(id) { return this.api(`jobs/${encodeURIComponent(id)}/rerun`, { method: "POST" }); }
   inspect(file) { const f = new FormData(); f.append("file", file); return this.api("inspect", { method: "POST", body: f }); }
+  // the record inside a design file (mmCIF written by this app): what was requested and the target file that was given
+  designFile(file) { const f = new FormData(); f.append("file", file); return this.api("design-file", { method: "POST", body: f }); }
   hotspotRules() { return this.api("hotspot-rules"); }
   hotspotAtoms(file, { targets, residues, rule, seed }) {
     const f = new FormData();
@@ -144,7 +151,7 @@ export class HttpBackend extends StaticBackend {
     f.append("seed", String(seed));
     return this.api("hotspot-atoms", { method: "POST", body: f });
   }
-  createJob(file, { targets, binderLength, seeds, hotspots, title, rationale }) {
+  createJob(file, { targets, binderLength, seeds, hotspots, title, rationale, basedOn }) {
     const f = new FormData();
     f.append("file", file);
     targets.forEach((t) => f.append("target", t));
@@ -153,6 +160,7 @@ export class HttpBackend extends StaticBackend {
     hotspots.forEach((x) => f.append("hotspot", x));
     if (title) f.append("title", title);
     if (rationale) f.append("rationale", rationale);
+    if (basedOn) f.append("based_on", basedOn);
     return this.api("jobs", { method: "POST", body: f });
   }
 }

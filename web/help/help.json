@@ -5,7 +5,8 @@
    "batch-lengths.md": "ae053afce570b0578428a1a625eec577d8ed22120ce597d2c5855d00aa17050d",
    "binder-length.md": "fe392b7e900d9ed600fbf9cfe81f5b373ce0c158a1c5c721cdfc4d8d69c46094",
    "colours-3d.md": "7a86d64e266696c5cdf1951a274c02ed190d5fb52832c9122bf4ec0fdc6088ee",
-   "data-sent.md": "159290effbbda30eb5ff4b2206fe8e44b5aa372bc23c3defc7e07f13a0027764",
+   "data-sent.md": "89dfa23e198c18433323d0d7eb886b1c17f79deb20b6e7f20ed1d3db921cb855",
+   "design-file.md": "07d8f5f4c40ba40e2f212a9ea0c105585be3a701a75d627c2e1231ad1f549d49",
    "design-vs-prediction.md": "8f5491e5ac224d88e667a35766a09fea9259bcaf173dec51677aa76782a4cf00",
    "failed-calls.md": "e8373e2ca57a7ae38f062e663e402727c43b404681b8088692f62442702ca76d",
    "hotspot-atoms.md": "007c49379fa96280999a8aa505063e6496eb515576def0b38963e872fb03819f",
@@ -14,12 +15,13 @@
    "internal-coordinates.md": "c24eb407262d62e18b82e21f193bb2c31db2e97f10f0c75f7dc9426927d0c2d0",
    "needs-proteinmpnn.md": "052f9c5ce2db056e11c2a3f9bf92a03214290ac976ee8bdfc3d7d04afc030dab",
    "no-ranking.md": "781aac1b3e21505587d2c752c77fe6a62d74f931eda6e30e830b54f96a13bb4f",
-   "residue-numbering.md": "382aebfb78f456601dcba684d18f290dc9095f23171591deb68e0da6b1cb3a26",
+   "residue-numbering.md": "4238f38223483114b4acd279a1e3da964de283b27f029413aa121b7b22a99b32",
    "score-is-not-proof.md": "00e44ee971eaca9b03a3c5c0d3b501c2e917fb2daf79eb0c1fc70f23aeb3c634",
    "shortlist.md": "fd280272b07b7c0ea491824ff518f76cda5fbd683852e25e56eb891481fdfba1",
+   "sign-in.md": "ef180edaec388ea41ab0c46699d8ec396da11b1db3d2a3a69075d0d95d5e9bfd",
    "target-atoms-given.md": "2603fd0e6349f59f71e11258716acfc4ab58b500b36a113000d8350196a9f93c",
    "what-can-it-design.md": "71bf4991fb79034f9540294ba45c944e3dd63fdb1dcbebe2e73ef8fcd1624427",
-   "why-second-predictor.md": "599448dfc99c1b281a68acfb8deb4b7d6986c76fee94055266e4a2687074c283"
+   "why-second-predictor.md": "5c13f5ccb17de0f5589a243cc8d1dc7f6b5b0da0f2cd9f3d0bfd8784b8a9047e"
   },
   "server/metrics.json": "a497809e3f19ff32b75a303163f0c2f7c878154871f0ea0c577c340e80cc550c",
   "docs/references.md": "e78fb6aa7c364533cd1a92cf3ea3bb3191bff6eb8559b67c9e3668389df702b0"
@@ -158,7 +160,9 @@
     "does the page upload my sequences",
     "does anything leave my computer",
     "is my shortlist stored on a server",
-    "tracking and cookies"
+    "tracking and cookies",
+    "where is my structure file kept",
+    "who sees my e-mail address"
    ],
    "keywords": [
     "privacy",
@@ -167,16 +171,58 @@
     "server",
     "data",
     "local storage",
-    "sequences"
+    "sequences",
+    "Biohub",
+    "Hugging Face",
+    "e-mail"
    ],
    "refs": [],
    "status": "draft",
    "see": [
     "shortlist",
-    "why-second-predictor"
+    "why-second-predictor",
+    "sign-in",
+    "design-file"
    ],
-   "short": "In this demo, no. The page reads pre-computed files from its own server, and the automatic browser test checks that no request goes anywhere else. What you type and tick stays in your browser.",
-   "body": "In this demo, no. The page reads pre-computed files from its own server, and the automatic browser test checks that no request goes anywhere else. What you type and tick stays in your browser.\n\nA later version that runs the check itself would send the sequences of a design to the Biohub web service (ESMFold2). That is part of the plan, not of this demo."
+   "short": "It depends on which version you use. The banner at the top says which one it is.",
+   "body": "It depends on which version you use. The banner at the top says which one it is.\n\n- **The demo pages** (Learn, Tutorial, Examples, Help, and the demo jobs): the page reads pre-computed files from its own server. What you type and tick stays in your browser; the shortlist is kept in your browser only.\n- **The local app** (on the computer of the person who runs it): the structure file you give goes to the service on the same computer and stays there. The sequences of the target and of each designed binder go to the Biohub web service (ESMFold2) for the check. Nothing else leaves the computer.\n- **The hosted version** (a Hugging Face Space): the structure file you give and the designs are kept on the disk of the server, which Hugging Face erases when the Space restarts or is rebuilt. The sequences go to Biohub as above. The sign-in gives the app your Hugging Face user name, name and e-mail address (see the sign-in note). Which traffic Hugging Face itself keeps for a Space we have not checked.\n\nIn both app versions the design file you download contains your name and e-mail address (the person signed in, or none for the local app unless set) and a copy of your target file, so look at it before you send it on."
+  },
+  {
+   "id": "design-file",
+   "kind": "page",
+   "question": "What is in the design file I download, and can I run the design again from it?",
+   "topic": "Using the app",
+   "also": [
+    "download structure",
+    "mmCIF",
+    "cif file",
+    "PDB output",
+    "rerun a design from a file",
+    "repeat a design",
+    "settings of a design",
+    "who made this design",
+    "load a design",
+    "recipe in the file"
+   ],
+   "keywords": [
+    "design file",
+    "mmCIF",
+    "download",
+    "record",
+    "recipe",
+    "rerun",
+    "request",
+    "metadata",
+    "numbering"
+   ],
+   "refs": [],
+   "status": "draft",
+   "see": [
+    "residue-numbering",
+    "data-sent"
+   ],
+   "short": "Each design is downloaded as one mmCIF file (`design.cif`). A PDB file can be used to give a target, but the app writes mmCIF only. The file holds the atoms of the design and, in the same file, the record of the job.",
+   "body": "Each design is downloaded as one mmCIF file (`design.cif`). A PDB file can be used to give a target, but the app writes mmCIF only. The file holds the atoms of the design and, in the same file, the record of the job.\n\n- **The atoms:** binder as chain A, target chains as B, C, with your residue numbers on the target (see the numbering note).\n- **The record** (categories starting `_bdapp_`): file format version, job and design id, the name and e-mail of the person signed in when the job was started (empty if nobody was), the recipe, the versions and settings, all metrics, the generation numbers, the numbering table, the exact request, and your target file (compressed, with its sha256).\n- **Run it again:** on the New job page, \"Start from a design file\" reads the record and fills the form; change what you like, or start it unchanged. The same inputs and seed give the same design on the same installation (a design model or checkpoint of another version can differ; the page says so).\n- **Other programs** read it as plain mmCIF and ignore the record.\n- **Limits:** the file can be edited by anyone, so it is a record, not proof. The demo designs have no request and no target file, so they cannot be loaded."
   },
   {
    "id": "design-vs-prediction",
@@ -487,10 +533,11 @@
    "see": [
     "hotspots",
     "target-atoms-given",
-    "hotspot-atoms"
+    "hotspot-atoms",
+    "design-file"
    ],
-   "short": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours, and the results show both. The downloaded structure files use the model's numbers.",
-   "body": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours, and the results show both. The downloaded structure files use the model's numbers.\n\n- **What you type:** chain and range as in your file (`A:17-131`), insertion codes allowed (`52A`); hotspot residues the same way (`A:56`).\n- **What the model gets:** only the residues of the ranges you chose, in the order of the file, numbered 1 to n per chain. Everything else in the file is dropped before the model sees it.\n- **Where the table is:** in the job record (`target_numbering`: model chain and number, your chain, number, insertion code and residue name). The recipe card has a **Numbering** row, the hotspot is written with both numbers (`Tyr40, A56 in your file`), and the sequence lines show your numbers in their tooltips.\n- **What is in the model's numbers:** the 3D view, the tables and the downloaded `design.pdb` and `esmfold2` files. They do not carry your numbers; to translate, use the table of the job record.\n- **Not tested:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them."
+   "short": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.",
+   "body": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.\n\n- **What you type:** chain and range as in your file (`A:17-131`), insertion codes allowed (`52A`); hotspot residues the same way (`A:56`).\n- **What the model gets:** only the residues of the ranges you chose, in the order of the file, numbered 1 to n per chain. Everything else in the file is dropped before the model sees it.\n- **Where the table is:** in the job record (`target_numbering`: model chain and number, your chain, number, insertion code and residue name). The recipe card has a **Numbering** row, the hotspot is written with both numbers (`Tyr40, A56 in your file`), and the sequence lines show your numbers in their tooltips.\n- **In the design file:** `design.cif` keeps the model's chain ids (so your chain A does not clash with the binder) and writes your residue numbers and insertion codes in `auth_seq_id` and `pdbx_PDB_ins_code` of the target residues. Your chain id and both numbers are in its table `_bdapp_numbering`. Viewers differ in which number column they show.\n- **In the model's numbers:** the 3D view of the page, the tables and `esmfold2.cif.gz`.\n- **Not tested:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them."
   },
   {
    "id": "score-is-not-proof",
@@ -548,6 +595,39 @@
    "see": [],
    "short": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.",
    "body": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.\n\n- The ticks and the reasons are kept in your browser (local storage), per job. Nothing is sent anywhere.\n- They are lost if you clear the browser data, and they do not move to another browser or computer. Download the text file to keep them.\n- The shortlist is yours: the text file lists the designs in the order of the job file and says that none was removed and that there is no ranking."
+  },
+  {
+   "id": "sign-in",
+   "kind": "page",
+   "question": "Why do I have to sign in with Hugging Face, and what does the app get from my account?",
+   "topic": "Using the app",
+   "also": [
+    "login",
+    "hugging face account",
+    "allowed list",
+    "not on the list",
+    "e-mail address",
+    "sign out",
+    "cookie",
+    "open in its own tab"
+   ],
+   "keywords": [
+    "sign in",
+    "login",
+    "Hugging Face",
+    "e-mail",
+    "list",
+    "cookie",
+    "account"
+   ],
+   "refs": [],
+   "status": "draft",
+   "see": [
+    "data-sent",
+    "design-file"
+   ],
+   "short": "Only the hosted version asks for a sign-in, because a job uses a GPU and the Biohub credits of the person who runs the app. Learn, Tutorial, Examples and Help are open to everybody.",
+   "body": "Only the hosted version asks for a sign-in, because a job uses a GPU and the Biohub credits of the person who runs the app. Learn, Tutorial, Examples and Help are open to everybody.\n\n- **What the app gets:** your Hugging Face user name, your name and your e-mail address (the app asks for the `email` permission). It does not get your password and it does not get an access token that it keeps.\n- **What it does with them:** it checks them against a list kept by the person who runs the app; it writes them into the record of each job you start and into the design files you download; the page shows your user name at the top.\n- **Not on the list:** you are told so and nothing else happens. Send the e-mail address of your Hugging Face account (or your user name) to the person who runs the app. An e-mail address counts only when Hugging Face says it is verified.\n- **How long:** the sign-in lasts eight hours, in a cookie of this app; \"Sign out\" removes it.\n- **If the page is shown inside another page** (the Hugging Face page of the Space), the cookie is not kept; open the app in its own tab (the top bar offers a link)."
   },
   {
    "id": "target-atoms-given",
@@ -672,7 +752,7 @@
     "score-is-not-proof"
    ],
    "short": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.",
-   "body": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.\n\n- If the prediction looks like the design, the design is at least consistent with what a second model knows. That is called refolding or self-consistency.\n- ESMFold2 runs as a web service of Biohub: the sequences leave your computer when it runs. In this demo nothing runs; the results are pre-computed.\n- AlphaFold2 (given the target as template and the design as starting pose) is kept as a backup. It would be an easier test for the binder than ESMFold2 (our reading, not tested separately)."
+   "body": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.\n\n- If the prediction looks like the design, the design is at least consistent with what a second model knows. That is called refolding or self-consistency.\n- ESMFold2 runs as a web service of Biohub: when the app checks a design, the sequences of the target and of the binder leave the computer that runs the app (see the note on what is sent). The demo jobs were checked earlier and nothing runs when you look at them.\n- AlphaFold2 (given the target as template and the design as starting pose) is kept as a backup. It would be an easier test for the binder than ESMFold2 (our reading, not tested separately)."
   },
   {
    "id": "metric-plddt_binder",

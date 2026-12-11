@@ -18,6 +18,7 @@ FOLD_PY = _env("APP_FOLD_PYTHON", "/media/brandani/data/tools/esmfold2/env/bin/p
 RUN_GUARDED = _env("APP_RUN_GUARDED", REPO / "pipeline" / "run_guarded.sh")
 RUNS_UNDER = _env("APP_RUNS_SUBDIR", "app_local")                                         # design runs go to <RFD4_TOOLS>/runs/<this>/<job>/seed<N>
 DATA_DIR = _env("APP_DATA_DIR", Path(RFD4_TOOLS) / "runs" / RUNS_UNDER / "data")           # the data folder of the local service: index.json, metrics.json, jobs/<id>/ (layout of data/demo)
+LOCAL_USER = dict(name=os.environ.get("APP_USER_NAME", ""), email=os.environ.get("APP_USER_EMAIL", ""))  # who a job is made by when there is no sign-in (a local run); empty is allowed
 MAX_UPLOAD_MB = int(_env("APP_MAX_UPLOAD_MB", "20"))                                       # size of an uploaded structure file that the service reads at most
 KEY_VAR = _env("APP_BIOHUB_KEY_VAR", "BIOHUB_API_KEY_KU")                                 # NAME of the environment variable that holds the Biohub key
 FOLD_MODEL = _env("APP_FOLD_MODEL", "esmfold2-fast-2026-05")

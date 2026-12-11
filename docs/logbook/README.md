@@ -64,4 +64,6 @@ Date, machine, retroactive or live.
 | 2026-12-11 | [Menu order, Examples, Learn as one page, start script; two statements about laboratory results corrected](2026-12-11_menu-and-learn-page.md) |
 | 2026-12-11 | [Pruning: the Dropbox copy of the model code and the unused RFD3 environment and weights deleted after checks; what was kept and why](2026-12-11_pruning.md) |
 | 2026-12-11 | [Learn in the order of the story: two figures, the reference-data chapter, reference values on the results pages, the Tutorial as one page, replay script; counts of all checks](2026-12-11_learn-story-and-reference.md) |
+| 2026-12-11 | [The design file: mmCIF with the record of the job inside; run a design again from it](2026-12-11_design-file.md) |
+| 2026-12-11 | [Sign in with Hugging Face, the hosted wording, and the files for a Hugging Face Space (prepared, not built)](2026-12-11_sign-in-and-space.md) |
 | 2026-12-11 | [Hugging Face Space: what the documentation says about sign-in, private Spaces, secrets, GPU prices, sleep, storage and outbound ports (read, nothing created)](2026-12-11_hf-access-research.md) |

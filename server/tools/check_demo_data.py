@@ -53,7 +53,7 @@ for jr in index["jobs"]:
         n_designs += 1
         base = os.path.join(demo, d["path"])
         tag = f"{job['id']}/{d['id']}"
-        for f in ("design.pdb", "sequence.json", "metrics.json", "esmfold2.cif.gz", "esmfold2.json", "esmfold2_pae.u8"):
+        for f in ("design.pdb", "design.cif", "sequence.json", "metrics.json", "esmfold2.cif.gz", "esmfold2.json", "esmfold2_pae.u8"):
             if not os.path.exists(os.path.join(base, f)):
                 fail(f"{tag}: missing {f}")
         mj = json.load(open(os.path.join(base, "metrics.json")))

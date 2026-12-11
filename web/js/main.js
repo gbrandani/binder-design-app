@@ -9,6 +9,7 @@ import { learnPage, tutorialPage, scrollDoc } from "./learn.js";
 import { jobPage, designPage } from "./results.js";
 import { helpPage } from "./help.js";
 import { releaseDetachedViewers } from "./viewer.js";
+import { renderAccount, signInCard } from "./account.js";
 
 const NAV = [["new", "New job"], ["jobs", "Jobs"], ["learn", "Learn"], ["tutorial", "Tutorial"], ["examples", "Examples"], ["help", "Help"]];
 let shown = ""; // the first part of the address of the page on the screen
@@ -37,7 +38,10 @@ async function route() {
   main.replaceChildren(h("p", { class: "muted", role: "status" }, "Loading…"));
   try {
     let page;
+    const closed = app.me.sign_in_required && !app.me.signed_in; // the sign-in is on and nobody is signed in: the pages that need the service say so
     if (top === "examples") page = await examplesPage(app);
+    else if (top === "new" && closed) page = h("div", {}, h("h1", {}, "New job"), signInCard(app, "Starting a job needs a sign-in."));
+    else if (top === "jobs" && closed) page = h("div", {}, h("h1", {}, "Jobs"), signInCard(app, "The jobs of this app are shown to people who are signed in."), await jobsPage(app));
     else if (top === "new") page = await (app.backend.live ? liveNewJobPage(app, query) : newJobPage(app, query));
     else if (top === "jobs") page = await (app.backend.live ? liveJobsPage(app) : jobsPage(app));
     else if (top === "job" && parts[1] && parts[2]) page = await designPage(app, parts[1], parts[2]);
@@ -63,14 +67,20 @@ async function route() {
 async function start() {
   try {
     const { backend } = await makeBackend("config.json");
+    const me = await backend.me();
+    backend.localData = !me.sign_in_required || me.signed_in; // the jobs of this app are read only by a person who may
     const [index, dictionary, reference] = await Promise.all([backend.index(), backend.dictionary(), backend.reference()]);
-    app = { backend, index, reference, dict: { list: dictionary.metrics, byId: new Map(dictionary.metrics.map((m) => [m.id, m])) } };
+    app = { backend, index, reference, me, hosted: !!backend.hosted, dict: { list: dictionary.metrics, byId: new Map(dictionary.metrics.map((m) => [m.id, m])) } };
     document.getElementById("banner").textContent = index.banner;
     if (backend.live) {
       document.title = "Binder design";
-      document.getElementById("foot").replaceChildren("This page talks to the service on this computer. A structure file you upload stays on this computer; the sequences of the target and of each binder are sent to the Biohub API for the check (", h("a", { href: "#/help/data-sent" }, "what is sent"), "). 3D view: 3Dmol.js (BSD-3-Clause).");
+      document.getElementById("foot").replaceChildren(app.hosted
+        ? "This page talks to the server of this app, a Hugging Face Space. A structure file you upload is sent to that server and kept on its disk until the Space restarts; the sequences of the target and of each binder are sent to the Biohub API for the check ("
+        : "This page talks to the service on this computer. A structure file you upload stays on this computer; the sequences of the target and of each binder are sent to the Biohub API for the check (",
+        h("a", { href: "#/help/data-sent" }, "what is sent"), "). 3D view: 3Dmol.js (BSD-3-Clause).");
     }
     document.getElementById("nav").replaceChildren(...NAV.map(([r, t]) => h("a", { href: `#/${r}`, "data-route": r }, t)));
+    renderAccount(app, document.getElementById("account"));
     window.addEventListener("hashchange", route);
     await route();
   } catch (e) {

@@ -48,3 +48,9 @@ How do I order the gene for a design?	-	claude
 How much does it cost to run a job?	-	claude
 What is the capital of France?	-	claude
 How does the app handle the inconsistency between PDB and RFD4 residue numbering?	residue-numbering	operator
+Can I run a design again with changed settings?	design-file	claude
+What is inside the file I download from a design?	design-file	claude
+Is the output a PDB file?	design-file	claude
+Why do I need a Hugging Face account to start a job?	sign-in	claude
+I am signed in but it says my account is not on the list, what do I do?	sign-in	claude
+Does the app keep my e-mail address?	sign-in|data-sent	claude

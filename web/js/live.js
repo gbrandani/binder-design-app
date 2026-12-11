@@ -38,7 +38,7 @@ export async function liveJobsPage(app) {
   const box = h("div");
   const root = h("div", {},
     h("h1", {}, "Jobs"),
-    h("p", { class: "lead" }, "The jobs of this computer, newest first, then the pre-computed demo jobs. A job runs when the ones before it are finished; one design at a time."),
+    h("p", { class: "lead" }, `The jobs of ${app.hosted ? "this app" : "this computer"}, newest first, then the pre-computed demo jobs. A job runs when the ones before it are finished; one design at a time.`),
     box,
     h("h2", {}, "Demo jobs"),
     h("p", { class: "muted" }, "Real outputs of earlier runs (a pilot on four targets), kept to show what a result looks like."),
@@ -54,7 +54,7 @@ export async function liveJobsPage(app) {
           h("td", {}, h("a", { href: `#/job/${j.id}` }, j.id)), h("td", {}, j.title),
           h("td", {}, statusChip(j.status), " ", WORKING.includes(j.status) ? h("span", { class: "muted" }, stageLine(j, now)) : ""),
           h("td", { class: "num" }, String(j.n_designs)), h("td", { class: "num" }, String(j.n_failed_calls))))))
-      : h("p", {}, "No job has been run on this computer yet. ", h("a", { href: "#/new" }, "Start one"), "."));
+      : h("p", {}, `No job has been run on ${app.hosted ? "this app" : "this computer"} yet. `, h("a", { href: "#/new" }, "Start one"), "."));
   }
   draw(jobs, server_time);
   // While a job is waiting or running the list is read again every 4 s, until the page is left.

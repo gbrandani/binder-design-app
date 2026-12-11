@@ -43,7 +43,7 @@ function metricsContent(app) {
     head(1),
     ...(isApp
       ? [h("ul", {},
-          h("li", {}, "Real: the designs of the jobs you run come from the design model (RFD4-Proteina) running on this computer, and their predictions and numbers from ESMFold2-Fast through the Biohub API. The examples are real outputs of earlier runs on four targets (28 designs)."),
+          h("li", {}, `Real: the designs of the jobs you run come from the design model (RFD4-Proteina) running on ${app.hosted ? "the server of this app" : "this computer"}, and their predictions and numbers from ESMFold2-Fast through the Biohub API. The examples are real outputs of earlier runs on four targets (28 designs).`),
           h("li", {}, "Not real: the target descriptions of the four examples are drafts."),
           h("li", {}, "Not in this app yet: reference values for experimentally tested binders, a second validator (AlphaFold2 is kept as a backup and is not run), the assistant, limits on the size of a job, a button to stop a running job."))]
       : [h("ul", {},

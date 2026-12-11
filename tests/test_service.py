@@ -211,6 +211,29 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 422)
         self.assertIn("not in the selected target residues", r.json()["detail"])
 
+    def test_a_design_file_is_read_back_and_a_foreign_file_is_refused(self):
+        from test_design_cif import make_job, UPLOAD
+        import design_cif
+        job = make_job(self.data, user=dict(name="A. User", email="user@example.org"))
+        cif = design_cif.write_for_design(job, "seed101").read_bytes()
+        r = self.client.post("/api/design-file", files={"file": ("design.cif", cif)})
+        self.assertEqual(r.status_code, 200, r.text)
+        j = r.json()
+        import base64
+        self.assertEqual(base64.b64decode(j["upload"]["base64"]), UPLOAD)
+        self.assertEqual((j["can_run_again"], j["request"]["targets"], j["user"]["email"], j["info"]["design_id"]), (True, ["A:10-12A"], "user@example.org", "seed101"))
+        r = self.client.post("/api/design-file", files={"file": ("x.cif", b"data_x\n_cell.length_a 1\n")})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("no record of this app", r.json()["detail"])
+
+    def test_who_made_a_job_and_what_it_was_loaded_from_are_kept(self):
+        with mock.patch.dict(os.environ, {}), mock.patch.object(service.config, "LOCAL_USER", dict(name="Prof. X", email="x@example.org")):
+            jid = self.post_job(data=dict(FORM, based_on="oldjob/seed101")).json()["id"]
+        wait_for(lambda: self.job(jid)["status"] in ("done", "failed", "interrupted"))
+        j = json.loads((self.data / "jobs" / jid / "job.json").read_text())
+        self.assertEqual(j["user"], dict(name="Prof. X", email="x@example.org"))
+        self.assertEqual(json.loads((self.data / "jobs" / jid / "request.json").read_text())["based_on"], "oldjob/seed101")
+
     def test_inspect_gives_the_residue_numbers_as_in_the_file(self):
         j = self.client.post("/api/inspect", files={"file": ("x.pdb", PDB)}).json()
         self.assertEqual(j["chains"][0]["labels"], ["10", "11", "12", "12A", "13", "20"])

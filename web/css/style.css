@@ -180,3 +180,7 @@ td.ref { font-size: 0.85rem; color: var(--ink2); min-width: 15em; }
 .figure { margin: 18px 0; padding: 10px; border: 1px solid var(--grid); border-radius: 8px; background: #fff; }
 .figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .figure figcaption { margin-top: 8px; font-size: 0.9rem; color: var(--ink2); }
+
+/* sign-in (hosted version only) */
+.account { margin-left: auto; font-size: 0.95rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.account:empty { display: none; }

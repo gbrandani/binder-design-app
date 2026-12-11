@@ -11,5 +11,5 @@ see: design-vs-prediction, score-is-not-proof
 ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.
 
 - If the prediction looks like the design, the design is at least consistent with what a second model knows. That is called refolding or self-consistency.
-- ESMFold2 runs as a web service of Biohub: the sequences leave your computer when it runs. In this demo nothing runs; the results are pre-computed.
+- ESMFold2 runs as a web service of Biohub: when the app checks a design, the sequences of the target and of the binder leave the computer that runs the app (see the note on what is sent). The demo jobs were checked earlier and nothing runs when you look at them.
 - AlphaFold2 (given the target as template and the design as starting pose) is kept as a backup. It would be an easier test for the binder than ESMFold2 (our reading, not tested separately).

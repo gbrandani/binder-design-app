@@ -10,7 +10,7 @@ You have a table of numbers. What has the app given you, and what is still to do
 
 ## What you have
 
-For each design: the structure the model made, its sequence, the prediction of a second model and the numbers that compare them. For the job: the exact input in the recipe card, the versions of the models, the reasons for every call that gave no design. All of it can be downloaded: the structure of the design, the predicted complex, the metrics and the sequences of each design, and a text summary of your shortlist with your reasons.
+For each design: the structure the model made, its sequence, the prediction of a second model and the numbers that compare them. For the job: the exact input in the recipe card, the versions of the models, the reasons for every call that gave no design. All of it can be downloaded: the structure of the design (an mmCIF file that also holds the record of the job, so that you can load it on the New job page and run the design again, with or without changes), the predicted complex, the metrics and the sequences of each design, and a text summary of your shortlist with your reasons.
 
 ## What you do not have
 
