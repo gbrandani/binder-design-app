@@ -1,0 +1,405 @@
+{
+ "format_version": 1,
+ "validator": "esmfold2-fast-2026-05",
+ "what": "ESMFold2-Fast numbers for designs that other groups made and tested in the laboratory, and for the same kind of design with the binder sequence shuffled.",
+ "dataset": "Overath et al., Zenodo record 15722219, version 1.0.0, CC-BY-4.0: 3,611 designs after cleaning, 386 binders and 3,225 non-binders, 15 targets, 20 experiments",
+ "analysis": "docs/logbook/2026-12-09_benchmark-reference.md; table results/2026-12-benchmark-reference/descriptive_real/summary_pooled.tsv",
+ "table_sha256": "0ce78053b144fc3f06194b28a522e22d8c348fdd2d4a9b9142f7b0fbde41d464",
+ "percentiles": "median, and the 10th and 90th percentile (the middle 80 % of the group lies between them)",
+ "populations": {
+  "all_eligible_weighted": {
+   "text": "the 13 experiments that had enough binders and designs for the comparison, each experiment counted once in each group",
+   "experiments": 13,
+   "binders": 371,
+   "non_binders": 2888,
+   "effective_binders": 131.4,
+   "effective_non_binders": 994.8
+  },
+  "not_preselected": {
+   "text": "the 7 of them whose designs do not look pre-selected with AlphaFold2 (fewer than 85 % of their designs have an AlphaFold2 interface PAE below 10 \u00c5; inferred from the scores, not checked in the papers of the experiments), each experiment counted once in each group",
+   "experiments": 7,
+   "binders": 242,
+   "non_binders": 2493,
+   "effective_binders": 62.3,
+   "effective_non_binders": 704.6
+  },
+  "shuffled": {
+   "text": "200 of the designs, drawn at random, with the binder sequence shuffled (same composition, fixed seed)",
+   "designs": 200
+  }
+ },
+ "metrics": {
+  "binder_fold_rmsd": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.6258,
+     "p10": 0.3178,
+     "p90": 1.9288
+    },
+    "not_preselected": {
+     "median": 0.9966,
+     "p10": 0.4322,
+     "p90": 2.3854
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.7432,
+     "p10": 0.293,
+     "p90": 2.5506
+    },
+    "not_preselected": {
+     "median": 1.0663,
+     "p10": 0.4985,
+     "p90": 3.4921
+    }
+   },
+   "shuffled": {
+    "median": 15.172,
+    "p10": 10.1895,
+    "p90": 23.973
+   }
+  },
+  "binder_length": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 65.0,
+     "p10": 56.0,
+     "p90": 100.0
+    },
+    "not_preselected": {
+     "median": 63.0,
+     "p10": 55.719,
+     "p90": 65.0
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 65.0,
+     "p10": 56.0,
+     "p90": 104.492
+    },
+    "not_preselected": {
+     "median": 64.0,
+     "p10": 54.0,
+     "p90": 65.0
+    }
+   },
+   "shuffled": {
+    "median": 65.0,
+    "p10": 55.0,
+    "p90": 124.0
+   }
+  },
+  "binder_placement_rmsd": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 2.4773,
+     "p10": 0.9888,
+     "p90": 28.981
+    },
+    "not_preselected": {
+     "median": 4.5525,
+     "p10": 1.467,
+     "p90": 39.2016
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 4.41,
+     "p10": 1.1887,
+     "p90": 35.1563
+    },
+    "not_preselected": {
+     "median": 16.3864,
+     "p10": 3.0222,
+     "p90": 41.4761
+    }
+   },
+   "shuffled": {
+    "median": 27.72,
+    "p10": 18.992,
+    "p90": 49.1125
+   }
+  },
+  "ipae_mean": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 5.5006,
+     "p10": 3.7565,
+     "p90": 19.2079
+    },
+    "not_preselected": {
+     "median": 9.027,
+     "p10": 4.5578,
+     "p90": 21.1756
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 10.4348,
+     "p10": 4.1601,
+     "p90": 24.5682
+    },
+    "not_preselected": {
+     "median": 18.8378,
+     "p10": 8.7671,
+     "p90": 26.3211
+    }
+   },
+   "shuffled": {
+    "median": 25.2941,
+    "p10": 19.4193,
+    "p90": 28.9427
+   }
+  },
+  "ipae_min_pair": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.73,
+     "p10": 0.3999,
+     "p90": 7.223
+    },
+    "not_preselected": {
+     "median": 0.9014,
+     "p10": 0.468,
+     "p90": 10.6042
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 2.3819,
+     "p10": 0.5601,
+     "p90": 14.8227
+    },
+    "not_preselected": {
+     "median": 7.3281,
+     "p10": 1.2364,
+     "p90": 17.8995
+    }
+   },
+   "shuffled": {
+    "median": 13.3047,
+    "p10": 4.1406,
+    "p90": 21.8203
+   }
+  },
+  "ipsae_d0chn": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.8287,
+     "p10": 0.2638,
+     "p90": 0.9104
+    },
+    "not_preselected": {
+     "median": 0.8107,
+     "p10": 0.0,
+     "p90": 0.873
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.4858,
+     "p10": 0.0,
+     "p90": 0.8698
+    },
+    "not_preselected": {
+     "median": 0.2313,
+     "p10": 0.0,
+     "p90": 0.7765
+    }
+   },
+   "shuffled": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.3196
+   }
+  },
+  "ipsae_d0dom": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.7976,
+     "p10": 0.011,
+     "p90": 0.9097
+    },
+    "not_preselected": {
+     "median": 0.7645,
+     "p10": 0.0,
+     "p90": 0.8724
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.4484,
+     "p10": 0.0,
+     "p90": 0.869
+    },
+    "not_preselected": {
+     "median": 0.0108,
+     "p10": 0.0,
+     "p90": 0.7239
+    }
+   },
+   "shuffled": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.1147
+   }
+  },
+  "ipsae_d0res": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.6929,
+     "p10": 0.011,
+     "p90": 0.8095
+    },
+    "not_preselected": {
+     "median": 0.6315,
+     "p10": 0.0,
+     "p90": 0.773
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.2621,
+     "p10": 0.0,
+     "p90": 0.7564
+    },
+    "not_preselected": {
+     "median": 0.0108,
+     "p10": 0.0,
+     "p90": 0.5444
+    }
+   },
+   "shuffled": {
+    "median": 0.0,
+    "p10": 0.0,
+    "p90": 0.0188
+   }
+  },
+  "iptm": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.8888,
+     "p10": 0.307,
+     "p90": 0.9345
+    },
+    "not_preselected": {
+     "median": 0.872,
+     "p10": 0.2167,
+     "p90": 0.9346
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.7048,
+     "p10": 0.1629,
+     "p90": 0.9078
+    },
+    "not_preselected": {
+     "median": 0.3057,
+     "p10": 0.1302,
+     "p90": 0.8675
+    }
+   },
+   "shuffled": {
+    "median": 0.1709,
+    "p10": 0.0775,
+    "p90": 0.6666
+   }
+  },
+  "plddt_binder": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.879,
+     "p10": 0.7069,
+     "p90": 0.917
+    },
+    "not_preselected": {
+     "median": 0.8688,
+     "p10": 0.6223,
+     "p90": 0.9032
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.8058,
+     "p10": 0.5876,
+     "p90": 0.8959
+    },
+    "not_preselected": {
+     "median": 0.7009,
+     "p10": 0.5446,
+     "p90": 0.8527
+    }
+   },
+   "shuffled": {
+    "median": 0.4599,
+    "p10": 0.3422,
+    "p90": 0.6136
+   }
+  },
+  "ptm": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.8811,
+     "p10": 0.6359,
+     "p90": 0.9363
+    },
+    "not_preselected": {
+     "median": 0.7935,
+     "p10": 0.5898,
+     "p90": 0.9276
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.7877,
+     "p10": 0.581,
+     "p90": 0.9193
+    },
+    "not_preselected": {
+     "median": 0.7247,
+     "p10": 0.5494,
+     "p90": 0.8362
+    }
+   },
+   "shuffled": {
+    "median": 0.662,
+    "p10": 0.4871,
+    "p90": 0.7909
+   }
+  },
+  "target_rmsd": {
+   "binders": {
+    "all_eligible_weighted": {
+     "median": 0.8839,
+     "p10": 0.4231,
+     "p90": 5.5213
+    },
+    "not_preselected": {
+     "median": 1.5961,
+     "p10": 0.5994,
+     "p90": 21.5371
+    }
+   },
+   "non_binders": {
+    "all_eligible_weighted": {
+     "median": 0.945,
+     "p10": 0.4607,
+     "p90": 5.397
+    },
+    "not_preselected": {
+     "median": 1.63,
+     "p10": 0.604,
+     "p90": 9.3749
+    }
+   },
+   "shuffled": {
+    "median": 1.072,
+    "p10": 0.4955,
+    "p90": 6.4235
+   }
+  }
+ }
+}

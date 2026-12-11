@@ -1,11 +1,11 @@
-// Router and start-up. Routes (hash): #/new (the first page), #/jobs, #/job/<id>, #/job/<id>/<design>, #/learn[/<chapter, section or metric>], #/tutorial[/<step>], #/examples, #/help[/<note>][?q=<question>]. The old #/targets is the Examples page.
+// Router and start-up. Routes (hash): #/new (the first page), #/jobs, #/job/<id>, #/job/<id>/<design>, #/learn[/<chapter, section or metric>], #/tutorial[/<step, section>], #/examples, #/help[/<note>][?q=<question>]. The old #/targets is the Examples page.
 import { h } from "./util.js";
 import { makeBackend } from "./backend.js";
 import { hideTip } from "./plots.js";
 import { examplesPage, jobsPage, newJobPage } from "./pages.js";
 import { liveJobsPage } from "./live.js";
 import { liveNewJobPage } from "./newjob.js";
-import { learnPage, tutorialPage, scrollLearn } from "./learn.js";
+import { learnPage, tutorialPage, scrollDoc } from "./learn.js";
 import { jobPage, designPage } from "./results.js";
 import { helpPage } from "./help.js";
 import { releaseDetachedViewers } from "./viewer.js";
@@ -27,8 +27,8 @@ async function route() {
   const main = document.getElementById("app");
   hideTip();
   const top = parts[0] === "targets" ? "examples" : parts[0] || "new";
-  // inside the Learn page a link only moves to another place on the same page
-  if (top === "learn" && shown === "learn" && main.querySelector(".learn-page")) { scrollLearn(parts[1]); return; }
+  // inside the Learn page or the Tutorial page a link only moves to another place on the same page
+  if ((top === "learn" || top === "tutorial") && shown === top && main.querySelector(`.doc-page[data-section="${top}"]`)) { scrollDoc(parts[1]); return; }
   for (const a of document.querySelectorAll("nav a")) {
     const on = a.dataset.route === (top === "job" ? "jobs" : top);
     a.classList.toggle("on", on);
@@ -42,8 +42,8 @@ async function route() {
     else if (top === "jobs") page = await (app.backend.live ? liveJobsPage(app) : jobsPage(app));
     else if (top === "job" && parts[1] && parts[2]) page = await designPage(app, parts[1], parts[2]);
     else if (top === "job" && parts[1]) page = await jobPage(app, parts[1]);
-    else if (top === "tutorial") page = await tutorialPage(app, parts[1]);
-    else if (top === "learn") page = await learnPage(app, parts[1]);
+    else if (top === "tutorial") page = await tutorialPage(app);
+    else if (top === "learn") page = await learnPage(app);
     else if (top === "help") page = await helpPage(app, parts[1], query);
     else page = h("div", {}, h("h1", {}, "Page not found"), h("p", {}, h("a", { href: "#/new" }, "Go to New job")));
     if (my !== token) return;
@@ -52,7 +52,7 @@ async function route() {
     document.title = (page.querySelector("h1") ? page.querySelector("h1").textContent + " · " : "") + (app.backend.live ? "Binder design" : "Binder design (demo)");
     page.dispatchEvent(new Event("mounted"));
     shown = top;
-    if (top === "learn") scrollLearn(parts[1]); else window.scrollTo(0, 0);
+    if (top === "learn" || top === "tutorial") scrollDoc(parts[1]); else window.scrollTo(0, 0);
   } catch (e) {
     if (my !== token) return;
     console.error(e);
@@ -63,8 +63,8 @@ async function route() {
 async function start() {
   try {
     const { backend } = await makeBackend("config.json");
-    const [index, dictionary] = await Promise.all([backend.index(), backend.dictionary()]);
-    app = { backend, index, dict: { list: dictionary.metrics, byId: new Map(dictionary.metrics.map((m) => [m.id, m])) } };
+    const [index, dictionary, reference] = await Promise.all([backend.index(), backend.dictionary(), backend.reference()]);
+    app = { backend, index, reference, dict: { list: dictionary.metrics, byId: new Map(dictionary.metrics.map((m) => [m.id, m])) } };
     document.getElementById("banner").textContent = index.banner;
     if (backend.live) {
       document.title = "Binder design";
@@ -76,7 +76,10 @@ async function start() {
   } catch (e) {
     console.error(e);
     document.getElementById("app").replaceChildren(h("div", { class: "card error", role: "alert" }, h("h1", {}, "The page could not start"), h("p", {}, e.message),
-      h("p", {}, "Most likely the page is not served from the repository folder. Stop the web server, start it again in the folder that contains ", h("code", {}, "web/"), " and ", h("code", {}, "data/"), " (", h("code", {}, "python3 -m http.server 8000"), "), and open ", h("code", {}, "http://localhost:8000/web/index.html"), ".")));
+      // an error of the kind "x is not a function" right after an update usually means that the browser still holds an older copy of one of the page files
+      h("p", {}, e instanceof TypeError ? h("strong", {}, "Most likely your browser still holds an older copy of a page file. ") : "If the app was just updated, your browser may still hold an older copy of a page file. ",
+        "Press ", h("kbd", {}, "Ctrl+Shift+R"), " (", h("kbd", {}, "Cmd+Shift+R"), " on a Mac) once to load all files again."),
+      h("p", {}, "Otherwise the page may not be served from the repository folder. Stop the web server, start it again in the folder that contains ", h("code", {}, "web/"), " and ", h("code", {}, "data/"), " (", h("code", {}, "python3 -m http.server 8000"), "), and open ", h("code", {}, "http://localhost:8000/web/index.html"), ".")));
   }
 }
 start();

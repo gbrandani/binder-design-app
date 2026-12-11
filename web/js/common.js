@@ -96,3 +96,40 @@ export function sequenceStrip(chainId, rows, { mark = () => "", title = () => ""
   }
   return h("div", { class: "seq" }, h("div", { class: "seq-chain" }, `Chain ${chainId} (${rows.length} residues)`), h("div", { class: "seq-body" }, ...groups));
 }
+
+// ---------------------------------------------------------------- reference values (data/demo/reference.json, made by server/tools/make_reference_data.py)
+// The same metrics for designs that other groups made and tested in the laboratory. Context, not a limit: no threshold, colour or verdict comes from it.
+const refTriple = (m, x) => `${fmtMetric(m, x.median)} (${fmtMetric(m, x.p10)} to ${fmtMetric(m, x.p90)})`;
+const LEARN_REF = "#/learn/reference-data";
+
+// the section of the job page: a table of every metric that has reference values
+export function referenceSection(app) {
+  const ref = app.reference;
+  if (!ref) return null;
+  const P = ref.populations, A = P.all_eligible_weighted, N = P.not_preselected;
+  const metrics = app.dict.list.filter((m) => ref.metrics[m.id]);
+  const head = ["Metric", `Binders, ${A.experiments} experiments`, `Non-binders, ${A.experiments} experiments`, `Binders, ${N.experiments} experiments not pre-selected`, `Non-binders, ${N.experiments} experiments not pre-selected`, "Same kind of design, binder sequence shuffled"];
+  const cell = (m, group, pop) => h("td", { class: "num" }, refTriple(m, pop ? ref.metrics[m.id][group][pop] : ref.metrics[m.id][group]));
+  return h("details", { class: "card reference", open: true },
+    h("summary", {}, h("strong", {}, "Reference: the same numbers for designs that other groups tested in the laboratory")),
+    h("p", {}, `ESMFold2-Fast was run on designs made and tested by other groups: ${A.binders + A.non_binders} designs in the ${A.experiments} experiments below, of which ${A.binders} bound their target in the experiment and ${A.non_binders} did not. The table gives, for each metric, the median and, in brackets, the 10th and 90th percentile: the middle 80 % of the group lies between them. Every experiment counts once in each group, because the experiments differ in size and in how many binders they had.`),
+    h("div", { class: "table-scroll" }, h("table", { class: "metrics" },
+      h("thead", {}, h("tr", {}, ...head.map((t) => h("th", { scope: "col" }, t)))),
+      h("tbody", {}, ...metrics.map((m) => h("tr", {}, h("th", { scope: "row" }, metricLabel(m)), cell(m, "binders", "all_eligible_weighted"), cell(m, "non_binders", "all_eligible_weighted"),
+        cell(m, "binders", "not_preselected"), cell(m, "non_binders", "not_preselected"), cell(m, "shuffled", null)))))),
+    h("p", { class: "muted" }, `The ranges of binders and non-binders overlap widely, and these designs were made with other methods than RFD4-Proteina, so this is context for reading a number and not a limit. The two populations differ because ${A.experiments - N.experiments} of the ${A.experiments} experiments look pre-selected with AlphaFold2 (their non-binders had already been through an AlphaFold2 check). The shuffled sequences show what the numbers look like when the sequence carries no information. `,
+      h("a", { href: LEARN_REF }, "How this reference set was made and what it can and cannot say (Learn)"), "."));
+}
+
+// the cell of the table of one design: medians only (the ranges are in the title of the cell and in the table of the job page)
+export function referenceCell(app, m) {
+  const ref = app.reference;
+  const r = ref && ref.metrics[m.id];
+  if (!r) return h("td", { class: "muted" }, "none");
+  const A = ref.populations.all_eligible_weighted, N = ref.populations.not_preselected;
+  const med = (x) => fmtMetric(m, x.median);
+  return h("td", { class: "ref", title: `Binders ${refTriple(m, r.binders.all_eligible_weighted)}; non-binders ${refTriple(m, r.non_binders.all_eligible_weighted)} (${A.experiments} experiments). Binders ${refTriple(m, r.binders.not_preselected)}; non-binders ${refTriple(m, r.non_binders.not_preselected)} (${N.experiments} experiments not pre-selected). Shuffled ${refTriple(m, r.shuffled)}.` },
+    h("span", {}, `${A.experiments} experiments: binders ${med(r.binders.all_eligible_weighted)}, non-binders ${med(r.non_binders.all_eligible_weighted)}`), h("br"),
+    h("span", {}, `${N.experiments} not pre-selected: binders ${med(r.binders.not_preselected)}, non-binders ${med(r.non_binders.not_preselected)}`), h("br"),
+    h("span", {}, `shuffled sequence: ${med(r.shuffled)}`));
+}

@@ -2,7 +2,7 @@
 id: binder-length
 question: Who decides how long the binder is?
 topic: Designing with RFD4-Proteina
-also: how long will my binder be; can I choose the number of residues; what does the range 50-120 mean; is there an end-of-sequence token; does the model predict the length; how do I get a binder of exactly 80 residues
+also: how long will my binder be; how big will my designed protein be; how large is the binder; can I choose the number of residues; what does the range 50-120 mean; is there an end-of-sequence token; does the model predict the length; how do I get a binder of exactly 80 residues
 keywords: length; residues; size; range; contig; end token; stop; fixed length
 refs: R1; R2; R14
 status: draft

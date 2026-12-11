@@ -68,6 +68,16 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         worker.shutdown()
 
     app = FastAPI(title="binder design, local service", lifespan=lifespan)
+
+    @app.middleware("http")
+    async def pages_and_data_are_always_revalidated(request: Request, call_next):
+        # The page (js, css, json) changes whenever the app is updated. Without this header a browser may keep using an old file
+        # without asking (it did: a new main.js with an old backend.js, "backend.reference is not a function"). "no-cache" means:
+        # keep a copy, but ask the service every time whether it is still the current one (an unchanged file answers 304, a few bytes).
+        resp = await call_next(request)
+        if request.url.path.startswith(("/web/", "/data/", "/demo/")):
+            resp.headers["Cache-Control"] = "no-cache"
+        return resp
     app.state.worker = worker
 
     @app.exception_handler(RequestValidationError)

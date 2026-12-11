@@ -219,11 +219,15 @@ class ServiceTests(unittest.TestCase):
         web, demo = self.data / "w", self.data / "d"
         web.mkdir(); demo.mkdir()
         (web / "index.html").write_text("<p>page</p>"); (demo / "index.json").write_text("{}")
+        (web / "figures").mkdir(); (web / "figures" / "f.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
         self.client.__exit__(None, None, None)
         self.make(web_dir=web, demo_dir=demo)
         r = self.client.get("/", follow_redirects=False)
         self.assertEqual((r.status_code, r.headers["location"]), (307, "/web/index.html"))
         self.assertEqual(self.client.get("/web/index.html").text, "<p>page</p>")
+        self.assertTrue(self.client.get("/web/figures/f.svg").headers["content-type"].startswith("image/svg+xml"))  # a figure of the Learn page is drawn as an image
+        for url in ("/web/index.html", "/web/config.json", "/demo/index.json", "/data/index.json"):                 # an updated page must never be mixed with old files from the browser's cache
+            self.assertEqual(self.client.get(url).headers.get("cache-control"), "no-cache", url)
         cfg = self.client.get("/web/config.json").json()                                       # the page is told to use the service, whatever web/config.json says
         self.assertEqual((cfg["backend"], cfg["dataRoot"], cfg["demoRoot"], cfg["apiRoot"]), ("http", "/data", "/demo", "/api"))
         self.assertEqual(self.client.get("/demo/index.json").json(), {})
@@ -320,6 +324,19 @@ class StartScriptTests(unittest.TestCase):
         r = subprocess.run(["bash", self.SCRIPT], capture_output=True, text=True, timeout=20, env=dict(os.environ, APP_SERVICE_PYTHON="/nonexistent/python"))
         self.assertEqual(r.returncode, 1)
         self.assertIn("Cannot find the Python of the service", r.stderr)
+
+
+
+@unittest.skipUnless(HAVE, "FastAPI is not installed in this Python")
+class ReplayTests(unittest.TestCase):
+    """tests/api_flow.py --self-test: the calls of the page replayed over HTTP against the real service (stand-in runner), in a separate process."""
+
+    def test_replay_of_the_page_calls_passes(self):
+        import subprocess
+        r = subprocess.run([sys.executable, str(HERE / "api_flow.py"), "--self-test"], capture_output=True, text=True, timeout=300, env=dict(os.environ, APP_SERVICE_PYTHON=sys.executable))
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-2000:])
+        self.assertIn(" 0 failed", r.stdout)
+        self.assertGreaterEqual(r.stdout.count("\nok "), 30)
 
 
 if __name__ == "__main__":

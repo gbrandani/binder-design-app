@@ -51,6 +51,8 @@ export class StaticBackend {
     return this._pages[section];
   }
   dictionary() { return this._get("metrics.json", "json"); }
+  // Reference values of the metrics for tested designs of other groups (data/demo/reference.json); null if the data folder has none.
+  reference() { return this._get("reference.json", "json").catch(() => null); }
   async job(id) {
     const idx = await this.index();
     const ref = idx.jobs.find((j) => j.id === id);
@@ -89,6 +91,7 @@ export class HttpBackend extends StaticBackend {
     this.demoJobs = new Map();
   }
   url(path) { return path.startsWith(DEMO) ? `${this.demoRoot}/${path.slice(DEMO.length)}` : super.url(path); }
+  reference() { return this._get(DEMO + "reference.json", "json").catch(() => null); }
 
   // A call to the service; the answer is never remembered. An error carries the service's plain-text reason.
   async api(path, opts) {

@@ -1,0 +1,33 @@
+ok    status: the service answers (binder design, local service)
+ok    the page's config.json tells it to use the service
+ok    inspect: the file has 2 chain(s)
+ok    inspect: the chosen chain A is in the file
+ok    hotspot rules: 'exposed_top3' is offered (default: exposed_top3)
+ok    hotspot atoms: every atom of 3 residue(s) listed with its exposed surface
+ok    hotspot atoms: every atom has a surface area
+ok    hotspot atoms: only exposed atoms are flagged by the rule
+      flagged: A:56:CB,CD2,CE2; A:115:CB,CG,SD; A:123:CD1,CE1,OH
+ok    start: the job is accepted ({'id': 'j20261211_134520_310_b55e', 'status': 'queued', 'jobs_ahead': 0})
+ok    job record: status queued
+ok    job record: the inputs are the ones sent
+         0.0 s  queued      queued
+         3.0 s  running     the design model is generating the binder
+        99.1 s  running     reading the generated design
+       105.1 s  running     ESMFold2-Fast is predicting the complex of the designed binder and the target
+       108.1 s  done        finished
+ok    the job ends as done (it ended as done)
+ok    the log can be read
+ok    the job is in the list of jobs
+ok    results: 1 design(s) of 1 asked for
+ok    the metric dictionary is served (19 metrics)
+ok    the finished job is in the data index (the Jobs page reads it)
+ok    design seed101: metrics.json is served
+ok    design seed101: all 19 metrics present
+ok    design seed101: design.pdb is served
+ok    design seed101: esmfold2.cif.gz is served
+ok    design seed101: esmfold2.json is served
+ok    design seed101: sequence.json is served
+      design     length      plddt_binder  binder_fold_rmsd  binder_placement         ipae_mean       ipsae_d0res
+      seed101       113             0.809             0.409            22.021            20.294             0.000
+
+23 ok, 0 failed

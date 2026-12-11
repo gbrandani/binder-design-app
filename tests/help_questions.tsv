@@ -47,3 +47,4 @@ Can I upload my own target protein?	-	claude
 How do I order the gene for a design?	-	claude
 How much does it cost to run a job?	-	claude
 What is the capital of France?	-	claude
+How does the app handle the inconsistency between PDB and RFD4 residue numbering?	residue-numbering	operator

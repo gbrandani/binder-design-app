@@ -137,33 +137,28 @@ article.metric h3 { margin-bottom: 2px; }
 .help-note .card > p:first-child { font-size: 1.05rem; margin-top: 0.3em; }
 
 /* Learn and Tutorial */
-.course-list { list-style: none; padding: 0; margin: 12px 0; counter-reset: step; }
-.course-list li.card { max-width: 80ch; counter-increment: step; }
-.course-list li.card h2::before { content: counter(step) ". "; color: var(--ink2); font-weight: 500; }
-.course-list h2 { font-size: 1.1rem; margin-bottom: 0.2em; }
 .course-body { max-width: 82ch; }
 .course-body h2 { font-size: 1.15rem; }
 .callout { background: #eef4fc; border-left: 4px solid var(--blue); padding: 2px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; max-width: 78ch; }
 .callout-target { background: #f3f3f3; border-left-color: var(--ink2); }
 .course-table { display: block; overflow-x: auto; max-width: 100%; margin: 12px 0; }
-.learn-page { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
-.learn-toc { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto; font-size: 0.9rem; padding: 4px 4px 12px 0; border-right: 1px solid var(--grid); }
-.learn-toc-title { margin: 8px 0 4px; font-weight: 600; color: var(--ink2); }
-.learn-toc ol { margin: 0; padding-left: 1.3em; }
-.learn-toc ol ol { list-style: none; padding-left: 0.6em; margin: 2px 0 8px; }
-.learn-toc li { margin: 3px 0; line-height: 1.3; }
-.learn-toc a { text-decoration: none; }
-.learn-toc a.on { font-weight: 600; text-decoration: underline; }
-.learn-main { min-width: 0; max-width: 84ch; }
-.learn-chapter { margin: 0 0 56px; }
-.learn-chapter h2 { font-size: 1.5rem; margin: 32px 0 8px; padding-top: 12px; border-top: 2px solid var(--grid); }
-.learn-chapter h3 { font-size: 1.15rem; margin: 28px 0 6px; }
-.learn-chapter h4 { font-size: 1rem; margin: 18px 0 4px; }
-.learn-chapter, .learn-chapter [id] { scroll-margin-top: 64px; }
-.learn-chapter .course-body { max-width: none; }
-.learn-chapter .cards { grid-template-columns: 1fr; }
-@media (max-width: 900px) { .learn-page { display: block; } .learn-toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--grid); margin-bottom: 16px; } }
-.course-nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0; }
+.doc-page { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
+.doc-toc { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto; font-size: 0.9rem; padding: 4px 4px 12px 0; border-right: 1px solid var(--grid); }
+.doc-toc-title { margin: 8px 0 4px; font-weight: 600; color: var(--ink2); }
+.doc-toc ol { margin: 0; padding-left: 1.3em; }
+.doc-toc ol ol { list-style: none; padding-left: 0.6em; margin: 2px 0 8px; }
+.doc-toc li { margin: 3px 0; line-height: 1.3; }
+.doc-toc a { text-decoration: none; }
+.doc-toc a.on { font-weight: 600; text-decoration: underline; }
+.doc-main { min-width: 0; max-width: 84ch; }
+.doc-chapter { margin: 0 0 56px; }
+.doc-chapter h2 { font-size: 1.5rem; margin: 32px 0 8px; padding-top: 12px; border-top: 2px solid var(--grid); }
+.doc-chapter h3 { font-size: 1.15rem; margin: 28px 0 6px; }
+.doc-chapter h4 { font-size: 1rem; margin: 18px 0 4px; }
+.doc-chapter, .doc-chapter [id] { scroll-margin-top: 64px; }
+.doc-chapter .course-body { max-width: none; }
+.doc-chapter .cards { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .doc-page { display: block; } .doc-toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--grid); margin-bottom: 16px; } }
 
 /* ---- pages of the local service: job state, log, hotspot atoms */
 .chip { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 0.85em; border: 1px solid var(--grid); background: #f3f4f6; }
@@ -175,3 +170,13 @@ fieldset.atoms { margin: 8px 0; border: 1px solid var(--grid); border-radius: 6p
 fieldset.atoms legend { font-weight: 600; padding: 0 6px; }
 label.atom { display: inline-block; margin-right: 14px; }
 .strong { font-weight: 700; }
+
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.reference { margin: 16px 0; }
+.reference summary { cursor: pointer; }
+.reference table td.num { white-space: nowrap; }
+td.ref { font-size: 0.85rem; color: var(--ink2); min-width: 15em; }
+
+.figure { margin: 18px 0; padding: 10px; border: 1px solid var(--grid); border-radius: 8px; background: #fff; }
+.figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.figure figcaption { margin-top: 8px; font-size: 0.9rem; color: var(--ink2); }

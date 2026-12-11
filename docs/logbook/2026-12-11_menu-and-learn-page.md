@@ -1,5 +1,7 @@
 # Menu order, Examples, Learn as one page
 
+> **Update (same day, later):** the Tutorial also became one page with its steps in a contents list at the left; the statement below that the Tutorial stays one page per step is out of date. See `2026-12-11_learn-story-and-reference.md`.
+
 Date: 2026-12-11, live. Operator's request (2026-12-10, after slice 3 was pushed as f6f9f92 and 13a239b).
 
 ## Changes (all in `web/`, tests, and two statements of fact)

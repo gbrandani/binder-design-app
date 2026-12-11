@@ -3,7 +3,7 @@
  "built_from": {
   "questions": {
    "batch-lengths.md": "ae053afce570b0578428a1a625eec577d8ed22120ce597d2c5855d00aa17050d",
-   "binder-length.md": "533390bd2a269a7c1b2d9c443104bd4802b0f0bad67585913457d156a297db6a",
+   "binder-length.md": "fe392b7e900d9ed600fbf9cfe81f5b373ce0c158a1c5c721cdfc4d8d69c46094",
    "colours-3d.md": "7a86d64e266696c5cdf1951a274c02ed190d5fb52832c9122bf4ec0fdc6088ee",
    "data-sent.md": "159290effbbda30eb5ff4b2206fe8e44b5aa372bc23c3defc7e07f13a0027764",
    "design-vs-prediction.md": "8f5491e5ac224d88e667a35766a09fea9259bcaf173dec51677aa76782a4cf00",
@@ -14,6 +14,7 @@
    "internal-coordinates.md": "c24eb407262d62e18b82e21f193bb2c31db2e97f10f0c75f7dc9426927d0c2d0",
    "needs-proteinmpnn.md": "052f9c5ce2db056e11c2a3f9bf92a03214290ac976ee8bdfc3d7d04afc030dab",
    "no-ranking.md": "781aac1b3e21505587d2c752c77fe6a62d74f931eda6e30e830b54f96a13bb4f",
+   "residue-numbering.md": "382aebfb78f456601dcba684d18f290dc9095f23171591deb68e0da6b1cb3a26",
    "score-is-not-proof.md": "00e44ee971eaca9b03a3c5c0d3b501c2e917fb2daf79eb0c1fc70f23aeb3c634",
    "shortlist.md": "fd280272b07b7c0ea491824ff518f76cda5fbd683852e25e56eb891481fdfba1",
    "target-atoms-given.md": "2603fd0e6349f59f71e11258716acfc4ab58b500b36a113000d8350196a9f93c",
@@ -21,7 +22,7 @@
    "why-second-predictor.md": "599448dfc99c1b281a68acfb8deb4b7d6986c76fee94055266e4a2687074c283"
   },
   "server/metrics.json": "a497809e3f19ff32b75a303163f0c2f7c878154871f0ea0c577c340e80cc550c",
-  "docs/references.md": "d27edbe77952cd07c0133a7456ad2b88f4fc739b80c33eebcd0d7a3ff5af83e5"
+  "docs/references.md": "e78fb6aa7c364533cd1a92cf3ea3bb3191bff6eb8559b67c9e3668389df702b0"
  },
  "notes": [
   {
@@ -72,6 +73,8 @@
    "topic": "Designing with RFD4-Proteina",
    "also": [
     "how long will my binder be",
+    "how big will my designed protein be",
+    "how large is the binder",
     "can I choose the number of residues",
     "what does the range 50-120 mean",
     "is there an end-of-sequence token",
@@ -449,6 +452,45 @@
    ],
    "short": "By decision of the people who built it: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing. The choice is yours.",
    "body": "By decision of the people who built it: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing. The choice is yours.\n\n- You can sort the table by any column. That is your choice, not an advice.\n- Every metric lists what it does not say. Look at several together.\n- All designs of a job are shown, including those for which the check disagrees with the design."
+  },
+  {
+   "id": "residue-numbering",
+   "kind": "page",
+   "question": "How does the app deal with the difference between my file's residue numbers and the model's?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "pdb numbering and rfd4 numbering",
+    "residue numbers do not match",
+    "insertion codes",
+    "chain ids of my file",
+    "hotspot residue number",
+    "which residue is residue 40"
+   ],
+   "keywords": [
+    "numbering",
+    "renumber",
+    "residue number",
+    "chain",
+    "insertion code",
+    "PDB",
+    "hotspot",
+    "file numbers"
+   ],
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    }
+   ],
+   "status": "draft",
+   "see": [
+    "hotspots",
+    "target-atoms-given",
+    "hotspot-atoms"
+   ],
+   "short": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours, and the results show both. The downloaded structure files use the model's numbers.",
+   "body": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours, and the results show both. The downloaded structure files use the model's numbers.\n\n- **What you type:** chain and range as in your file (`A:17-131`), insertion codes allowed (`52A`); hotspot residues the same way (`A:56`).\n- **What the model gets:** only the residues of the ranges you chose, in the order of the file, numbered 1 to n per chain. Everything else in the file is dropped before the model sees it.\n- **Where the table is:** in the job record (`target_numbering`: model chain and number, your chain, number, insertion code and residue name). The recipe card has a **Numbering** row, the hotspot is written with both numbers (`Tyr40, A56 in your file`), and the sequence lines show your numbers in their tooltips.\n- **What is in the model's numbers:** the 3D view, the tables and the downloaded `design.pdb` and `esmfold2` files. They do not carry your numbers; to translate, use the table of the job record.\n- **Not tested:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them."
   },
   {
    "id": "score-is-not-proof",

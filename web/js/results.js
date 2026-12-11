@@ -4,7 +4,7 @@ import { h, fmt, rampHex, RAMP } from "./util.js";
 import { scatter, strips, showTip, hideTip } from "./plots.js";
 import { createViewer } from "./viewer.js";
 import { liveJobPage, stoppedNotice, WORKING } from "./live.js";
-import { DEFAULT_COLUMNS, SOURCE_NAME, fmtMetric, metricLabel, withMetricTip, recipeCard, sequenceStrip, hotspotText, fileLabel, fileRange } from "./common.js";
+import { DEFAULT_COLUMNS, SOURCE_NAME, fmtMetric, metricLabel, withMetricTip, recipeCard, sequenceStrip, hotspotText, fileLabel, fileRange, referenceSection, referenceCell } from "./common.js";
 
 const storeKey = (jobId) => `binder-design-demo:shortlist:${jobId}`;
 function loadShortlist(jobId) {
@@ -132,13 +132,14 @@ export async function jobPage(app, jobId) {
         h("p", { class: "muted" }, "These are shown, not hidden: a call that ran out of memory gives no structure to evaluate."))
     : null;
 
+  const refBox = referenceSection(app);
   const root = h("div", { class: "job-page" },
     h("p", { class: "crumbs" }, h("a", { href: "#/jobs" }, "Jobs"), " › ", job.id),
     h("h1", {}, job.title),
     ...(local && job.status !== "done" ? [stoppedNotice(app, job)] : []),
     h("p", { class: "lead" }, `${designs.length} design${designs.length === 1 ? "" : "s"}. The table shows every design with the metrics of the validator; nothing is filtered, ranked or marked good or bad. Click a metric name to sort; hover or focus it to read what it measures and where it can mislead.`),
     h("div", { class: "job-grid" },
-      h("div", { class: "job-main" }, recipeCard(job, { open: false }), h("h2", {}, "Designs"), chooser, tableBox, ...(failed ? [failed] : []), h("h2", {}, "Plots"), plotBox, shortBox),
+      h("div", { class: "job-main" }, recipeCard(job, { open: false }), h("h2", {}, "Designs"), chooser, tableBox, ...(failed ? [failed] : []), ...(refBox ? [refBox] : []), h("h2", {}, "Plots"), plotBox, shortBox),
       h("aside", { class: "job-side" }, h("h2", {}, "3D view"), viewer.el, infoBox)));
   renderTable(); renderPlots(); renderInfo(); renderShort();
   root.addEventListener("mounted", () => { if (st.active) viewer.show(job, byId.get(st.active)).catch(showError); });
@@ -191,6 +192,7 @@ export async function designPage(app, jobId, did) {
   const metricRows = dict.list.map((m) => h("tr", {},
     h("th", { scope: "row" }, metricLabel(m), h("br"), h("span", { class: "muted" }, "from " + SOURCE_NAME[m.source])),
     h("td", { class: "num" }, fmtMetric(m, d.metrics[m.id]), d.metrics[m.id] == null ? "" : (m.unit ? " " + m.unit : "")),
+    ...(app.reference ? [referenceCell(app, m)] : []),
     h("td", {}, m.says, ...(m.does_not_say ? [h("br"), h("span", { class: "muted" }, "Does not say: " + m.does_not_say)] : []), ...(m.limits ? [h("br"), h("span", { class: "muted" }, "Limits: " + m.limits)] : []))));
 
   const root = h("div", { class: "design-page" },
@@ -212,7 +214,8 @@ export async function designPage(app, jobId, did) {
           h("li", {}, h("a", { href: backend.fileUrl(d, "metrics.json"), download: `${job.id}_${d.id}_metrics.json` }, "metrics.json"), " all metrics of this design"),
           h("li", {}, h("button", { type: "button", class: "link", onclick: () => download(`${job.id}_${d.id}.fasta`, fasta(job, d)) }, "sequences.fasta"), " binder and target sequences")))),
     h("h2", {}, "All metrics of this design"),
-    h("table", { class: "metrics" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Metric"), h("th", { scope: "col" }, "Value"), h("th", { scope: "col" }, "What it says, what it does not, known limits"))), h("tbody", {}, ...metricRows)),
+    h("table", { class: "metrics" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Metric"), h("th", { scope: "col" }, "Value"), ...(app.reference ? [h("th", { scope: "col" }, "Medians for designs tested by other groups")] : []), h("th", { scope: "col" }, "What it says, what it does not, known limits"))), h("tbody", {}, ...metricRows)),
+    ...(app.reference ? [h("p", { class: "muted" }, "Reference medians: ESMFold2-Fast numbers for designs that other groups made and tested in the laboratory, and for shuffled sequences. Hover a cell for the ranges. These are context, not limits: ", h("a", { href: "#/learn/reference-data" }, "what the reference set is and what it can and cannot say"), ".")] : []),
     h("h2", {}, "Sequences with the predictor's confidence per residue"),
     h("p", { class: "muted" }, "Background: pLDDT of the ESMFold2-Fast prediction, light = lower, dark = higher (0.5 to 1.0). Underline: hotspot residue. Hover a residue to read its value."),
     ...["A", ...chains.filter((c) => c !== "A")].map(strip),
