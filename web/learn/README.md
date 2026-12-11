@@ -24,7 +24,7 @@ builtin: metrics               (Learn only, optional; the page's own code adds c
 body
 ```
 
-Body: paragraphs; `## ` and `### ` headings; `- ` lists; `1. ` numbered lists; `> ` a call-out box (used for "Try it"); `**bold**`, `` `code` ``; `[text](#/targets)` links inside the app, `[text](https://...)` links outside, `[[learn:chapter-id]]`, `[[tutorial:step-id]]` and `[[help-note-id]]` links by id.
+Body: paragraphs; `## ` and `### ` headings; `- ` lists; `1. ` numbered lists; `> ` a call-out box: if the first words are `**Principle.**`, `**Try it.**` or `**For your target.**` the box is labelled (the last one has its own colour), otherwise it is a plain call-out; a table (a header line, a `|---|---|` line, then rows, each line starting and ending with `|`); `**bold**`, `` `code` ``; `[text](#/targets)` links inside the app, `[text](https://...)` links outside, `[[learn:chapter-id]]`, `[[tutorial:step-id]]` and `[[help-note-id]]` links by id.
 
 ## Status
 

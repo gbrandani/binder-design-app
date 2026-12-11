@@ -19,122 +19,226 @@
     "training-data"
    ],
    "builtin": "",
-   "body": "This walk follows one example from the first choice to the last number: a binder designed for PD-L1. The demo holds this example with all its numbers, made by earlier runs. In each step you will see what to do in the app. Where the way the model was trained explains a choice, the step points to a chapter of the [Learn page](#/learn).\n\n## What a target and a binder are\n\nA **target** is the protein you want something to bind to. A **binder** is a new protein, usually small, that the model invents to sit on a chosen patch of the target's surface.\n\nThe model creates the shape of the binder and its amino-acid sequence together, in one run. You do not need a second program to write a sequence for the shape.\n\n## What you decide in this step\n\nYou choose the target. In the app that means three things:\n\n- a structure file of the target (PDB or mmCIF) that you upload;\n- the chain, or chains, to design against;\n- the range of residues to keep, with the numbers as they are written in your file.\n\nYou may keep only part of a chain. The target and the binder are processed together, so a very large target may not fit into the memory of the graphics card. On the 8 GB card used to build this app, the largest case that was run, 529 residues in total (target and binder together), just fitted.\n\n## In the example\n\nIn the demo the target is already prepared. The PD-L1 card on the Targets page shows its chain and its size: one chain of 115 residues. The designs you will look at later were made earlier with exactly these inputs.\n\n> Try it: open the [Targets page](#/targets), find PD-L1, and note its chain and number of residues.\n\nNext: [give the target to the model](#/tutorial/give-the-target). To see why the model can be asked this kind of question at all, read [what the model was trained on](#/learn/training-data)."
+   "body": "Where do you start when you want a new protein that sticks to another one? With the protein it should stick to. This walk follows one example from the first choice to the last number: a binder for PD-L1, one of the four targets of the demo. The demo holds this example with all its numbers, made by earlier runs.\n\nIn each step you will see what to do in the app, what the page shows you, and what the numbers of the example were. Where the way the model was trained explains a choice, the step points to a chapter of the [Learn page](#/learn).\n\n> In the demo nothing is computed: you can fill in the New job page, and its last button opens the pre-computed result. When the page is served by the local service on a computer with a graphics card, the same page uploads your own file and starts a real job. The steps are the same.\n\n## What a target and a binder are\n\nA **target** is the protein you want something to bind to. A **binder** is a new protein, usually small, that the model invents to sit on a chosen patch of the target's surface.\n\nThe model creates the shape of the binder and its amino-acid sequence together, in one run. You do not need a second program to write a sequence for the shape.\n\n## What you decide in this step\n\nYou choose the target. In the app that means three things:\n\n1. a structure file of the target (PDB or mmCIF) that you upload;\n2. the chain, or chains, to design against;\n3. the range of residues to keep, in the numbers written in your file.\n\nYou may keep only part of a chain. The target and the binder are processed together, so a very large target may not fit into the memory of the graphics card (step 4 gives the numbers we measured).\n\n## In the example\n\nThe target of the example is PD-L1 from the Protein Data Bank structure 5O45, which holds PD-L1 together with a peptide. We keep one chain of PD-L1, 115 residues: residues 17 to 131 of chain A of the file. The designs you will look at later were made earlier with exactly this input.\n\n> **Try it.** Open the [Targets page](#/targets), find PD-L1, and note its chain and its number of residues. Then open the [New job page](#/new) and look at the six steps on it: they are the six choices of this walk.\n\nNext: [give the target to the model](#/tutorial/give-the-target). To see why the model can be asked this kind of question at all, read [what the model was trained on](#/learn/training-data)."
   },
   {
    "id": "give-the-target",
    "title": "Give the target to the model",
    "order": 2,
-   "summary": "How the target is handed to the model: the chains and residues you keep, the atoms that are given, and internal against absolute coordinates.",
-   "status": "outline",
-   "refs": [],
+   "summary": "What you do on the first step of the New job page, which atoms of the target the model is given, and the two sets of residue numbers you will meet.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "links": [
     "describing-structures"
    ],
    "builtin": "",
-   "body": ""
+   "body": "When you hand the model a target, what exactly does it get? A structure file is a long list of atoms with positions. You do not give the model the file; you give it a choice made from the file.\n\n## What you do\n\nOn the [New job page](#/new), in the box **1. Target**:\n\n1. Choose the structure file. It goes to the service on your computer and nowhere else. Only the first model is read; water, ligands and ions are ignored.\n2. A table lists the chains of your file with their number of residues and the first and last residue number. Tick the chain or chains that are the target. The page ticks nothing for you.\n3. For each ticked chain, check the range of residues. It starts as the whole chain. Write a part of the chain if you want only that part, using the numbers of your file (`17-131`; a number with an insertion code such as `52A` is allowed).\n4. Look at the 3D view and at the sequence lines below it. The residues you gave the model are dark grey, the rest of the file is light grey. The sequence of each chain is written in groups of ten, with the number of the first residue of each group.\n\nIf a range contains something that is not one of the 20 standard amino acids, the job is refused with a message that names it; nothing is guessed.\n\n## What the model receives\n\nYou choose residues. The page then gives the model, for every residue you kept, the four backbone atoms (N, CA, C, O) and the sequence of the target, as one rigid group in internal coordinates. The side chains are not given. The recipe card on the right of the page lists this, and everything else the model is told, before you start.\n\nWhat \"internal coordinates\" means, why the default is to give the backbone only, and what the authors of the model found when they compared the options, is in the Learn chapter [[learn:describing-structures]]; short answers are in [[internal-coordinates]] and [[target-atoms-given]].\n\n> **Principle.** The model is told only what the recipe card lists: the atoms you kept, their sequence and, in the next step, the hotspot. Nothing else about your protein reaches it.\n\n## Two sets of numbers\n\nThe design model numbers each target chain from 1. The structure view, the tables and the sequence lines of the results use those numbers, and the binder is chain A. Your file has its own numbers. For a job made from your own file, the recipe card has a row **Numbering** that says which residues of your file the model's numbers are, and the hotspot is written with both numbers.\n\nIn the example, the target is numbered 1 to 115 by the model. Residue 56 of the file is residue 40 of the model (56 minus 16, because the range starts at 17). The same residue is called Tyr40 in the results and Tyr56 in the file.\n\n> **For your target.** The model works on the target and the binder together, so the size of the target is a limit. On the 8 GB graphics card of this app, a design with a batch of one fitted up to about 530 residues in total, as we measured. In the demo, the three-chain target TNF-alpha (3 × 146 residues) gave no design in 2 of 4 calls because the card ran out of memory ([[failed-calls]]). The page does not stop you from going beyond what was measured.\n\n> **Try it.** On the New job page, pick a target in the first box of the demo (or upload a file) and watch the sequence lines change as you change the range.\n\nNext: [choose the hotspots](#/tutorial/choose-hotspots)."
   },
   {
    "id": "choose-hotspots",
    "title": "Choose the hotspots",
    "order": 3,
-   "summary": "Mark the target atoms the binder should touch, and see which atoms the app proposes and why.",
-   "status": "outline",
-   "refs": [],
+   "summary": "What a hotspot is, how to type one, which atoms of each residue are flagged by the rule you choose, and what the page tells you about your choice.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "links": [
     "hotspots-in-training"
    ],
    "builtin": "",
-   "body": ""
+   "body": "A target has a whole surface. Where should the binder sit? You can leave the question to the model, or you can point at a few residues. Pointing is what a hotspot is.\n\n## What you do\n\nOn the [New job page](#/new), in the box **2. Hotspot**:\n\n1. Type the residues, with chain and number as in your file: `A:56, A:115, A:123`. A range such as `A:56-58` is allowed. Leave the box empty to give no hotspot; then the model is not told where the binder should bind.\n2. Choose the rule that picks the atoms of each residue (below). The page then lists **every atom of every hotspot residue** with the surface area it exposes to the solvent, in square ångström. Atoms with at least 1.0 Å² are in bold.\n3. Tick or untick any atom. What is ticked is exactly what the model is told. A residue that you edited by hand says so.\n4. Read the facts under the list: how many residues, how many atoms, the largest distance between the C-alpha atoms of the hotspot residues.\n\nThe residues you typed are blue in the 3D view and underlined on the sequence lines.\n\n## Why atoms, not residues\n\nThe model was trained with hotspots that mark atoms, not whole residues. How a training hotspot was made, and what is and is not known about how many of them a design should have, is in the Learn chapter [[learn:hotspots-in-training]]; the short answers are [[hotspots]] and [[hotspot-atoms]].\n\n## The rules\n\n| Rule | Flags |\n| --- | --- |\n| exposed atoms, at most 3 per residue, largest surface first (the default) | the atoms with at least 1.0 Å² exposed, the three with the largest area when there are more |\n| all exposed atoms | every atom with at least 1.0 Å² exposed |\n| exposed side-chain atoms, at most 3 | as the first rule, never N, CA, C or O |\n| 3 exposed atoms chosen at random | three atoms drawn from a seed that you can see and set |\n\nThe surface area is calculated on your target residues alone, chain by chain, with a probe of 1.4 Å. The threshold of 1.0 Å² is the one the authors use in their own hotspot sampler (our reading of their code). The choice of the default, and the measurements that led to it, are in the logbook of the project; they measure how much a rule resembles the authors' flags or the contacts of one real complex, and not whether the designs are better.\n\n## In the example\n\nThe example's hotspot is three residues of PD-L1: Tyr56, Met115 and Tyr123 in the file (Tyr40, Met99 and Tyr107 for the model). In the structure 5O45 these are the PD-L1 residues that touch the peptide (our measurement: 11 of their 15 exposed atoms lie within 4.5 Å of it).\n\nThe demo job flagged two atoms on each residue, chosen by hand in the pilot: 6 atoms. With the default rule the page flags CB, CD2 and CE2 on Tyr56, CB, CG and SD on Met115, and CD1, CE1 and OH on Tyr123: 9 atoms. A job made with these 9 atoms is the real job described in the next steps; it is not the same input as the demo job, and the two are not compared.\n\n> **For your target.** The page gives facts and no advice: it does not say whether a hotspot is a good one. The documentation of the model says that a hint has to be given the way the model was trained, that is, as a sparse selection of a real contact patch; its example is that marking every exposed atom moves the input away from what the model knows (see the chapter). The page shows the exposed area of every atom so that you can look, and it offers the rule \"all exposed atoms\" as one option among others.\n\n> **Try it.** With the service: upload a structure, tick a chain, type your residues in the hotspot box, change the rule and watch which atoms are ticked, then untick one by hand. In the demo the box shows the hotspot of the pre-computed job and is not used; what you can do there is read the example above on the [New job page](#/new?target=pdl1).\n\nNext: [set the binder length and the seeds](#/tutorial/length-and-seeds)."
   },
   {
    "id": "length-and-seeds",
    "title": "Set the binder length and the seeds",
    "order": 4,
-   "summary": "Choose the range of binder lengths and the seeds; what each of them changes and what it does not.",
-   "status": "outline",
-   "refs": [],
+   "summary": "How a range of lengths becomes one length per design, what a seed is, how many designs to ask for, and what we measured about time and memory.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    },
+    {
+     "id": "R14",
+     "label": "AtomWorks 3.0.4",
+     "url": "https://github.com/RosettaCommons/atomworks"
+    }
+   ],
    "links": [
     "lengths"
    ],
    "builtin": "",
-   "body": ""
+   "body": "A language model writes until it writes an end symbol. This model does not: you decide the length of the binder before it starts. How long should it be?\n\n## What you do\n\nOn the [New job page](#/new), in the box **3. Binder length and number of designs**:\n\n1. Write the binder length as a range, `50-120`, or as one number, `80`. One number means a fixed length (the same as `80-80`).\n2. Write the number of designs. Each design is one call of the model with its own seed.\n3. Under **4. Advanced** you can change the first seed. The designs use consecutive seeds starting there: with 4 designs and the first seed 101, the seeds are 101, 102, 103 and 104.\n\n## What happens to the range\n\nFor every design one whole number is drawn at random from your range, before the model runs, with every number equally likely and both ends included. The model is never told the range; it receives that many empty positions and fills them. The seed fixes the draw: the same seed and the same range give the same length. The full story, with what the training data did and did not show about lengths, is in [[learn:lengths]]; short answers are [[binder-length]] and [[batch-lengths]].\n\nIn the example, the range is 50 to 120 and the four seeds 101 to 104 gave binders of 113, 89, 71 and 104 residues. When we ran seed 101 again through the app, in a separate job, the binder again had 113 residues.\n\n> **Principle.** The length is something you set, not something the model chooses. It fills whatever number of positions it is given, including a number that suits the target badly. Whether it did shows only afterwards, in the numbers.\n\n## How many designs\n\nNot every design will be what you hoped for (step 9 shows what that looks like). The model is the same for every seed; what differs is the random start, and with it the length and the shape. The page gives no number to aim for. What it can tell you is what a design costs:\n\n| Target | Residues in the target | Time to generate one design | Peak memory of the graphics card (MiB) |\n| --- | --- | --- | --- |\n| PD-L1 (4 designs) | 115 | 60 to 98 s | 3147 to 3588 |\n| TNF-alpha (3 chains, 2 designs; 2 more calls gave none) | 438 | 415 to 451 s | 7282 to 7685 |\n\nThese are measured values from the demo jobs, on the 8 GB graphics card of this app, one design at a time, in 32-bit precision. The two targets differ in size and the larger one took longer and needed more memory; we did not measure how either depends on size alone. The check of each design by the second model (step 7) takes a few more seconds and uses no graphics card.\n\n> **For your target.** Memory is a limit, not a cost. A job that does not fit gives no design, and the job says so with the reason, call by call. The page does not yet stop you from asking for more than the card can hold.\n\n> **Try it.** On the [New job page](#/new) open \"Measured times and memory of the pre-computed demo jobs\" in box 3 (with the service), or read the table in box 3 of the demo, and compare the four targets.\n\nNext: [before you press Start](#/tutorial/before-generate)."
   },
   {
    "id": "before-generate",
    "title": "Before you press Generate",
    "order": 5,
-   "summary": "A pause once the inputs are chosen: what the model will do with them, and a look inside it.",
-   "status": "outline",
-   "refs": [],
+   "summary": "What the recipe card lists, what leaves your computer, what the Advanced box fixes, and the right moment to read how the model works.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    },
+    {
+     "id": "R13",
+     "label": "ESMFold2 (Biohub), used through the esm Python package",
+     "url": "https://doi.org/10.64898/2026.06.03.729735"
+    }
+   ],
    "links": [
     "opening-the-box"
    ],
    "builtin": "",
-   "body": ""
+   "body": "You have made four choices: the target, the hotspot, the length, the number of designs. Before the model starts there is one more thing to do, and it takes no clicks: read what you are about to send.\n\n## What you do\n\nOn the [New job page](#/new):\n\n1. Read the **recipe card** on the right. It is the exact input of the job: the file (with its checksum), the target chains and residues, every hotspot atom, the binder length, the seeds, how the target is given, the settings, the design model, the validator, and what leaves your computer. When you change a choice, the card changes.\n2. Open **4. Advanced**. It holds the first seed and a name for the job. It does not hold the settings of the model: the service runs one configuration, the one we tested, and the card lists it (60 sampling steps, 32-bit precision, 180 trunk passes, batch size 1).\n3. Write your reasons in **5. Rationale** if you want to. It is stored with the job and is not sent anywhere.\n4. Read the row **Waiting time** of the card: how many jobs are running or waiting before yours. One design is made at a time.\n\n## What leaves your computer\n\nThe structure file stays on your computer. The sequences of the target and of each designed binder go to the Biohub service, which runs the second model that checks the designs (step 7). Nothing else is sent. The card says so, and in the service version the page footer repeats it; the short answer is [[data-sent]].\n\n## The right moment to look inside the model\n\nPressing the button starts a run that takes minutes. This is a good moment to read the Learn chapter [[learn:opening-the-box]]: how the model was trained (hide part of a real complex, ask for it back), why that makes your four choices the right questions to ask it, and what this model is and is not. If you read it now, the numbers at the end of this walk will mean more. If you do not, nothing is lost: the Learn page is open at any time.\n\n> **Principle.** Every control on the page is something the model saw, or something that was hidden from it, during training. The recipe card is the list of what you are telling it.\n\n> **For your target.** There is no step on this page that says whether your choices are good ones, and the card does not either. If you want a second look at a choice before you start, the Learn chapters for the steps before this one explain what the authors found.\n\n> **Try it.** Change the binder length and the hotspot on the page and watch the recipe card. Which rows changed?\n\nNext: [generate](#/tutorial/generate)."
   },
   {
    "id": "generate",
    "title": "Generate",
    "order": 6,
-   "summary": "What happens when you press Generate: the stages of a job, what you can watch, and how long it takes.",
-   "status": "outline",
-   "refs": [],
+   "summary": "What happens when you press Start: the queue, the stages you can watch, the states a job can have, how long it took in the example, and what happens if the computer is stopped.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R1",
+     "label": "RFD4-Proteina, code and documentation",
+     "url": "https://github.com/RosettaCommons/RFD4-Proteina"
+    },
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    },
+    {
+     "id": "R14",
+     "label": "AtomWorks 3.0.4",
+     "url": "https://github.com/RosettaCommons/atomworks"
+    }
+   ],
    "links": [
     "generation"
    ],
    "builtin": "",
-   "body": ""
+   "body": "The button is pressed. What is the model doing now? For about two minutes, it removes noise.\n\n## What you do\n\nWith the service, press **Start the job** in the box **6. Review and start**. In the demo, the button opens the pre-computed result and nothing is computed.\n\nThe page opens the page of your job. You can stay or leave; the job goes on in either case.\n\n## What you see\n\nThe page of a running job shows the **state**, the **stage** the job is in and how many seconds it has been there, how many designs are finished, and a log you can open. It looks again every few seconds. The stages are, in order, for each seed:\n\n1. *the design model is generating the binder*: the long one;\n2. *reading the generated design*;\n3. *ESMFold2-Fast is predicting the complex of the designed binder and the target* (step 7);\n4. *computing the metrics* (step 8).\n\nIf other jobs are ahead of yours, the page says how many. The [Jobs page](#/jobs) lists every job of the computer with its state. The states are:\n\n| State | Means |\n| --- | --- |\n| queued | waiting; the jobs ahead of it run first |\n| running | the stages above |\n| done | the results page opens |\n| failed | it stopped with an error; the message says why |\n| interrupted | the service or the computer was stopped while it ran; nothing restarts by itself, and a button runs the same inputs again as a new job |\n\nThe designs of a job appear on its page when the whole job is done.\n\n## What the model is doing\n\nThe part to be designed starts as noise: random positions and random numbers that stand for the amino acids. The model is asked, again and again, in which direction to move them so that together with your target they look like a real complex, and moves them a little each time. Our settings are 60 such steps, and inside each step the network reads its own result several times (180 passes in all). The seed fixes the random numbers: three runs of the same inputs and the same seed gave an identical design in our test. How this works, and what the setting \"thinking\" changes, is in the Learn chapter [[learn:generation]].\n\n## In the example\n\nWe ran the example's inputs once through the app, with the default hotspot rule, one design, seed 101. The whole job took 111.5 seconds, of which the design model took 99; the other 12.5 seconds went to reading the design, the check by the second model and the metrics. The graphics card peaked at 3630 MiB. The page showed the first three stages in turn and then opened the results.\n\n> **For your target.** Time depends on the target and the length. The example is 115 residues and the binder 113; the three-chain target of the demo took four to seven times as long per design (step 4).\n\n> **Try it.** The demo shows a finished job, not a running one. Open the [results of the PD-L1 job](#/job/pdl1__recipe) and find the recipe card (\"Recipe card: how these designs were made\"), which holds the input as it was sent, and the line \"Generation\" on the page of a design.\n\nNext: [ask a second model](#/tutorial/second-opinion)."
   },
   {
    "id": "second-opinion",
    "title": "Ask a second model",
    "order": 7,
-   "summary": "Why each design is checked by a different model, what is sent to it, and what is compared.",
-   "status": "outline",
-   "refs": [],
+   "summary": "What the check by ESMFold2-Fast is, what it is given and what it is not, how to see its prediction next to the design, and why its agreement is information and not proof.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    },
+    {
+     "id": "R13",
+     "label": "ESMFold2 (Biohub), used through the esm Python package",
+     "url": "https://doi.org/10.64898/2026.06.03.729735"
+    }
+   ],
    "links": [
     "second-model"
    ],
    "builtin": "",
-   "body": ""
+   "body": "The design model says: this binder will sit here. Why should you believe it? It made the claim, so it cannot also be the judge.\n\n## What the page does for you\n\nYou do not have to do anything in this step: for every design the app asks a second model, **ESMFold2-Fast**, to predict the complex. The second model is given only the **sequences** of the target and of the designed binder, as one complex. It is not given the designed structure, no alignment and no template. If its prediction looks like the design, the design is at least consistent with what a second model knows. This is called refolding, or self-consistency; the Learn chapter [[learn:second-model]] tells where the idea comes from and what the model is.\n\nBecause the sequences go to a service on the Internet, they leave your computer (step 5). The structures do not. The second model is not a model of binding in a laboratory: it is a model that predicts structures, and its predictions are not measurements. The short answers are [[why-second-predictor]], [[design-vs-prediction]] and [[score-is-not-proof]].\n\n## What you see\n\nOn the results page of a job, the 3D view of a design has a switch, **predicted complex**, that draws the prediction on top of the design, placed by superposing the targets. You can colour the predicted binder by its confidence (pLDDT). On the page of a design, a heat map shows the predicted aligned error (PAE) between every pair of residues, with the sequences coloured by pLDDT above it.\n\nEvery number of the next step is a comparison of the design with this prediction, or a number of the prediction itself.\n\n> **Principle.** A prediction is judged by something that was not involved in making it. The design model and ESMFold2 are different models trained differently; when they agree, the agreement carries information. It does not carry certainty: both can be wrong in the same way, and neither has seen your experiment.\n\n## In the example\n\nTake the four PD-L1 designs of the demo. For the design from seed 104, the prediction puts the binder within 1.39 Å of the design (binder placement RMSD), and the mean error the predictor expects for the interface is 3.64 Å. For the design from seed 101 the prediction puts the binder 24.65 Å from the design. The next step reads these numbers.\n\n> **For your target.** The check can fail without telling you about the design: the service can refuse, run out of calls or be unavailable. We have not tested what the page does then, and say so. A design that was not checked would have no prediction and no numbers of the prediction.\n\n> **Try it.** Open the [PD-L1 results](#/job/pdl1__recipe), select the design `seed104` in the table, and tick \"predicted complex\" in the 3D view. Do the same for `seed101` and compare.\n\nNext: [read the numbers](#/tutorial/read-the-numbers)."
   },
   {
    "id": "read-the-numbers",
    "title": "Read the numbers",
    "order": 8,
-   "summary": "Each metric for the example, next to the reference values of binders that were tested in the laboratory.",
-   "status": "outline",
-   "refs": [],
+   "summary": "How to use the results table, the plots and the 3D view, what the columns say, and what the four PD-L1 designs look like, without ranking them.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    },
+    {
+     "id": "R13",
+     "label": "ESMFold2 (Biohub), used through the esm Python package",
+     "url": "https://doi.org/10.64898/2026.06.03.729735"
+    }
+   ],
    "links": [
     "metrics"
    ],
    "builtin": "",
-   "body": ""
+   "body": "Four designs, ten columns. Which design is the one? The app will not tell you, and this step is about why that is a feature and what you can do instead.\n\n## What you do\n\nOn the results page of a job, for example the [PD-L1 results](#/job/pdl1__recipe):\n\n1. Read the **table**. It has one row per design, with every design of the job and no row removed. Click a column name to sort; hover or focus it to read what the number says, what it does not say, and where it can mislead. **Choose the columns of the table** adds or removes columns.\n2. Look at the **plots**. One shows any two metrics against each other (the default is mean interface PAE against binder length). Below it, one strip per metric with one dot per design. Click a dot to select the design.\n3. Look at the **3D view** of the selected design: the target in grey, the designed binder in orange, the hotspot residues in blue; switches for contact residues and for the predicted complex (step 7).\n4. Open the **page of a design** for its sequences, the PAE matrix, all its metrics and the downloads.\n5. Tick designs for your **shortlist** and write why. The shortlist stays in this browser; nothing is sent anywhere ([[shortlist]]).\n\n## Two questions\n\nAsk two separate questions of every design. First: does the binder fold into the shape that was designed? Second: does it sit on the target where it was designed to sit? One can be true while the other is false, and different numbers answer them: for the first, the binder pLDDT and the binder fold RMSD; for the second, the binder placement RMSD, the interface PAE and the ipSAE. The meaning of each metric is in [[learn:metrics]].\n\n## In the example\n\nThe four PD-L1 designs of the demo, with the target given as the app gives it:\n\n| Design | Binder length | Binder pLDDT | Binder fold RMSD (Å) | Binder placement RMSD (Å) | Mean interface PAE (Å) | ipSAE |\n| --- | --- | --- | --- | --- | --- | --- |\n| seed101 | 113 | 0.816 | 0.49 | 24.65 | 19.57 | 0.000 |\n| seed102 | 89 | 0.821 | 1.02 | 13.47 | 7.22 | 0.407 |\n| seed103 | 71 | 0.747 | 1.91 | 3.17 | 7.35 | 0.430 |\n| seed104 | 104 | 0.928 | 0.44 | 1.39 | 3.64 | 0.865 |\n\nThe four seeds of the same input give different results: the binder placement RMSD runs from 1.39 to 24.65 Å and the mean interface PAE from 3.64 to 19.57 Å. The binder fold RMSD is between 0.44 and 1.91 Å in all four, while the placement differs by more than 20 Å, so the two questions are not answered by one number. The table does not say which design to take to a laboratory, and neither does the page: it has no ranking, no threshold and no verdict, by design ([[no-ranking]]).\n\n> **Principle.** A number is a measurement or the output of a predictor. It says something and does not say something else. The metric pages list both, and the ways each can mislead.\n\n> **For your target.** There are no reference values for experimentally tested binders in the app yet. Without them, a number such as 3.6 Å has no comparison on the page except the other designs of your job. We state this limit and do not hide it behind a colour.\n\n> **Try it.** Sort the table of the [PD-L1 results](#/job/pdl1__recipe) by mean interface PAE, then by binder placement RMSD. Does the order change? Plot binder length against mean interface PAE.\n\nNext: [what went wrong](#/tutorial/what-went-wrong)."
   },
   {
    "id": "what-went-wrong",
    "title": "What went wrong, and how the numbers show it",
    "order": 9,
-   "summary": "The failure patterns that appear in the example designs and how to recognise them in the metrics.",
-   "status": "outline",
-   "refs": [],
+   "summary": "Four things that went wrong in the demo, each with the numbers that show it, and the ways a number can look fine when the design is not.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "links": [
     "failure-modes"
    ],
    "builtin": "",
-   "body": ""
+   "body": "Most designs will not be what you hoped for. That is not a flaw of the app; the Learn chapter [[learn:failure-modes]] gives the numbers the authors report. Here we look at what it looks like on a screen.\n\n## What you do\n\nFor each design you care about, ask the two questions of step 8, then look at the 3D view with the predicted complex switched on. Compare what you see with the numbers. The page does not mark any design as failed; you read the numbers.\n\n## What went wrong in the demo\n\n| Where | What happened | What shows it |\n| --- | --- | --- |\n| TNF-alpha, 3 chains | 2 of 4 calls gave no design: the graphics card ran out of memory | the job lists every call and the reason; the [Jobs page](#/jobs) and [[failed-calls]] |\n| CD45, all four designs | the binder folds as designed but the second model puts it far from the designed place | binder pLDDT 0.85 to 0.88 and binder fold RMSD 0.38 to 0.81 Å, binder placement RMSD 17.0 to 50.3 Å, mean interface PAE 23 to 28 Å |\n| BHRF1, seed 104 | the sequence does not fold into the designed binder | binder fold RMSD 6.90 Å, binder pLDDT 0.80 (the other three designs: 0.38 to 0.78 Å, 0.91 to 0.94) |\n| PD-L1, seed 101 | the binder folds, but the second model puts it somewhere else | binder placement RMSD 24.65 Å, mean interface PAE 19.57 Å, ipTM 0.19 |\n\nAll of these are in the demo, so you can open them and look. They are what our pipeline gave on four targets, four designs each; they do not say that one target is easier than another in general.\n\n## When a number can mislead\n\n- **A good number next to a poor one.** The binder pLDDT is high for all four CD45 designs, whose complexes are not recovered. Read the numbers of both questions together.\n- **A scale that runs out.** The interface PAE is limited to about 32 Å. Failed designs cluster between 22 and 30 Å, so among them the number says little about how wrong the placement is.\n- **Contact recovery with the wrong pose.** For one CD45 design (seed 104) the share of the hotspot recovered (epitope recovery) is 1.00 while the placement RMSD is 17 Å: a large binder touching the same residues in a different orientation.\n\n> **Principle.** A design fails in one of a small number of ways, and each way has its own numbers. A single score hides which one happened.\n\n> **For your target.** Every call that gave no design is kept in the job with its reason, and every design that gave a prediction is shown with all its numbers. Which of these you see in your own designs, and what you make of them, is for you to judge from the numbers. We have not tested what the page shows when the check itself fails.\n\n> **Try it.** Open the [CD45 results](#/job/05_CD45__recipe) and the [BHRF1 results](#/job/29_BHRF1__recipe). In each, find the design whose numbers differ from the others and switch on the predicted complex in the 3D view.\n\nNext: [what comes after](#/tutorial/what-comes-after)."
   },
   {
    "id": "what-comes-after",
    "title": "What comes after",
    "order": 10,
-   "summary": "What the results are and are not, and what a laboratory test would add.",
-   "status": "outline",
-   "refs": [],
+   "summary": "What the app has given you, what it has not, and what you can do with the results; the real test of a design happens outside it.",
+   "status": "draft",
+   "refs": [
+    {
+     "id": "R2",
+     "label": "RFD4-Proteina paper (cite this when the model is used)",
+     "url": "https://www.biorxiv.org/content/10.64898/2026.11.12.766037v1"
+    }
+   ],
    "links": [],
    "builtin": "",
-   "body": ""
+   "body": "You have a table of numbers. What has the app given you, and what is still to do?\n\n## What you have\n\nFor each design: the structure the model made, its sequence, the prediction of a second model and the numbers that compare them. For the job: the exact input in the recipe card, the versions of the models, the reasons for every call that gave no design. All of it can be downloaded: the structure of the design, the predicted complex, the metrics and the sequences of each design, and a text summary of your shortlist with your reasons.\n\n## What you do not have\n\nYou do not have a measurement. Every number comes from a model. The app does not show how any of them relates to laboratory results for binders: a binder that agrees with its prediction in every number may not bind, and one that disagrees may. The app reports what the models say and leaves the decision to you ([[score-is-not-proof]]).\n\nReference values from experimentally tested binders, which would show where your numbers sit among those of published binders and non-binders, are being prepared for the app and are not in it yet.\n\n## What you can do\n\n- **Change one thing and run again.** Another seed gives another draw. A different hotspot, length or target changes the question. The page keeps every job, and the button \"Run again with the same inputs\" on a stopped job makes a new job from the same input. Change one thing at a time if you want to learn which one mattered; this is a way of working, not a result of ours.\n- **Keep your reasons.** The rationale and the shortlist notes are stored so that you can read, months later, why you chose what you chose.\n- **Take designs outside the app.** Steps after this one, such as other predictors, optimisation of the sequence or testing in a laboratory, are outside the app. Which designs to take, and how many, is your decision; the app does not recommend.\n\n> **For your target.** The real test of a binder is an experiment. The design and the check shown here are the cheap part of the work.\n\n## Where to read more\n\nThe Learn page explains the method behind every step: [[learn:training-data]], [[learn:describing-structures]], [[learn:hotspots-in-training]], [[learn:lengths]], [[learn:opening-the-box]], [[learn:generation]], [[learn:second-model]], [[learn:metrics]] and [[learn:failure-modes]]. The Help page has the short answers to the questions people ask first.\n\n> **Try it.** Go back to the [New job page](#/new) and change one choice. Which row of the recipe card changed, and which of the six steps of this walk does it belong to?"
   }
  ]
 }

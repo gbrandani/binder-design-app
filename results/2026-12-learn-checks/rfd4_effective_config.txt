@@ -1,0 +1,138 @@
+# Effective settings of the app's design runs (printed, no design was run)
+# date: 2026-12-10
+# command (from pipeline/run_guarded.sh; run in the pinned clone of RFD4-Proteina, commit db115af; RFD4 environment):
+#   PYTHONNOUSERSITE=1 HF_HOME=$B/hf TMPDIR=$B/tmp DATA_PATH=$B/data_path $B/env/bin/rfd4-generate inference_experiment=quickstart inputs=/tmp/none.yaml out_dir=<scratch> precision=32 nn.tri_mult_backend=torch nn.attention_type=torch batch_size=1 --cfg job
+# (--cfg job makes Hydra print the composed configuration and exit)
+# B=/media/brandani/data/tools/rfd4
+# note: 'recycle_strategy: thinking_medium' is the default of configs/inference.yaml; n_recycle_schedule below is (steps, passes per step) pairs: 5x6+10x5+5x4+10x3+20x2+10x1 = 60 steps, 180 passes (our reading of the pairs; the totals match the documentation's medium preset for PPI)
+#
+Environment variable CCD_MIRROR_PATH not set. Will not be able to use function requiring this variable. To set it you may:
+  (1) add the line 'export VAR_NAME=path/to/variable' to your .bashrc or .zshrc file
+  (2) set it in your current shell with 'export VAR_NAME=path/to/variable'
+  (3) write it to a .env file in the root of the atomworks.io repository
+Environment variable PDB_MIRROR_PATH not set. Will not be able to use function requiring this variable. To set it you may:
+  (1) add the line 'export VAR_NAME=path/to/variable' to your .bashrc or .zshrc file
+  (2) set it in your current shell with 'export VAR_NAME=path/to/variable'
+  (3) write it to a .env file in the root of the atomworks.io repository
+inference_backend: native
+bioir:
+  dtype: bfloat16
+  attention_backend: null
+  cuda_graph: true
+  cuda_graph_max_tokens: 511
+  max_graphs: null
+  match_reference_rng: false
+run_name_: inference
+verbose: false
+hf_ckpt_path: nvidia/RFD4-Proteina
+hf_ckpt_revision: a06e2509c7033b010fc43614e9fd840303588502
+out_dir: /tmp/claude-1000/s/910318116322/scratchpad/cfgprint
+ckpt_name: rfd4-proteina-flow-release-2026-10-19.ckpt
+ckpt_path: ${oc.env:DATA_PATH}/flow_checkpoints
+adapter_path: null
+delete_failing_pre_oracle: true
+autoencoder_ckpt_path: ${oc.env:DATA_PATH}/ae_checkpoints/rfd4-proteina-ae-release-2026-10-19.ckpt
+num_replicates: 1
+compile_lengths: null
+nn:
+  torch_compile_mode: null
+  torch_compile_fullgraph: null
+  tri_mult_backend: torch
+  attention_type: torch
+precision: 32
+batch_size: 1
+subset_to_examples: null
+prevalidate_inputs: false
+seed: null
+torch_deterministic: false
+skip_existing: true
+save_chain_of_interest: false
+compress_outputs: false
+metrics_tags: []
+search:
+  checkpoints: null
+  save_states: false
+  resume_from: null
+  resume_seed: null
+num_workers: 4
+hardware:
+  accelerator: gpu
+  ngpus_per_node_: 1
+  nnodes_: 1
+ncpus_: 24
+gen_njobs: 1
+eval_njobs: 1
+job_id: null
+generation:
+  n_recycle: 0
+  n_recycle_schedule:
+  - - 5
+    - 6
+  - - 10
+    - 5
+  - - 5
+    - 4
+  - - 10
+    - 3
+  - - 20
+    - 2
+  - - 10
+    - 1
+  condition_on_recycle_remaining: true
+  val_set_name_override: ${inputs}
+  args:
+    nsteps: 60
+    condition_decoder_on_sequence_prediction: true
+    guidance_w: 1.0
+    partial_trajectory_fraction_steps: null
+    partial_t_backbone: null
+    partial_t_latent: null
+    couple_partial_t: false
+    inverse_folding: false
+    inverse_folding_method: resampled_forward_marginal
+    save_trajectory_every: 0
+    bb_ca_only_trajectories: true
+    dump_noisy_trajectories: false
+  model:
+    bb_ca:
+      schedule:
+        mode: log
+        p: 2.0
+        tail_steps: 10
+        tail_step_multiplier: 2
+      gt:
+        mode: 1/t
+        p: 1.0
+        clamp_val: null
+      simulation_step_params:
+        sampling_mode: vf_tsr
+        sc_scale_noise: 1.0
+        t_lim_ode: 0.95
+        t_lim_ode_below: 0.02
+        center_every_step: false
+        tsr_k: 16.0
+        tsr_sigma: 3.0
+    local_latents:
+      schedule:
+        mode: power
+        p: 2.0
+        tail_steps: 10
+        tail_step_multiplier: 2
+      gt:
+        mode: tan
+        p: 1.0
+        clamp_val: null
+      simulation_step_params:
+        sampling_mode: vf_tsr
+        sc_scale_noise: 1.0
+        t_lim_ode: 0.95
+        t_lim_ode_below: 0.02
+        center_every_step: false
+        tsr_k: 4.0
+        tsr_sigma: 12.0
+  dataset:
+    num_replicates: ${num_replicates}
+    transform:
+      metrics_tags: ${metrics_tags}
+inputs: /tmp/none.yaml
+global_prefix: null
