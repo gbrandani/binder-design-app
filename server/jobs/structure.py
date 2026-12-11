@@ -138,12 +138,12 @@ def read_structure(text):
 
 
 def describe(chains):
-    """One line of facts per chain, for the upload preview."""
+    """One line of facts per chain, for the upload preview. labels: the residue numbers as in the file, in file order (insertion codes kept)."""
     out = []
     for c, rs in chains.items():
         std = [r for r in rs if r.name in AA3]
         out.append({"chain": c, "residues": len(rs), "standard_residues": len(std), "first": rs[0].label, "last": rs[-1].label,
-                    "sequence": "".join(AA1.get(r.name, "X") for r in rs)})
+                    "sequence": "".join(AA1.get(r.name, "X") for r in rs), "labels": [r.label for r in rs]})
     return out
 
 

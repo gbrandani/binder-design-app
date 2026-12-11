@@ -99,7 +99,7 @@ export function createViewer(backend, { height = 380, targetOnly = false } = {})
     if (!framed) { v.zoomTo(); framed = true; }
     canvas.dataset.atoms = String(v.selectedAtoms({}).length); // for the tests: how many atoms are in the scene
     legend.replaceChildren(
-      ...[["target", "target", true], ["binder", "designed binder", !targetOnly], ["hotspot", "hotspot residues", opt.hotspot], ["contact", "contact residues of the design", opt.contacts && !targetOnly],
+      ...[["target", "target", true], ["binder", "designed binder", !targetOnly], ["hotspot", "hotspot residues", opt.hotspot && job.inputs.hotspots.length > 0], ["contact", "contact residues of the design", opt.contacts && !targetOnly],
         ["predicted", "predicted binder (ESMFold2-Fast)", !!pred && !opt.plddt]]
         .filter((x) => x[2]).map(([k, t]) => h("li", {}, h("span", { class: "swatch", style: `background:${COL[k]}` }), " ", t)),
       ...(pred && opt.plddt ? [h("li", {}, h("span", { class: "swatch", style: `background:linear-gradient(90deg,${RAMP[0]},${RAMP[5]})` }), " predicted binder by pLDDT, 0.5 (light) to 1.0 (dark)")] : []));
@@ -115,5 +115,51 @@ export function createViewer(backend, { height = 380, targetOnly = false } = {})
     },
     // the structure text actually shown, for tests
     get state() { return { opt: { ...opt }, shown: cur && cur.design.id }; },
+  };
+}
+
+// A viewer for a structure file the user has just chosen (before any job exists): the chosen target residues grey, the rest of the file light, the hotspot residues blue.
+// The file never leaves the browser here; the text is drawn by 3Dmol. Same lifecycle rules as above (the context is given back when the page is left).
+export function createPreviewViewer({ height = 300 } = {}) {
+  const canvas = h("div", { class: "viewer-canvas", style: `height:${height}px` });
+  const status = h("p", { class: "viewer-status", "aria-live": "polite" });
+  const legend = h("ul", { class: "legend" });
+  let v = null, framed = false, last = null;
+  const el = h("div", { class: "viewer" }, canvas,
+    h("div", { class: "viewer-controls" }, h("button", { type: "button", class: "small", onclick: () => { if (v) { v.zoomTo(); v.render(); } } }, "reset view")), legend, status);
+  const onResize = () => { if (v && canvas.isConnected) { v.resize(); v.render(); } };
+  function destroy() {
+    window.removeEventListener("resize", onResize);
+    if (v) { try { v.destroy(); } catch (e) { /* nothing more to release */ } v = null; canvas.replaceChildren(); }
+  }
+  live.add({ canvas, destroy });
+  return {
+    el,
+    // text: the file; format "pdb" or "cif"; target: [{chain, from, to}] (numbers as in the file); hotspots: [{chain, resi}]
+    show(text, format, { target = [], hotspots = [] } = {}) {
+      if (!canvas.isConnected) { last = [text, format, { target, hotspots }]; return; }
+      last = null;
+      if (!v) {
+        try {
+          if (!window.$3Dmol) throw new Error("3Dmol.js did not load");
+          v = window.$3Dmol.createViewer(canvas, { backgroundColor: "white", antialias: true });
+          window.addEventListener("resize", onResize);
+          canvas.v3d = v;
+        } catch (e) { status.textContent = "The 3D viewer could not start (" + e.message + "). It needs a browser with WebGL; everything else on this page still works."; return; }
+      }
+      v.removeAllModels();
+      const m = v.addModel(text, format);
+      m.setStyle({}, { cartoon: { color: "#dddddd" } });
+      for (const t of target) m.setStyle({ chain: t.chain, resi: `${t.from}-${t.to}` }, { cartoon: { color: COL.target } });
+      for (const x of hotspots) m.setStyle({ chain: x.chain, resi: x.resi }, { cartoon: { color: COL.hotspot }, stick: { color: COL.hotspot, radius: 0.22 } }, true);
+      v.render();
+      if (!framed) { v.zoomTo(); framed = true; }
+      canvas.dataset.atoms = String(v.selectedAtoms({}).length);
+      legend.replaceChildren(...[["#dddddd", "other chains and residues in the file"], [COL.target, "target residues you chose"], ...(hotspots.length ? [[COL.hotspot, "hotspot residues"]] : [])]
+        .map(([c, t]) => h("li", {}, h("span", { class: "swatch", style: `background:${c}` }), " ", t)));
+    },
+    reset() { framed = false; },
+    // call once the element is on the page (a viewer drawn into a detached element has no size)
+    mounted() { if (last) this.show(...last); },
   };
 }

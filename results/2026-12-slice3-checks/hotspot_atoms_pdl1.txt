@@ -1,0 +1,17 @@
+# command: /home/brandani/anaconda3/envs/esm-env/bin/python -I server/tools/check_hotspot_atoms.py <upload.pdb of the 5O45 job j20261210_162531_cbee>
+# run 2026-12-10, repository commit 30c2768 plus the uncommitted slice 3
+input: /media/brandani/data/tools/rfd4/runs/app_local/data/jobs/j20261210_162531_cbee/inputs/upload.pdb sha256 fab94661696c0047ad7fd0cbff816d53e8f6309d1d94e0976a1564bfd4bb403a
+chain A runs from 17 to 145 in the file; target given to the code: A:17-145
+exposed_top3     TYR  56  exposed CB,CD2,CE2,CZ,OH             flagged CB,CD2,CE2
+exposed_top3     MET 115  exposed CB,CG,O,SD                   flagged CB,CG,SD
+exposed_top3     TYR 123  exposed CD1,CE1,CE2,CZ,O,OH          flagged CD1,CE1,OH
+exposed_all      TYR  56  exposed CB,CD2,CE2,CZ,OH             flagged CB,CD2,CE2,CZ,OH
+exposed_all      MET 115  exposed CB,CG,O,SD                   flagged O,CB,CG,SD
+exposed_all      TYR 123  exposed CD1,CE1,CE2,CZ,O,OH          flagged O,CD1,CE1,CE2,CZ,OH
+sidechain_top3   TYR  56  exposed CB,CD2,CE2,CZ,OH             flagged CB,CD2,CE2
+sidechain_top3   MET 115  exposed CB,CG,O,SD                   flagged CB,CG,SD
+sidechain_top3   TYR 123  exposed CD1,CE1,CE2,CZ,O,OH          flagged CD1,CE1,OH
+exposed_random3  TYR  56  exposed CB,CD2,CE2,CZ,OH             flagged CB,CZ,OH
+exposed_random3  MET 115  exposed CB,CG,O,SD                   flagged CB,CG,SD
+exposed_random3  TYR 123  exposed CD1,CE1,CE2,CZ,O,OH          flagged CE1,CE2,CZ
+exposed atoms equal to the logbook measurement: MATCH

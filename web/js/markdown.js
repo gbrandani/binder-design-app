@@ -1,5 +1,5 @@
 // The small part of Markdown the help notes and the Learn and Tutorial chapters use: paragraphs, "## " and "### " headings, "- " lists, "1. " numbered lists,
-// "> " call-out boxes (used for "Try it"), **bold**, `code`, [[note-id]] links to help notes, [[learn:id]] and [[tutorial:id]] links to chapters and steps,
+// "> " call-out boxes (a first word in bold, "Principle", "For your target" or "Try it", gives the box its kind), "| a | b |" tables (second line "| --- | --- |"), **bold**, `code`, [[note-id]] links to help notes, [[learn:id]] and [[tutorial:id]] links to chapters and steps,
 // [text](https://...) and [text](#/page) links. Built with text nodes only (see h() in util.js): a text can never inject markup.
 import { h } from "./util.js";
 
@@ -27,7 +27,18 @@ export function renderMarkdown(md, titleOf) {
     if (head) out.push(h(head[1].length === 2 ? "h2" : "h3", {}, ...inline(head[2], titleOf)));
     else if (lines.every((l) => l.startsWith("- "))) out.push(h("ul", {}, ...lines.map((l) => h("li", {}, ...inline(l.slice(2), titleOf)))));
     else if (lines.every((l) => /^\d+\. /.test(l))) out.push(h("ol", {}, ...lines.map((l) => h("li", {}, ...inline(l.replace(/^\d+\. /, ""), titleOf)))));
-    else if (lines.every((l) => l.startsWith("> "))) out.push(h("aside", { class: "callout" }, h("p", {}, ...inline(lines.map((l) => l.slice(2)).join(" "), titleOf))));
+    else if (lines.every((l) => l.startsWith("> "))) {
+      const text = lines.map((l) => l.slice(2)).join(" ");
+      const kind = text.match(/^\*\*(Principle|For your target|Try it)[.:]?\*\*/);
+      const cls = kind ? { "Principle": "callout", "Try it": "callout", "For your target": "callout callout-target" }[kind[1]] : "callout";
+      out.push(h("aside", { class: cls }, h("p", {}, ...inline(text, titleOf))));
+    }
+    else if (lines.length >= 3 && lines.every((l) => l.startsWith("|") && l.endsWith("|")) && /^\|(\s*:?-{3,}:?\s*\|)+$/.test(lines[1])) {
+      const cells = (l) => l.slice(1, -1).split("|").map((c) => c.trim());
+      out.push(h("table", { class: "course-table" },
+        h("thead", {}, h("tr", {}, ...cells(lines[0]).map((c) => h("th", { scope: "col" }, ...inline(c, titleOf))))),
+        h("tbody", {}, ...lines.slice(2).map((l) => h("tr", {}, ...cells(l).map((c) => h("td", {}, ...inline(c, titleOf))))))));
+    }
     else out.push(h("p", {}, ...inline(lines.join(" "), titleOf)));
   }
   return out;

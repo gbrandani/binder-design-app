@@ -65,11 +65,17 @@ function metricsContent(app) {
       h("li", {}, "No threshold is given. Each metric has ways of misleading, listed below; look at several together."),
       h("li", {}, "Predictions are not experiments. None of the metrics shown here has been checked against laboratory results by the people who built this page."),
       h("li", {}, `The validator, ESMFold2-Fast, receives the sequences of the target and of the binder as one complex and predicts its structure and its own error estimates; it is not given the designed structure (no template, no alignments). Details: ${index.validator.name}, model ${index.validator.model}.`)),
-    h("h2", {}, "What this demo is, and is not"),
-    h("ul", {},
-      h("li", {}, "Real: the designs, the predictions and every number come from earlier runs on four targets (28 designs). The page code reads them from files."),
-      h("li", {}, "Not real: the New job page does not compute anything; the target descriptions are drafts."),
-      h("li", {}, "Not in the demo: uploading your own target, a queue, the assistant, reference values for experimentally tested binders, the second validator (AlphaFold2) kept as a backup.")),
+    ...(app.backend.live
+      ? [h("h2", {}, "What this app is, and is not"),
+        h("ul", {},
+          h("li", {}, "Real: the designs of the jobs you run come from the design model (RFD4-Proteina) running on this computer, and their predictions and numbers from ESMFold2-Fast through the Biohub API. The demo jobs are real outputs of earlier runs on four targets (28 designs)."),
+          h("li", {}, "Not real: the target descriptions of the four demo targets are drafts."),
+          h("li", {}, "Not in this app yet: reference values for experimentally tested binders, a second validator (AlphaFold2 is kept as a backup and is not run), the assistant, limits on the size of a job, a button to stop a running job."))]
+      : [h("h2", {}, "What this demo is, and is not"),
+        h("ul", {},
+          h("li", {}, "Real: the designs, the predictions and every number come from earlier runs on four targets (28 designs). The page code reads them from files."),
+          h("li", {}, "Not real: the New job page does not compute anything; the target descriptions are drafts."),
+          h("li", {}, "Not in the demo: uploading your own target, a queue, the assistant, reference values for experimentally tested binders, the second validator (AlphaFold2) kept as a backup."))]),
     h("h2", {}, "The metrics"),
     h("div", { class: "cards" }, ...dict.list.map(item)));
 }

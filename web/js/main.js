@@ -3,6 +3,8 @@ import { h } from "./util.js";
 import { makeBackend } from "./backend.js";
 import { hideTip } from "./plots.js";
 import { targetsPage, jobsPage, newJobPage } from "./pages.js";
+import { liveJobsPage } from "./live.js";
+import { liveNewJobPage } from "./newjob.js";
 import { learnPage, tutorialPage } from "./learn.js";
 import { jobPage, designPage } from "./results.js";
 import { helpPage } from "./help.js";
@@ -33,8 +35,8 @@ async function route() {
   try {
     let page;
     if (top === "targets") page = await targetsPage(app);
-    else if (top === "new") page = await newJobPage(app, query);
-    else if (top === "jobs") page = await jobsPage(app);
+    else if (top === "new") page = await (app.backend.live ? liveNewJobPage(app, query) : newJobPage(app, query));
+    else if (top === "jobs") page = await (app.backend.live ? liveJobsPage(app) : jobsPage(app));
     else if (top === "job" && parts[1] && parts[2]) page = await designPage(app, parts[1], parts[2]);
     else if (top === "job" && parts[1]) page = await jobPage(app, parts[1]);
     else if (top === "tutorial") page = await tutorialPage(app, parts[1]);
@@ -44,7 +46,7 @@ async function route() {
     if (my !== token) return;
     main.replaceChildren(page);
     releaseDetachedViewers(); // the viewer of the page that was just replaced
-    document.title = (page.querySelector("h1") ? page.querySelector("h1").textContent + " · " : "") + "Binder design (demo)";
+    document.title = (page.querySelector("h1") ? page.querySelector("h1").textContent + " · " : "") + (app.backend.live ? "Binder design" : "Binder design (demo)");
     page.dispatchEvent(new Event("mounted"));
     const metricEl = top === "learn" && parts[1] ? document.getElementById("metric-" + parts[1]) : null;
     if (metricEl) metricEl.scrollIntoView(); else window.scrollTo(0, 0);
@@ -61,6 +63,10 @@ async function start() {
     const [index, dictionary] = await Promise.all([backend.index(), backend.dictionary()]);
     app = { backend, index, dict: { list: dictionary.metrics, byId: new Map(dictionary.metrics.map((m) => [m.id, m])) } };
     document.getElementById("banner").textContent = index.banner;
+    if (backend.live) {
+      document.title = "Binder design";
+      document.getElementById("foot").replaceChildren("This page talks to the service on this computer. A structure file you upload stays on this computer; the sequences of the target and of each binder are sent to the Biohub API for the check (", h("a", { href: "#/help/data-sent" }, "what is sent"), "). 3D view: 3Dmol.js (BSD-3-Clause).");
+    }
     document.getElementById("nav").replaceChildren(...NAV.map(([r, t]) => h("a", { href: `#/${r}`, "data-route": r }, t)));
     window.addEventListener("hashchange", route);
     await route();

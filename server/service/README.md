@@ -7,6 +7,7 @@ Slice 2 of build step M4 (`docs/app-design.md` sections 4 and 13). A small web A
 | `app.py` | the API (FastAPI); routes are listed in its docstring |
 | `worker.py` | the queue and the worker (standard library only); the restart rule |
 | `serve.py` | starts the service with uvicorn |
+| `../jobs/hotspot_atoms.py` | the surface area of the atoms of hotspot residues and the rules that choose the flagged atoms (needs biotite, which `esm-env` has) |
 
 ## Start
 
@@ -15,6 +16,8 @@ From the repository folder, with the Biohub key in the environment variable name
 ```
 /home/brandani/anaconda3/envs/esm-env/bin/python -I server/service/serve.py [--port 8765] [--data-dir DIR]
 ```
+
+**Open the page at `http://127.0.0.1:8765/`** (slice 3): the service also serves the page (`/web/`), the demo data (`/demo/`) and its own data folder (`/data/`), so one address gives the whole app; `/web/config.json` is answered by the service and tells the page to use it. `python3 -m http.server` from the repository folder still shows the static demo.
 
 The data folder (`config.DATA_DIR`, default `<RFD4 tools>/runs/app_local/data`) has the layout of `data/demo`: `index.json`, `metrics.json`, `jobs/<id>/...`. The service serves it as files under `/data/`, so the page can read finished jobs the way it reads the demo. Stop the service with Ctrl-C.
 
@@ -32,6 +35,10 @@ Statuses: `queued`, `running`, `done`, `failed` (with `message`), `interrupted` 
 Decided with the operator on 2026-12-10: **when the service starts, or is stopped, a job that is running or waiting is stopped and marked `interrupted`, with a message that it did not finish and that the same inputs can be run again** (`POST /api/jobs/{id}/rerun` makes a new job with the saved inputs). Designs finished before the stop are kept in the job. Nothing starts again by itself, so a restart never spends GPU time or Biohub calls on a job nobody asked for after it.
 
 A runner process that outlived the service (for example after the service was killed with `kill -9`) is found through the process number saved in `job.json`, checked to be this job's runner (the command line must name `run_job.py` and the job id, because the number may belong to something else after a reboot), and stopped together with the design model it started. A runner started by hand from a shell is stopped alone, not its shell's group.
+
+## Added in slice 3
+
+`GET /api/hotspot-rules` and `POST /api/hotspot-atoms` (the rule that chooses which atoms of a hotspot residue are flagged; method and rules in the docstring of `hotspot_atoms.py`), `/api/inspect` also returns the residue numbers of every chain, `/api/status` returns the recipe and settings a new job will use, the static mounts above. Record: `docs/logbook/2026-12-10_page-service-step3.md`.
 
 ## Not in this slice (slice 4)
 

@@ -218,7 +218,10 @@ STAGE_LABELS = dict(preparing="preparing the job", designing="the design model i
 
 
 def new_job_id():
-    return time.strftime("j%Y%m%d_%H%M%S_") + os.urandom(2).hex()
+    """jYYYYMMDD_HHMMSS_mmm_xxxx: local time to the millisecond, then 4 random hex digits. The queue and the job list sort by (created, id), so the milliseconds keep
+    two jobs submitted within the same second in the order they came (found by a test: with only random digits the order within a second was arbitrary)."""
+    t = time.time()
+    return time.strftime("j%Y%m%d_%H%M%S_", time.localtime(t)) + f"{int(t * 1000) % 1000:03d}_" + os.urandom(2).hex()
 
 
 def require_key():

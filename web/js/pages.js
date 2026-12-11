@@ -8,11 +8,15 @@ const VARIANT_NAME = { recipe: "backbone atoms, internal coordinates (the docume
 
 // ---------------------------------------------------------------- Targets
 export async function targetsPage(app) {
-  const { index } = app;
+  const index = await app.backend.index();
+  const live = !!app.backend.live;
+  const targets = index.targets.filter((t) => t.source !== "local"); // a target uploaded for one job belongs to that job, not to this list
   return h("div", {},
     h("h1", {}, "Targets"),
-    h("p", { class: "lead" }, "A target is the protein you want a binder for. This demo has four real targets with pre-computed designs. In the full app you can also bring your own target by uploading a structure."),
-    h("div", { class: "cards" }, ...index.targets.map((t) => h("article", { class: "card target" },
+    h("p", { class: "lead" }, live
+      ? "A target is the protein you want a binder for. The four below have pre-computed designs (real outputs of earlier runs) to show what a result looks like. To design a binder for your own target, upload its structure on the New job page."
+      : "A target is the protein you want a binder for. This demo has four real targets with pre-computed designs. In the full app you can also bring your own target by uploading a structure."),
+    h("div", { class: "cards" }, ...targets.map((t) => h("article", { class: "card target" },
       h("h2", {}, t.title),
       h("p", {}, t.text),
       h("p", { class: "muted" }, "Description: " + t.text_status + (t.pdb_ids ? "" : "; structure identifiers and references not yet added") + "."),
@@ -20,9 +24,10 @@ export async function targetsPage(app) {
         h("dt", {}, "Chains"), h("dd", {}, t.chains.map((c) => `${c.id}: ${c.residues} residues`).join("; ")),
         h("dt", {}, "Hotspot in the pre-computed jobs"), h("dd", {}, `${t.hotspot_atoms} atoms on ${t.hotspots.length} residues (${hotspotShort(t.hotspots)})`),
         h("dt", {}, "Binder length range"), h("dd", {}, `${t.binder_length_range} residues`)),
-      h("p", {}, h("a", { class: "button", href: `#/new?target=${encodeURIComponent(t.id)}` }, "New job with this target"), " ",
+      h("p", {}, ...(live ? [] : [h("a", { class: "button", href: `#/new?target=${encodeURIComponent(t.id)}` }, "New job with this target"), " "]),
         ...index.jobs.filter((j) => j.target === t.id).flatMap((j) => [h("a", { href: `#/job/${j.id}` }, `Results (${j.variant}, ${j.n_designs} designs)`), " "])))),
-      h("article", { class: "card target disabled" }, h("h2", {}, "Bring your own target"), h("p", {}, "Upload a structure file, choose the chain and the hotspot. Not available in the demo."))));
+      live ? h("article", { class: "card target" }, h("h2", {}, "Bring your own target"), h("p", {}, "Upload a structure file (PDB or mmCIF), choose the chain and the residues, and say where the binder should bind."), h("p", {}, h("a", { class: "button", href: "#/new" }, "New job")))
+        : h("article", { class: "card target disabled" }, h("h2", {}, "Bring your own target"), h("p", {}, "Upload a structure file, choose the chain and the hotspot. Not available in the demo."))));
 }
 
 // ---------------------------------------------------------------- Jobs

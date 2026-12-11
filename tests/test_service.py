@@ -75,7 +75,7 @@ class ServiceTests(unittest.TestCase):
         r = self.post_job(hotspot=["A:11:CA"])
         self.assertEqual(r.status_code, 201, r.text)
         jid = r.json()["id"]
-        self.assertRegex(jid, r"^j\d{8}_\d{6}_[0-9a-f]{4}$")
+        self.assertRegex(jid, r"^j\d{8}_\d{6}_\d{3}_[0-9a-f]{4}$")
         self.assertTrue(wait_for(lambda: self.job(jid)["status"] == "done"))
         j = self.job(jid)
         self.assertNotIn("runner", j)
@@ -165,6 +165,68 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(ahead[ids[2]], max(a for a in ahead.values() if a is not None))   # the newest waits behind the others
         self.assertTrue(wait_for(lambda: all(self.job(i)["status"] == "done" for i in ids)))
         self.assertTrue(all(r["jobs_ahead"] is None for r in self.client.get("/api/jobs").json()["jobs"]))
+
+    # ------------------------------------------------------------------ hotspot atoms and the page
+    def atoms(self, **over):
+        form = dict(target=["A:10-13"], residue=["A:10"], rule="exposed_top3", seed="1")
+        form.update(over)
+        return self.client.post("/api/hotspot-atoms", data=form, files={"file": ("x.pdb", PDB)})
+
+    def test_hotspot_rules_are_listed_with_a_default(self):
+        j = self.client.get("/api/hotspot-rules").json()
+        self.assertEqual(j["default"], "exposed_top3")
+        self.assertEqual([r["id"] for r in j["rules"]], ["exposed_top3", "exposed_all", "sidechain_top3", "exposed_random3"])
+        self.assertEqual((j["threshold"], j["probe"], j["max_per_residue"]), (1.0, 1.4, 3))
+
+    def test_every_atom_is_reported_and_each_rule_flags_what_it_says(self):
+        res = {rule: self.atoms(rule=rule).json()["residues"][0] for rule in ("exposed_all", "exposed_top3", "sidechain_top3", "exposed_random3")}
+        base = res["exposed_all"]
+        self.assertEqual((base["chain"], base["label"], base["name"]), ("A", "10", "ALA"))
+        self.assertEqual([a["name"] for a in base["atoms"]], ["N", "CA", "C", "O", "CB"])      # the hydrogen and the second location of CB are not there
+        exposed = [a["name"] for a in base["atoms"] if a["exposed"]]
+        self.assertTrue(exposed and base["n_exposed"] == len(exposed))
+        flagged = lambda r: [a["name"] for a in r["atoms"] if a["flagged"]]
+        self.assertEqual(flagged(base), exposed)                                                # all exposed atoms
+        top = sorted([a for a in base["atoms"] if a["exposed"]], key=lambda a: -a["sasa"])[:3]
+        self.assertEqual(sorted(flagged(res["exposed_top3"])), sorted(a["name"] for a in top))  # the three with the largest exposed surface
+        self.assertTrue(set(flagged(res["sidechain_top3"])) <= {"CB"})                          # backbone atoms are never flagged by this rule
+        self.assertEqual(len(flagged(res["exposed_random3"])), min(3, len(exposed)))
+        self.assertTrue(set(flagged(res["exposed_random3"])) <= set(exposed))
+
+    def test_random_rule_is_reproducible_from_the_seed(self):
+        pick = lambda seed: [a["name"] for a in self.atoms(rule="exposed_random3", seed=seed).json()["residues"][0]["atoms"] if a["flagged"]]
+        self.assertEqual(pick("5"), pick("5"))
+        self.assertEqual(self.atoms(rule="exposed_random3", seed="5").json()["seed"], 5)
+
+    def test_hotspot_requests_that_cannot_be_used_say_why(self):
+        for over, why in [(dict(residue=["A:20"]), "not in the selected target residues"), (dict(residue=["A:11-30"]), "not all in the file"), (dict(residue=["B:1"]), "not one of the target chains"),
+                          (dict(rule="best"), "unknown rule"), (dict(seed="x"), "whole number"), (dict(residue=["56"]), "chain:residues"), (dict(residue=[]), "hotspot residues")]:
+            r = self.atoms(**over)
+            self.assertEqual(r.status_code, 422, over)
+            self.assertIn(why, r.json()["detail"])
+
+    def test_a_residue_outside_the_chosen_target_range_is_refused(self):
+        r = self.atoms(target=["A:11-13"], residue=["A:10"])
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("not in the selected target residues", r.json()["detail"])
+
+    def test_inspect_gives_the_residue_numbers_as_in_the_file(self):
+        j = self.client.post("/api/inspect", files={"file": ("x.pdb", PDB)}).json()
+        self.assertEqual(j["chains"][0]["labels"], ["10", "11", "12", "12A", "13", "20"])
+
+    def test_the_page_its_data_and_the_demo_are_served_from_one_address(self):
+        web, demo = self.data / "w", self.data / "d"
+        web.mkdir(); demo.mkdir()
+        (web / "index.html").write_text("<p>page</p>"); (demo / "index.json").write_text("{}")
+        self.client.__exit__(None, None, None)
+        self.make(web_dir=web, demo_dir=demo)
+        r = self.client.get("/", follow_redirects=False)
+        self.assertEqual((r.status_code, r.headers["location"]), (307, "/web/index.html"))
+        self.assertEqual(self.client.get("/web/index.html").text, "<p>page</p>")
+        cfg = self.client.get("/web/config.json").json()                                       # the page is told to use the service, whatever web/config.json says
+        self.assertEqual((cfg["backend"], cfg["dataRoot"], cfg["demoRoot"], cfg["apiRoot"]), ("http", "/data", "/demo", "/api"))
+        self.assertEqual(self.client.get("/demo/index.json").json(), {})
+        self.assertEqual(self.client.get("/data/index.json").json()["jobs"], [])               # written at start, so the page never meets a missing index
 
 
 if __name__ == "__main__":

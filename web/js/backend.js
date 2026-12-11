@@ -1,5 +1,6 @@
 // The only place where the page reads data. The pages call these methods and never know where the data come from.
-// StaticBackend reads the files of a data folder (the demo). A later HttpBackend (Python service) must offer the same methods.
+// StaticBackend reads the files of a data folder (the demo). HttpBackend (the local Python service, server/service/) offers the same methods, reads the jobs of
+// this machine and the pre-computed demo jobs side by side, and adds the calls that only a service can answer (upload, hotspot atoms, new job, status, run again).
 
 export class StaticBackend {
   constructor(root, helpUrl, pagesUrls = {}) {
@@ -77,10 +78,87 @@ export class StaticBackend {
   fileUrl(design, name) { return this.url(`${design.path}/${name}`); }
 }
 
+const DEMO = "demo/"; // paths that start with this are read from the demo folder (a prefix that only exists in the page; local job paths start with jobs/)
+
+export class HttpBackend extends StaticBackend {
+  constructor(cfg) {
+    super(cfg.dataRoot, cfg.help, { learn: cfg.learn, tutorial: cfg.tutorial });
+    this.live = true;
+    this.apiRoot = cfg.apiRoot.replace(/\/$/, "");
+    this.demoRoot = cfg.demoRoot ? cfg.demoRoot.replace(/\/$/, "") : null;
+    this.demoJobs = new Map();
+  }
+  url(path) { return path.startsWith(DEMO) ? `${this.demoRoot}/${path.slice(DEMO.length)}` : super.url(path); }
+
+  // A call to the service; the answer is never remembered. An error carries the service's plain-text reason.
+  async api(path, opts) {
+    let r;
+    try { r = await fetch(`${this.apiRoot}/${path}`, opts); } catch (e) { throw new Error("the service on this computer did not answer (is it running?)"); }
+    if (!r.ok) {
+      let why = "";
+      try { why = (await r.json()).detail; } catch (e) { /* not JSON */ }
+      throw new Error(why || `the service answered HTTP ${r.status}`);
+    }
+    return (r.headers.get("content-type") || "").includes("json") ? r.json() : r.text();
+  }
+  _demoIndex() {
+    if (!this.demoRoot) return Promise.resolve({ targets: [], jobs: [] });
+    return this._get(DEMO + "index.json", "json");
+  }
+  // The jobs of this machine that are done (index.json, written by the service) followed by the demo jobs; fresh at every call.
+  async index() {
+    const [demo, localRes] = await Promise.all([this._demoIndex(), fetch(this.url("index.json"), { cache: "no-store" })]);
+    const local = localRes.ok ? await localRes.json() : { targets: [], jobs: [] };
+    return {
+      ...demo, kind: "service", title: "Binder design",
+      banner: "Local app. Jobs run on this computer. The jobs marked demo are real outputs of earlier runs.",
+      targets: [...local.targets.map((t) => ({ ...t, source: "local" })), ...demo.targets.map((t) => ({ ...t, source: "demo" }))],
+      jobs: [...local.jobs.map((j) => ({ ...j, source: "local" })), ...demo.jobs.map((j) => ({ ...j, source: "demo", path: DEMO + j.path }))],
+    };
+  }
+  async job(id) {
+    const demo = (await this._demoIndex()).jobs.find((j) => j.id === id);
+    if (!demo) return this.api(`jobs/${encodeURIComponent(id)}`); // a job of this machine, in any state
+    if (!this.demoJobs.has(id)) {
+      const job = await this._get(DEMO + demo.path, "json");
+      this.demoJobs.set(id, { ...job, designs: job.designs.map((d) => ({ ...d, path: DEMO + d.path })) });
+    }
+    return this.demoJobs.get(id);
+  }
+  // ----- what only the service can do
+  status() { return this.api("status"); }
+  jobs() { return this.api("jobs"); }
+  jobLog(id, lines = 60) { return this.api(`jobs/${encodeURIComponent(id)}/log?lines=${lines}`); }
+  rerun(id) { return this.api(`jobs/${encodeURIComponent(id)}/rerun`, { method: "POST" }); }
+  inspect(file) { const f = new FormData(); f.append("file", file); return this.api("inspect", { method: "POST", body: f }); }
+  hotspotRules() { return this.api("hotspot-rules"); }
+  hotspotAtoms(file, { targets, residues, rule, seed }) {
+    const f = new FormData();
+    f.append("file", file);
+    targets.forEach((t) => f.append("target", t));
+    residues.forEach((r) => f.append("residue", r));
+    f.append("rule", rule);
+    f.append("seed", String(seed));
+    return this.api("hotspot-atoms", { method: "POST", body: f });
+  }
+  createJob(file, { targets, binderLength, seeds, hotspots, title, rationale }) {
+    const f = new FormData();
+    f.append("file", file);
+    targets.forEach((t) => f.append("target", t));
+    f.append("binder_length", binderLength);
+    seeds.forEach((s) => f.append("seed", String(s)));
+    hotspots.forEach((x) => f.append("hotspot", x));
+    if (title) f.append("title", title);
+    if (rationale) f.append("rationale", rationale);
+    return this.api("jobs", { method: "POST", body: f });
+  }
+}
+
 export async function makeBackend(configUrl = "config.json") {
   const r = await fetch(configUrl);
   if (!r.ok) throw new Error("config.json: HTTP " + r.status);
   const cfg = await r.json();
-  if (cfg.backend !== "static") throw new Error("this build only knows the static backend");
+  if (cfg.backend === "http") return { backend: new HttpBackend(cfg), config: cfg };
+  if (cfg.backend !== "static") throw new Error("this build knows the backends static and http, not " + cfg.backend);
   return { backend: new StaticBackend(cfg.dataRoot, cfg.help, { learn: cfg.learn, tutorial: cfg.tutorial }), config: cfg };
 }

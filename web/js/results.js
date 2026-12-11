@@ -3,7 +3,8 @@
 import { h, fmt, rampHex, RAMP } from "./util.js";
 import { scatter, strips, showTip, hideTip } from "./plots.js";
 import { createViewer } from "./viewer.js";
-import { DEFAULT_COLUMNS, SOURCE_NAME, fmtMetric, metricLabel, withMetricTip, recipeCard, sequenceStrip, hotspotText } from "./common.js";
+import { liveJobPage, stoppedNotice, WORKING } from "./live.js";
+import { DEFAULT_COLUMNS, SOURCE_NAME, fmtMetric, metricLabel, withMetricTip, recipeCard, sequenceStrip, hotspotText, fileLabel, fileRange } from "./common.js";
 
 const storeKey = (jobId) => `binder-design-demo:shortlist:${jobId}`;
 function loadShortlist(jobId) {
@@ -23,6 +24,9 @@ const fasta = (job, d) =>
 export async function jobPage(app, jobId) {
   const { backend, dict } = app;
   const job = await backend.job(jobId);
+  // A job of this computer that is waiting or running, or that stopped before it had a design, has its own page (live.js); a stopped job that has designs shows them below its message.
+  const local = job.kind === "local";
+  if (local && (WORKING.includes(job.status) || !job.designs.length)) return liveJobPage(app, job);
   const designs = await backend.designs(job);
   const byId = new Map(designs.map((d) => [d.id, d]));
   const short = loadShortlist(jobId);
@@ -131,7 +135,8 @@ export async function jobPage(app, jobId) {
   const root = h("div", { class: "job-page" },
     h("p", { class: "crumbs" }, h("a", { href: "#/jobs" }, "Jobs"), " › ", job.id),
     h("h1", {}, job.title),
-    h("p", { class: "lead" }, `${designs.length} designs. The table shows every design with the metrics of the validator; nothing is filtered, ranked or marked good or bad. Click a metric name to sort; hover or focus it to read what it measures and where it can mislead.`),
+    ...(local && job.status !== "done" ? [stoppedNotice(app, job)] : []),
+    h("p", { class: "lead" }, `${designs.length} design${designs.length === 1 ? "" : "s"}. The table shows every design with the metrics of the validator; nothing is filtered, ranked or marked good or bad. Click a metric name to sort; hover or focus it to read what it measures and where it can mislead.`),
     h("div", { class: "job-grid" },
       h("div", { class: "job-main" }, recipeCard(job, { open: false }), h("h2", {}, "Designs"), chooser, tableBox, ...(failed ? [failed] : []), h("h2", {}, "Plots"), plotBox, shortBox),
       h("aside", { class: "job-side" }, h("h2", {}, "3D view"), viewer.el, infoBox)));
@@ -153,9 +158,9 @@ export async function designPage(app, jobId, did) {
   const chains = [...new Set(res.map((r) => r[0]))];
   const strip = (c) => {
     const idx = res.map((r, i) => i).filter((i) => res[i][0] === c);
-    return sequenceStrip(c === "A" ? "A (binder)" : c, idx.map((i) => res[i]), {
+    return sequenceStrip(c === "A" ? "A (binder)" : fileRange(job, c) ? `${c}; ${fileRange(job, c)}` : c, idx.map((i) => res[i]), {
       shade: (k) => shade(idx[k]), mark: (resi) => (hot.has(`${c}:${resi}`) ? "hot" : ""),
-      title: (r, k) => [h("strong", {}, `${r[0]}${r[1]} ${r[2]}`), h("br"), `pLDDT ${fmt(pl[idx[k]], 3)}`, ...(hot.has(`${r[0]}:${r[1]}`) ? [h("br"), "hotspot residue"] : [])],
+      title: (r, k) => [h("strong", {}, `${r[0]}${r[1]} ${r[2]}`), ...(fileLabel(job, r[0], r[1]) ? [` (${fileLabel(job, r[0], r[1])} in your file)`] : []), h("br"), `pLDDT ${fmt(pl[idx[k]], 3)}`, ...(hot.has(`${r[0]}:${r[1]}`) ? [h("br"), "hotspot residue"] : [])],
     });
   };
 
@@ -197,8 +202,8 @@ export async function designPage(app, jobId, did) {
       h("section", {}, h("h2", {}, "Provenance"),
         h("dl", { class: "card" },
           h("dt", {}, "Seed"), h("dd", {}, String(d.seed)), h("dt", {}, "Binder length"), h("dd", {}, `${d.sequence.binder.length} residues, drawn from ${job.inputs.binder_length_range}`),
-          h("dt", {}, "Hotspot"), h("dd", {}, hotspotText(job.inputs.hotspots)),
-          h("dt", {}, "Generation"), h("dd", {}, `${d.generation.wall_s} s on the pilot GPU (8 GB), peak GPU memory ${d.generation.gpu_peak_MiB} MiB, ${d.generation.total_tokens} tokens`),
+          h("dt", {}, "Hotspot"), h("dd", {}, hotspotText(job.inputs.hotspots, job)),
+          h("dt", {}, "Generation"), h("dd", {}, `${d.generation.wall_s} s on ${job.kind === "local" ? "the GPU of this computer" : "the pilot GPU (8 GB)"}, peak GPU memory ${d.generation.gpu_peak_MiB} MiB, ${d.generation.total_tokens} tokens`),
           h("dt", {}, "Design model"), h("dd", {}, job.versions.design_model), h("dt", {}, "Validator"), h("dd", {}, job.versions.validator)),
         h("h2", {}, "Downloads"),
         h("ul", { class: "downloads" },

@@ -1,5 +1,8 @@
 // Click-through test of the web page in headless Chrome, with no packages: a small static server plus the Chrome DevTools protocol.
-// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|tutorial|learn|help|start ...]
+// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|tutorial|learn|help|live|real|start ...]
+// (part "live" starts tests/live_server.py with the esm-env Python, ESM_PY to change it, and checks the pages that exist only with the local service;
+//  part "real" runs ONLY when named: it drives a real job (one design, GPU, Biohub calls) through the page of a service you started yourself:
+//  LIVE_URL=http://127.0.0.1:8765 REAL_UPLOAD=<PDB file of 5O45> node tests/browser_check.mjs <dir> real)
 // (the temporary Chrome profile is created below TMPDIR; CHROME_GL="<flags>" replaces the software-GL flags, e.g. to try the real GPU)
 // Checks per page what is on it; records every request (all must go to the local server), every console message and every failed request.
 import http from "node:http";
@@ -46,13 +49,14 @@ await new Promise((r) => ws.addEventListener("open", r));
 let nextId = 1;
 const pending = new Map();
 const consoleMsgs = [], failedReq = [], extReq = [];
+let liveBase = null; // address of the test service while the part "live" runs; requests to it are local too
 ws.addEventListener("message", (ev) => {
   const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result); return; }
   if (m.method === "Runtime.consoleAPICalled") consoleMsgs.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description ?? "").join(" ")}`);
   else if (m.method === "Runtime.exceptionThrown") consoleMsgs.push("exception: " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
   else if (m.method === "Log.entryAdded") consoleMsgs.push(`log-${m.params.entry.level}: ${m.params.entry.text} ${m.params.entry.url || ""}`);
-  else if (m.method === "Network.requestWillBeSent") { if (!m.params.request.url.startsWith(base) && !m.params.request.url.startsWith("blob:") && !m.params.request.url.startsWith("data:")) extReq.push(m.params.request.url); }
+  else if (m.method === "Network.requestWillBeSent") { if (!m.params.request.url.startsWith(base) && !(liveBase && m.params.request.url.startsWith(liveBase)) && !m.params.request.url.startsWith("blob:") && !m.params.request.url.startsWith("data:")) extReq.push(m.params.request.url); }
   else if (m.method === "Network.responseReceived" && m.params.response.status >= 400) failedReq.push(`${m.params.response.status} ${m.params.response.url}`);
 });
 const send = (method, params = {}) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
@@ -121,13 +125,14 @@ const isBlue = (r, g, b) => r < 80 && g > 90 && g < 170 && b > 190;        // ho
 const settle = (ms = 800) => new Promise((r) => setTimeout(r, ms));
 // the app gives information, not verdicts: no page may call a design passed, best, top, recommended ... (the plain statement "good or bad" is allowed)
 const noVerdict = async (name) => {
-  const t = (await evalJs(`document.getElementById('app').innerText`)).replace(/good or bad/gi, "");
+  // "pass rate" is the name of a statistic of the preprint's benchmark, quoted on the Learn chapters; every other verdict word stays forbidden
+  const t = (await evalJs(`document.getElementById('app').innerText`)).replace(/good or bad/gi, "").replace(/\b(clustered )?pass rates?\b/gi, "");
   const m = t.match(/\b(pass|passed|success|successful|best|worst|top[- ]?(ranked|design)|recommended|promising|winner|reject(ed)?)\b/gi);
   ok(!m, `${name}: no verdict words${m ? " (found: " + [...new Set(m)].join(", ") + ")" : ""}`);
 };
 const NMETRICS = JSON.parse(fs.readFileSync(path.join(repo, "server", "metrics.json"), "utf8")).metrics.length;
 const only = process.argv.slice(3);
-const want = (n) => !only.length || only.includes(n);
+const want = (n) => (!only.length && n !== "real") || only.includes(n);
 
 try {
   if (want("targets")) {
@@ -235,7 +240,7 @@ try {
     const learn = JSON.parse(fs.readFileSync(path.join(repo, "web/learn/learn.json"), "utf8")).chapters;
     await go("#/learn", `${q(".course-list li")} === ${learn.length}`, "learn");
     ok((await evalJs(q(".course-list li"))) === learn.length, `Learn: all ${learn.length} chapters are listed (nothing hidden)`);
-    ok((await evalJs(`document.body.innerText`)).includes("not written yet") && (await evalJs(`document.body.innerText`)).includes("draft, not yet reviewed"), "Learn: the status of each chapter is stated");
+    ok((await evalJs(`document.body.innerText`)).includes("draft, not yet reviewed") && ((await evalJs(`document.body.innerText`)).includes("not written yet") === learn.some((c) => c.status === "outline")), "Learn: the status of each chapter is stated");
     ok((await evalJs(`[...document.querySelectorAll('.course-list li h2 a')].length`)) === learn.filter((c) => c.status !== "outline").length, "Learn: only the written chapters are links");
     await noVerdict("learn page");
     await shot("07-learn");
@@ -251,23 +256,47 @@ try {
       ok((await evalJs(`document.querySelector('.course-item h1').textContent`)) === c.title, `Learn/${c.id}: title shown`);
       ok((await evalJs(`!!document.querySelector('.course-body')`)) === !!c.body, `Learn/${c.id}: ${c.body ? "body shown" : "announced, no body"}`);
       ok((await evalJs(`document.querySelectorAll('.help-refs a').length`)) === c.refs.filter((r) => r.url).length, `Learn/${c.id}: ${c.refs.length} source link(s)`);
+      if (c.body) {
+        // tables and call-out boxes of the markdown are rendered, none is dropped or shown as text
+        const nTables = (c.body.match(/^\|.*\|\n\|(?:\s*:?-{3,}:?\s*\|)+$/gm) || []).length;
+        const nBoxes = c.body.split(/\n{2,}/).filter((b) => b.split("\n").every((l) => l.startsWith("> "))).length;
+        ok((await evalJs(q(".course-body table.course-table"))) === nTables, `Learn/${c.id}: ${nTables} table(s) rendered`);
+        ok((await evalJs(q(".course-body aside.callout"))) === nBoxes, `Learn/${c.id}: ${nBoxes} call-out box(es) rendered`);
+        ok(!(await evalJs(`document.querySelector('.course-body').innerText`)).match(/(^|\n)\s*\|.*\|\s*(\n|$)|\*\*[^*]+\*\*|\[\[/), `Learn/${c.id}: no raw markdown left in the text`);
+      }
       await noVerdict("chapter " + c.id);
     }
     await go("#/learn/training-data", `document.querySelector('.course-body')`, "first chapter");
     await shot("07b-learn-chapter");
+    await go("#/learn/describing-structures", `document.querySelector('.course-body table')`, "chapter with a table");
+    await shot("07c-learn-chapter-table");
   }
   if (want("tutorial")) {
     const steps = JSON.parse(fs.readFileSync(path.join(repo, "web/tutorial/tutorial.json"), "utf8")).steps;
     await go("#/tutorial", `${q(".course-list li")} === ${steps.length}`, "tutorial");
     ok((await evalJs(q(".course-list li"))) === steps.length, `Tutorial: all ${steps.length} steps are listed (nothing hidden)`);
-    ok((await evalJs(`document.body.innerText`)).includes("not written yet"), "Tutorial: unwritten steps are marked");
+    ok((await evalJs(`document.body.innerText`)).includes("not written yet") === steps.some((x) => x.status === "outline"), "Tutorial: unwritten steps are marked (and only when there are some)");
     await noVerdict("tutorial page");
     await shot("08-tutorial");
+    const appLinks = new Set();
     for (const s of steps) {
       await go(`#/tutorial/${s.id}`, `document.querySelector('.course-item h1')`, "step " + s.id);
       ok((await evalJs(`document.querySelector('.course-item h1').textContent`)) === s.title, `Tutorial/${s.id}: title shown`);
       ok((await evalJs(`!!document.querySelector('.course-body')`)) === !!s.body, `Tutorial/${s.id}: ${s.body ? "body shown" : "announced, no body"}`);
       await noVerdict("step " + s.id);
+      if (s.body) {
+        ok(!(await evalJs(`document.querySelector('.course-body').textContent`)).match(/\*\*|\[\[|\]\(|^\| ---/m), `Tutorial/${s.id}: no raw Markdown or unresolved link left in the text`);
+        for (const a of await evalJs(`[...document.querySelectorAll('.course-body a')].map((a) => a.getAttribute('href')).filter((x) => x && x.startsWith('#/'))`)) appLinks.add(a);
+      }
+    }
+    await go("#/tutorial/read-the-numbers", `document.querySelector('.course-body table')`, "step with a table");
+    ok((await evalJs(`document.querySelectorAll('.course-body table.course-table tbody tr').length`)) === 4, "Tutorial/read-the-numbers: the table of the four PD-L1 designs is drawn");
+    await shot("08c-tutorial-table");
+    // every link from a step into the app opens a page (and not "Page not found" or an error)
+    for (const href of appLinks) {
+      await go(href, `document.querySelector('#app h1')`, "link " + href);
+      const t = await evalJs(`document.querySelector('#app h1').textContent`);
+      ok(!["Page not found", "Something went wrong", "Step not found", "Chapter not found"].includes(t), `Tutorial links: ${href} opens "${t}"`);
     }
     // links between the two pages and from a step into the app
     await go("#/tutorial/pick-a-target", `document.querySelector('.course-body')`, "first step");
@@ -324,6 +353,159 @@ try {
   const bad2 = consoleMsgs.filter((m) => !m.startsWith("debug") && !m.startsWith("info"));
   ok(bad2.length === 0, "console is free of warnings and errors" + (bad2.length ? ":\n    " + [...new Set(bad2)].slice(0, 8).join("\n    ") : ""));
   // ways of starting the page that go wrong (run last: they leave errors in the console on purpose)
+  if (only.includes("real")) {
+    liveBase = (process.env.LIVE_URL || "").replace(/\/$/, "");
+    const upload = process.env.REAL_UPLOAD;
+    if (!liveBase || !upload || !fs.existsSync(upload)) throw new Error("part real needs LIVE_URL (a running service) and REAL_UPLOAD (the PDB file of 5O45)");
+    const typeInto = (sel, value) => evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await send("Page.navigate", { url: `${liveBase}/web/index.html#/new` });
+    await waitFor(`document.getElementById('upload')`, "new job page");
+    const doc = await send("DOM.getDocument", {});
+    const node = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#upload" });
+    await send("DOM.setFileInputFiles", { files: [upload], nodeId: node.nodeId });
+    await waitFor(`${q(".new-grid table.designs tbody tr")} >= 1`, "chains of the file");
+    await evalJs(`document.querySelector('[aria-label="use chain A as target"]').click()`);
+    await typeInto('[aria-label="residue range of chain A"]', "17-131");
+    await typeInto("#hotspot-residues", "A:56, A:115, A:123");
+    await waitFor(`${q("fieldset.atoms")} === 3`, "hotspot atoms of three residues");
+    const flagged = await evalJs(`[...document.querySelectorAll('fieldset.atoms')].map((f) => f.querySelector('legend').textContent.split(':')[0] + ' ' + [...f.querySelectorAll('input:checked')].map((i) => i.parentElement.querySelector('span').textContent).join(','))`);
+    console.log("  flagged atoms by the default rule: " + flagged.join(" | "));
+    await typeInto('.step input[type=text][value="50-120"]', "50-120");
+    await typeInto('.step input[type=text][value="3"]', "1");
+    await evalJs(`document.querySelector('.step textarea:not(#hotspot-residues)').value = 'real end-to-end check of the page (slice 3)'; document.querySelector('.step textarea:not(#hotspot-residues)').dispatchEvent(new Event('input'))`);
+    await shot("20-real-new-job");
+    const t0 = Date.now();
+    await waitFor(`!document.getElementById('start-job').disabled`, "Start enabled");
+    await evalJs(`document.getElementById('start-job').click()`);
+    await waitFor(`/^#\\/job\\/j\\d/.test(location.hash)`, "navigate to the job");
+    const jobHash = await evalJs(`location.hash`);
+    ok(true, "real: the job was started from the page: " + jobHash);
+    await waitFor(`document.querySelector('.chip-running')`, "job running", 120000);
+    await shot("21-real-running");
+    const seenStages = new Set();
+    for (let k = 0; k < 600 && !(await evalJs(`!!document.querySelector('table.designs tbody tr') || !!document.querySelector('.notice-card .chip-failed') || !!document.querySelector('.notice-card .chip-interrupted')`)); k++) {
+      seenStages.add(await evalJs(`(document.querySelector('.card[role=status] p:nth-of-type(2)') || {}).textContent || ''`));
+      await settle(1000);
+    }
+    console.log("  stages seen on the page while the job ran:\n    " + [...seenStages].map((x) => x.replace(/\d+ (min \d+ )?s? in this step/, "<time> in this step")).filter((x, i, a) => a.indexOf(x) === i).join("\n    "));
+    console.log(`  time from Start to the results page: ${Math.round((Date.now() - t0) / 1000)} s`);
+    await waitFor(`${q("table.designs tbody tr")} === 1 && document.querySelector('.viewer-canvas canvas')`, "results of the real job", 30000);
+    ok(true, "real: the finished job opens as the results page with one design");
+    const rec = await evalJs(`document.querySelector('.recipe').textContent`);
+    ok(rec.includes("chain A of your file, residues 17 to 131"), "real: numbering row names the residues of the file");
+    ok(/A56 in your file/.test(rec) && /A115 in your file/.test(rec) && /A123 in your file/.test(rec), "real: the hotspot residues are shown with the numbers of the file");
+    await shot("22-real-results");
+  }
+  if (want("live")) {
+    const py = process.env.ESM_PY || "/home/brandani/anaconda3/envs/esm-env/bin/python";
+    if (!fs.existsSync(py)) console.log("skip live: no esm-env Python at " + py + " (set ESM_PY)");
+    else {
+      const svc = spawn(py, ["-I", path.join(repo, "tests", "live_server.py")], { stdio: ["pipe", "pipe", "inherit"] });
+      let seen = "";
+      const info = await new Promise((res, rej) => {
+        svc.stdout.on("data", (d) => { seen += d; const m = seen.match(/PORT (\d+) UPLOAD (\S+)/); if (m) res({ port: m[1], upload: m[2] }); });
+        svc.on("exit", () => rej(new Error("the test service exited"))); setTimeout(() => rej(new Error("the test service did not start")), 30000);
+      });
+      liveBase = `http://127.0.0.1:${info.port}`;
+      const goLive = async (hash, readyExpr, what) => {
+        await send("Page.navigate", { url: `${liveBase}/web/index.html${hash}` });
+        await waitFor(`document.readyState === 'complete'`, "load");
+        await waitFor(readyExpr, what);
+      };
+      const setMode = (m) => fetch(`${liveBase}/_test/mode`, { method: "POST", body: new URLSearchParams({ mode: m }) });
+      const typeInto = (sel, value) => evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+      const click = (sel) => evalJs(`document.querySelector(${JSON.stringify(sel)}).click()`);
+      try {
+        // ---- Targets and Jobs with the service
+        await goLive("#/targets", `${q(".card.target")} >= 5`, "targets (service)");
+        ok((await evalJs(q(".card.target:not(.disabled)"))) === 5, "service: Targets lists the four demo targets and an active 'bring your own' card");
+        ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Local app."), "service: the banner says this is the local app, not the demo");
+        ok((await evalJs(`document.getElementById('foot').textContent`)).includes("talks to the service on this computer"), "service: the footer says what leaves the computer (the static footer would be false here)");
+        ok((await evalJs(`document.title`)) === "Targets · Binder design", "service: the title does not say demo");
+        ok((await evalJs(`document.querySelector('a[href="#/new?target=05_CD45"]')`)) == null, "service: no 'New job with this target' button (a demo target has no structure file to upload)");
+        await goLive("#/jobs", `${q("tr[data-job]")} >= 1`, "jobs (service)");
+        ok((await evalJs(q("tr[data-job]"))) === 1 && (await evalJs(q("table.designs tbody tr"))) === 9, "service: Jobs lists the one job of this computer, then the eight demo jobs");
+        ok((await evalJs(`document.querySelector('tr[data-job] .chip').textContent`)) === "done", "service: the state of the job is shown as a chip");
+        await shot("10-live-jobs");
+        // ---- the results page of a finished job of this computer, with the numbering of an uploaded file
+        await goLive("#/job/jfixture", `${q("table.designs tbody tr")} === 4 && document.querySelector('.viewer-canvas canvas')`, "fixture job");
+        const recipe = await evalJs(`document.querySelector('.recipe').textContent`);
+        ok(recipe.includes("Numbering") && recipe.includes("chain A of your file, residues 101 to"), "service: the recipe card says which numbers of the file the model's numbers are");
+        ok(/\(A\d+ in your file\)/.test(recipe), "service: the hotspot is shown with its numbers in the file too");
+        ok((await evalJs(`document.querySelector('.notice-card')`)) == null, "service: a finished job has no 'stopped' message");
+        await shot("11-live-job");
+        const did = (await (await fetch(`${liveBase}/api/jobs/jfixture`)).json()).designs[0].id;
+        await goLive(`#/job/jfixture/${did}`, `${q(".seq-chain")} >= 2`, "fixture design page");
+        ok((await evalJs(`[...document.querySelectorAll('.seq-chain')].map((e) => e.textContent).join(' | ')`)).includes("of your file"), "service: the sequence strips of the target say which residues of the file they are");
+        // ---- New job with an uploaded file
+        await setMode("crash");
+        await goLive("#/new", `document.getElementById('upload')`, "new job (service)");
+        ok((await evalJs(`document.body.innerText`)).includes("The job runs on this computer"), "New job (service): says that the job runs on this computer");
+        ok((await evalJs(`document.getElementById('start-job').disabled`)), "New job: Start is disabled until a file and a target are chosen");
+        const doc = await send("DOM.getDocument", {});
+        const node = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#upload" });
+        await send("DOM.setFileInputFiles", { files: [info.upload], nodeId: node.nodeId });
+        await waitFor(`${q(".new-grid table.designs tbody tr")} === 2`, "chains of the uploaded file");
+        ok((await evalJs(`document.body.innerText`)).includes("2 chains"), "New job: the file's chains are listed");
+        ok((await evalJs(`document.querySelector('[aria-label="use chain A as target"]').checked`)) === false, "New job: no chain is chosen for the user");
+        await click('[aria-label="use chain A as target"]');
+        await typeInto('[aria-label="residue range of chain A"]', "10-13");
+        await waitFor(`${q(".new-grid .seq")} === 1 && document.querySelector('.viewer-canvas canvas')`, "sequence strip and viewer");
+        ok((await evalJs(`document.querySelector('.new-grid .seq-chain').textContent`)) === "Chain A (5 residues)", "New job: the strip shows the chosen range (10, 11, 12, 12A, 13)");
+        await typeInto("#hotspot-residues", "A:10");
+        await waitFor(q("fieldset.atoms"), "hotspot atoms");
+        ok((await evalJs(`document.querySelector('fieldset.atoms legend').textContent`)).startsWith("Ala 10, chain A"), "New job: the atoms of the hotspot residue are listed with the residue's name");
+        ok((await evalJs(q("fieldset.atoms input[type=checkbox]"))) === 5, "New job: every atom of the residue (N, CA, C, O, CB) can be ticked");
+        const flagged0 = await evalJs(`document.querySelectorAll('fieldset.atoms input:checked').length`);
+        ok(flagged0 >= 1 && flagged0 <= 3, "New job: the default rule flags at most three atoms (" + flagged0 + ")");
+        await click("fieldset.atoms input[type=checkbox]");
+        ok((await evalJs(`document.querySelector('fieldset.atoms legend').textContent`)).includes("edited by hand"), "New job: a hand-edited residue says so");
+        await evalJs(`(() => { const s = document.getElementById('hotspot-rule'); s.value = 'exposed_all'; s.dispatchEvent(new Event('change')); })()`);
+        await waitFor(`!document.querySelector('fieldset.atoms legend').textContent.includes('edited by hand') && document.querySelectorAll('fieldset.atoms input:checked').length >= ${flagged0}`, "rule change resets the hand edits");
+        ok(true, "New job: choosing another rule starts again from the rule");
+        await typeInto("#hotspot-residues", "A:99");
+        await waitFor(`document.querySelector('.error[role=alert]')`, "message for a residue that is not in the file");
+        ok((await evalJs(`document.querySelector('#start-job').disabled`)), "New job: a hotspot that cannot be used keeps Start disabled");
+        await typeInto("#hotspot-residues", "A:10");
+        await waitFor(q("fieldset.atoms"), "hotspot atoms again");
+        await typeInto('.step input[type=text][value="50-120"]', "50-60");
+        await typeInto('.step input[type=text][value="3"]', "1");
+        await settle(800);
+        await noVerdict("new job page (service)");
+        await shot("12-live-new-job");
+        const recipeNew = await evalJs(`document.querySelector('.job-side .recipe').textContent`);
+        ok(recipeNew.includes("50-60 residues") && recipeNew.includes("Hotspot") && recipeNew.includes("A 10:") && recipeNew.includes("What leaves this computer"), "New job: the recipe card shows the exact input and what leaves the computer");
+        await waitFor(`!document.getElementById('start-job').disabled`, "Start enabled");
+        await click("#start-job");
+        await waitFor(`/^#\\/job\\/j\\d/.test(location.hash)`, "navigate to the new job");
+        ok(true, "New job: Start puts the job in the queue and opens its page");
+        // the stand-in runner crashes: the page follows the job to its failed state and offers to run it again
+        await waitFor(`document.querySelector('.notice-card .chip-failed')`, "failed job", 30000);
+        const stopped = await evalJs(`document.querySelector('.notice-card').textContent`);
+        ok(stopped.includes("Run again with the same inputs") && stopped.length > 80, "service: the page follows a job to its end and says what happened (" + stopped.slice(0, 60).replace(/\s+/g, " ") + "…)");
+        await shot("13-live-failed");
+        await setMode("hang");
+        const failedHash = await evalJs(`location.hash`);
+        await evalJs(`[...document.querySelectorAll('.notice-card button')].find((b) => b.textContent.startsWith('Run again')).click()`);
+        await waitFor(`location.hash !== ${JSON.stringify(failedHash)} && /^#\\/job\\/j\\d/.test(location.hash)`, "navigate to the rerun");
+        await waitFor(`document.querySelector('.chip-running')`, "running job");
+        ok((await evalJs(`document.body.innerText`)).includes("Designs finished so far: 0"), "service: a running job says how many designs are finished");
+        await shot("14-live-running");
+        await goLive("#/jobs", `${q("tr[data-job]")} === 3`, "jobs after two submissions");
+        const chips = await evalJs(`[...document.querySelectorAll('tr[data-job] .chip')].map((e) => e.textContent).sort().join(',')`);
+        ok(chips === "done,failed,running", "service: Jobs shows done, failed and running (" + chips + ")");
+        ok((await evalJs(`document.querySelector('tr[data-job] a').getAttribute('href')`)).startsWith("#/job/j"), "service: newest job first");
+        await shot("15-live-jobs-after");
+        // Help, Learn and Tutorial work the same with the service
+        await goLive("#/learn/describing-structures", `document.querySelector('.course-body table')`, "learn (service)");
+        ok(true, "service: Learn chapters load");
+      } finally {
+        svc.stdin.end();
+        await new Promise((r) => { svc.on("exit", r); setTimeout(r, 15000); });
+        liveBase = null;
+      }
+    }
+  }
   if (want("start")) {
     // (a) opened as a file: scripts are blocked, so the explanation must appear
     await send("Page.navigate", { url: `file://${repo}/web/index.html` });

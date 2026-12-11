@@ -144,7 +144,20 @@ article.metric h3 { margin-bottom: 2px; }
 .course-body { max-width: 82ch; }
 .course-body h2 { font-size: 1.15rem; }
 .callout { background: #eef4fc; border-left: 4px solid var(--blue); padding: 2px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; max-width: 78ch; }
+.callout-target { background: #f3f3f3; border-left-color: var(--ink2); }
+.course-table { display: block; overflow-x: auto; max-width: 100%; margin: 12px 0; }
 .badge { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 0.8rem; border: 1px solid var(--axis); color: var(--ink2); background: var(--surface); }
 .badge.draft { border-color: #f0d58a; background: #fff8e6; color: #6b5200; }
 .badge.reviewed { border-color: #9bd6c4; background: #e9f8f3; color: #0b5d47; }
 .course-nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0; }
+
+/* ---- pages of the local service: job state, log, hotspot atoms */
+.chip { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 0.85em; border: 1px solid var(--grid); background: #f3f4f6; }
+.chip-running { background: #e8f1fd; border-color: #9dc8f7; }
+.chip-failed, .chip-interrupted { background: #fff8e6; border-color: #f0d58a; }
+.notice-card { max-width: 80ch; }
+pre.log { max-height: 320px; overflow: auto; background: #f7f7f8; border: 1px solid var(--grid); border-radius: 6px; padding: 8px 10px; font-size: 0.8em; white-space: pre-wrap; }
+fieldset.atoms { margin: 8px 0; border: 1px solid var(--grid); border-radius: 6px; }
+fieldset.atoms legend { font-weight: 600; padding: 0 6px; }
+label.atom { display: inline-block; margin-right: 14px; }
+.strong { font-weight: 700; }
