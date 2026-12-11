@@ -33,6 +33,6 @@ You may keep only part of a chain. The target and the binder are processed toget
 
 The target of the example is PD-L1 from the Protein Data Bank structure 5O45, which holds PD-L1 together with a peptide. We keep one chain of PD-L1, 115 residues: residues 17 to 131 of chain A of the file. The designs you will look at later were made earlier with exactly this input.
 
-> **Try it.** Open the [Targets page](#/targets), find PD-L1, and note its chain and its number of residues. Then open the [New job page](#/new) and look at the six steps on it: they are the six choices of this walk.
+> **Try it.** Open the [Examples page](#/examples), find PD-L1, and note its chain and its number of residues. Then open the [New job page](#/new) and look at the six steps on it: they are the six choices of this walk.
 
 Next: [give the target to the model](#/tutorial/give-the-target). To see why the model can be asked this kind of question at all, read [what the model was trained on](#/learn/training-data).

@@ -24,12 +24,12 @@ builtin: metrics               (Learn only, optional; the page's own code adds c
 body
 ```
 
-Body: paragraphs; `## ` and `### ` headings; `- ` lists; `1. ` numbered lists; `> ` a call-out box: if the first words are `**Principle.**`, `**Try it.**` or `**For your target.**` the box is labelled (the last one has its own colour), otherwise it is a plain call-out; a table (a header line, a `|---|---|` line, then rows, each line starting and ending with `|`); `**bold**`, `` `code` ``; `[text](#/targets)` links inside the app, `[text](https://...)` links outside, `[[learn:chapter-id]]`, `[[tutorial:step-id]]` and `[[help-note-id]]` links by id.
+Body: paragraphs; `## ` and `### ` headings; `- ` lists; `1. ` numbered lists; `> ` a call-out box: if the first words are `**Principle.**`, `**Try it.**` or `**For your target.**` the box is labelled (the last one has its own colour), otherwise it is a plain call-out; a table (a header line, a `|---|---|` line, then rows, each line starting and ending with `|`); `**bold**`, `` `code` ``; `[text](#/examples)` links inside the app, `[text](https://...)` links outside, `[[learn:chapter-id]]`, `[[tutorial:step-id]]` and `[[help-note-id]]` links by id.
 
 ## Status
 
 - `outline`: the chapter is announced (title and one-line summary) and has no body. The page lists it as "not written yet" and does not link to it.
-- `draft`: written, not yet reviewed by the operator. Shown as "draft, not yet reviewed".
+- `draft`: written, not yet reviewed by the operator. Not shown on the pages (operator, 2026-12-10: the pages are edited as they are read); the status stays here and in the evidence register.
 - `reviewed`: the operator has read it.
 
 ## Rules for writing a chapter
@@ -51,5 +51,5 @@ TMPDIR=<scratch> node tests/browser_check.mjs <screenshot dir> learn tutorial he
 ## Open points
 
 - The Tutorial's example (the demo's PD-L1 jobs) must be present in every deployment of the page. The local app will read its own data folder, so the demo data must be served next to it (to be decided in M4 slice 3).
-- The order of the entries in the menu (Tutorial before Learn) is a first choice.
+- The menu (operator, 2026-12-10): New job, Jobs, Learn, Tutorial, Examples, Help. The Learn page is one page with every chapter and a contents list at the side; the Tutorial is one page per step.
 - The page "What this demo is, and is not" is still inside the Learn chapter "Reading the numbers", as it was on the old Learn page.

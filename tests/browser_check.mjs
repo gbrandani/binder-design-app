@@ -1,5 +1,5 @@
 // Click-through test of the web page in headless Chrome, with no packages: a small static server plus the Chrome DevTools protocol.
-// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [targets|jobs|job|failed|design|new|tutorial|learn|help|live|real|start ...]
+// Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [examples|jobs|job|failed|design|new|tutorial|learn|help|live|real|start ...]
 // (part "live" starts tests/live_server.py with the esm-env Python, ESM_PY to change it, and checks the pages that exist only with the local service;
 //  part "real" runs ONLY when named: it drives a real job (one design, GPU, Biohub calls) through the page of a service you started yourself:
 //  LIVE_URL=http://127.0.0.1:8765 REAL_UPLOAD=<PDB file of 5O45> node tests/browser_check.mjs <dir> real)
@@ -135,13 +135,23 @@ const only = process.argv.slice(3);
 const want = (n) => (!only.length && n !== "real") || only.includes(n);
 
 try {
-  if (want("targets")) {
-    await go("#/targets", `${q(".card.target")} >= 5`, "targets");
-    ok((await evalJs(`${q(".card.target:not(.disabled)")}`)) === 4, "Targets: four target cards plus the disabled 'bring your own' card");
+  if (want("examples")) {
+    await go("#/examples", `${q(".card.target")} >= 4`, "examples");
+    ok((await evalJs(q(".card.target"))) === 4 && (await evalJs(q(".card.target.disabled"))) === 0, "Examples: four example cards (the 'bring your own target' card is gone: that is the New job page)");
+    ok((await evalJs(`document.querySelector('#app h1').textContent`)) === "Examples", "Examples: the page is called Examples");
+    ok((await evalJs(`[...document.querySelectorAll('#nav a')].map((a) => a.textContent).join(', ')`)) === "New job, Jobs, Learn, Tutorial, Examples, Help", "the menu is New job, Jobs, Learn, Tutorial, Examples, Help (operator's order)");
+    ok((await evalJs(`document.querySelector('#nav a.on').textContent`)) === "Examples", "the menu marks the page on the screen");
     ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Demo. Nothing is computed here."), "banner text from the data");
     ok((await evalJs(`document.querySelector('.start-help')`)) == null, "the 'page has not started' help is gone once the page runs");
-    await noVerdict("targets");
-    await shot("01-targets");
+    await noVerdict("examples");
+    await shot("01-examples");
+    await go("#/targets", `document.querySelector('#app h1') && document.querySelector('#app h1').textContent === 'Examples'`, "old address of the Examples page");
+    ok(true, "the old address #/targets opens the Examples page");
+    // the first page is New job
+    await send("Page.navigate", { url: `${base}/web/index.html` });
+    await waitFor(`document.readyState === 'complete'`, "load");
+    await waitFor(`document.querySelector('#app h1') && document.querySelector('#app h1').textContent !== 'Loading…' && document.querySelector('#nav a.on')`, "first page");
+    ok((await evalJs(`document.querySelector('#nav a.on').textContent`)) === "New job" && (await evalJs(`document.querySelector('a.brand').getAttribute('href')`)) === "#/new", "the page that opens first is New job (and the title of the site leads to it)");
   }
   if (want("jobs")) {
     await go("#/jobs", `${q("table.designs tbody tr")} >= 8`, "jobs");
@@ -238,44 +248,65 @@ try {
   }
   if (want("learn")) {
     const learn = JSON.parse(fs.readFileSync(path.join(repo, "web/learn/learn.json"), "utf8")).chapters;
-    await go("#/learn", `${q(".course-list li")} === ${learn.length}`, "learn");
-    ok((await evalJs(q(".course-list li"))) === learn.length, `Learn: all ${learn.length} chapters are listed (nothing hidden)`);
-    ok((await evalJs(`document.body.innerText`)).includes("draft, not yet reviewed") && ((await evalJs(`document.body.innerText`)).includes("not written yet") === learn.some((c) => c.status === "outline")), "Learn: the status of each chapter is stated");
-    ok((await evalJs(`[...document.querySelectorAll('.course-list li h2 a')].length`)) === learn.filter((c) => c.status !== "outline").length, "Learn: only the written chapters are links");
+    await go("#/learn", `${q(".learn-chapter")} === ${learn.length}`, "learn");
+    ok((await evalJs(q(".learn-chapter"))) === learn.length, `Learn: all ${learn.length} chapters are on one page (nothing hidden)`);
+    ok((await evalJs(`document.querySelectorAll('h1').length`)) === 1 && (await evalJs(`document.querySelectorAll('.learn-chapter > h2').length`)) === learn.length, "Learn: one page title, one heading per chapter");
+    ok(!(await evalJs(`document.body.innerText`)).match(/not yet reviewed/i) && (await evalJs(q(".badge"))) === 0, "Learn: no draft or review label on the page (operator, 2026-12-10)");
+    const ids = await evalJs(`[...document.querySelectorAll('#app [id]')].map((e) => e.id)`);
+    ok(new Set(ids).size === ids.length, `Learn: every element id on the page is unique (${ids.length} ids)`);
+    // the contents list: a link for every chapter and every section, each pointing to an element that exists
+    const targets = await evalJs(`[...document.querySelectorAll('.learn-toc a')].map((a) => a.dataset.target)`);
+    ok(learn.every((c) => targets.includes(c.id)) && targets.length > learn.length, `Learn: the contents list has the ${learn.length} chapters and ${targets.length - learn.length} sections`);
+    ok((await evalJs(`[...document.querySelectorAll('.learn-toc a')].every((a) => a.getAttribute('href') === '#/learn/' + a.dataset.target && document.getElementById(a.dataset.target))`)), "Learn: every entry of the contents list points to an element of the page");
+    ok((await evalJs(`getComputedStyle(document.querySelector('.learn-toc')).position`)) === "sticky", "Learn: the contents list stays in view while reading");
     await noVerdict("learn page");
     await shot("07-learn");
-    // the metrics chapter holds the dictionary; the old address of a metric still works
-    await go("#/learn/metrics", `${q("article.metric")} === ${NMETRICS}`, "metrics chapter");
-    ok((await evalJs(q("article.metric"))) === NMETRICS, `Learn: the metrics chapter explains ${NMETRICS} metrics`);
-    await noVerdict("metrics chapter");
-    await go("#/learn/iptm", `${q("article.metric")} === ${NMETRICS}`, "old metric address");
-    ok(true, "Learn: #/learn/<metric> still opens the metric");
-    // every chapter opens, shows its title, and has a body unless it is an outline; written chapters list their sources
+    // a chapter: its parts are drawn, none is dropped or shown as text
     for (const c of learn) {
-      await go(`#/learn/${c.id}`, `document.querySelector('.course-item h1')`, "chapter " + c.id);
-      ok((await evalJs(`document.querySelector('.course-item h1').textContent`)) === c.title, `Learn/${c.id}: title shown`);
-      ok((await evalJs(`!!document.querySelector('.course-body')`)) === !!c.body, `Learn/${c.id}: ${c.body ? "body shown" : "announced, no body"}`);
-      ok((await evalJs(`document.querySelectorAll('.help-refs a').length`)) === c.refs.filter((r) => r.url).length, `Learn/${c.id}: ${c.refs.length} source link(s)`);
+      const scope = `#${c.id}`;
+      ok((await evalJs(`document.querySelector('${scope} > h2').textContent`)).endsWith(c.title), `Learn/${c.id}: title shown`);
+      ok((await evalJs(`!!document.querySelector('${scope} .course-body')`)) === !!c.body || c.builtin === "metrics", `Learn/${c.id}: ${c.body ? "body shown" : c.builtin ? "built-in content" : "announced, no body"}`);
+      ok((await evalJs(`document.querySelectorAll('${scope} .help-refs a').length`)) === c.refs.filter((r) => r.url).length, `Learn/${c.id}: ${c.refs.length} source link(s)`);
       if (c.body) {
-        // tables and call-out boxes of the markdown are rendered, none is dropped or shown as text
         const nTables = (c.body.match(/^\|.*\|\n\|(?:\s*:?-{3,}:?\s*\|)+$/gm) || []).length;
         const nBoxes = c.body.split(/\n{2,}/).filter((b) => b.split("\n").every((l) => l.startsWith("> "))).length;
-        ok((await evalJs(q(".course-body table.course-table"))) === nTables, `Learn/${c.id}: ${nTables} table(s) rendered`);
-        ok((await evalJs(q(".course-body aside.callout"))) === nBoxes, `Learn/${c.id}: ${nBoxes} call-out box(es) rendered`);
-        ok(!(await evalJs(`document.querySelector('.course-body').innerText`)).match(/(^|\n)\s*\|.*\|\s*(\n|$)|\*\*[^*]+\*\*|\[\[/), `Learn/${c.id}: no raw markdown left in the text`);
+        ok((await evalJs(q(`${scope} table.course-table`))) === nTables, `Learn/${c.id}: ${nTables} table(s) rendered`);
+        ok((await evalJs(q(`${scope} aside.callout`))) === nBoxes, `Learn/${c.id}: ${nBoxes} call-out box(es) rendered`);
+        ok(!(await evalJs(`document.querySelector('${scope} .course-body').innerText`)).match(/(^|\n)\s*\|.*\|\s*(\n|$)|\*\*[^*]+\*\*|\[\[/), `Learn/${c.id}: no raw markdown left in the text`);
       }
-      await noVerdict("chapter " + c.id);
     }
-    await go("#/learn/training-data", `document.querySelector('.course-body')`, "first chapter");
-    await shot("07b-learn-chapter");
-    await go("#/learn/describing-structures", `document.querySelector('.course-body table')`, "chapter with a table");
+    // the metrics chapter holds the dictionary; the old address of a metric still works
+    ok((await evalJs(q("#metrics article.metric"))) === NMETRICS, `Learn: the metrics chapter explains ${NMETRICS} metrics`);
+    // a link inside the page moves to the place without drawing the page again, and the list marks it
+    await evalJs(`window.__page = document.querySelector('.learn-page'); window.scrollTo(0, 0);`);
+    const second = learn[3].id;
+    await evalJs(`document.querySelector('.learn-toc a[data-target="${second}"]').click()`);
+    await waitFor(`location.hash === '#/learn/${second}'`, "contents link");
+    await waitFor(`Math.abs(document.getElementById('${second}').getBoundingClientRect().top) < 120`, "scrolled to the chapter");
+    ok((await evalJs(`window.__page === document.querySelector('.learn-page')`)), "Learn: a link inside the page moves to the place and does not draw the page again");
+    await waitFor(`document.querySelector('.learn-toc a.on') && document.querySelector('.learn-toc a.on').dataset.target === '${second}'`, "contents entry marked");
+    ok(true, "Learn: the contents list marks the chapter on the screen");
+    // a section of a chapter
+    const sec = targets.find((t) => t.includes("--"));
+    await evalJs(`document.querySelector('.learn-toc a[data-target="${sec}"]').click()`);
+    await waitFor(`Math.abs(document.getElementById('${sec}').getBoundingClientRect().top) < 120`, "scrolled to the section");
+    ok(true, "Learn: a section link moves to the section");
+    await shot("07b-learn-section");
+    // links from other pages
+    await go("#/learn/iptm", `document.getElementById('metric-iptm') && Math.abs(document.getElementById('metric-iptm').getBoundingClientRect().top) < 120`, "old metric address");
+    ok(true, "Learn: #/learn/<metric> opens the page at the metric");
+    await go("#/learn/training-data", `document.getElementById('training-data') && Math.abs(document.getElementById('training-data').getBoundingClientRect().top) < 120`, "chapter address");
+    ok(true, "Learn: #/learn/<chapter> opens the page at the chapter");
+    await go("#/learn/describing-structures", `document.querySelector('#describing-structures table')`, "chapter with a table");
     await shot("07c-learn-chapter-table");
+    await go("#/learn/nonsense", `document.querySelector('.learn-page')`, "unknown id");
+    ok((await evalJs(`window.scrollY`)) === 0, "Learn: an address that matches nothing opens the page at the top");
   }
   if (want("tutorial")) {
     const steps = JSON.parse(fs.readFileSync(path.join(repo, "web/tutorial/tutorial.json"), "utf8")).steps;
     await go("#/tutorial", `${q(".course-list li")} === ${steps.length}`, "tutorial");
     ok((await evalJs(q(".course-list li"))) === steps.length, `Tutorial: all ${steps.length} steps are listed (nothing hidden)`);
-    ok((await evalJs(`document.body.innerText`)).includes("not written yet") === steps.some((x) => x.status === "outline"), "Tutorial: unwritten steps are marked (and only when there are some)");
+    ok((await evalJs(`document.body.innerText`)).includes("not written yet") === steps.some((x) => x.status === "outline") && !(await evalJs(`document.body.innerText`)).match(/not yet reviewed/i), "Tutorial: unwritten steps are marked (and only when there are some); no review label");
     await noVerdict("tutorial page");
     await shot("08-tutorial");
     const appLinks = new Set();
@@ -301,13 +332,13 @@ try {
     // links between the two pages and from a step into the app
     await go("#/tutorial/pick-a-target", `document.querySelector('.course-body')`, "first step");
     ok((await evalJs(`[...document.querySelectorAll('.course-item a')].some((a) => a.getAttribute('href') === '#/learn/training-data')`)), "Tutorial: the step points to the Learn chapter that explains its model side");
-    ok((await evalJs(`!!document.querySelector('.callout')`)) && (await evalJs(`[...document.querySelectorAll('.callout a')].some((a) => a.getAttribute('href') === '#/targets')`)), "Tutorial: the 'Try it' box links into the app");
+    ok((await evalJs(`!!document.querySelector('.callout')`)) && (await evalJs(`[...document.querySelectorAll('.callout a')].some((a) => a.getAttribute('href') === '#/examples')`)), "Tutorial: the 'Try it' box links into the app");
     await shot("08b-tutorial-step");
     await evalJs(`[...document.querySelectorAll('.course-item a.button')].find((a) => a.textContent.startsWith('Next')).click()`);
     await waitFor(`location.hash === '#/tutorial/give-the-target'`, "Next button");
     ok(true, "Tutorial: the Next button opens the next step");
-    await go("#/learn/training-data", `document.querySelector('.course-body')`, "chapter");
-    ok((await evalJs(`[...document.querySelectorAll('.course-item a')].some((a) => a.getAttribute('href') === '#/tutorial/pick-a-target')`)), "Learn: the chapter points back to the Tutorial step that uses it");
+    await go("#/learn/training-data", `document.querySelector('#training-data')`, "chapter");
+    ok((await evalJs(`[...document.querySelectorAll('#training-data a')].some((a) => a.getAttribute('href') === '#/tutorial/pick-a-target')`)), "Learn: the chapter points back to the Tutorial step that uses it");
   }
   if (want("help")) {
     const help = JSON.parse(fs.readFileSync(path.join(repo, "web/help/help.json"), "utf8"));
@@ -416,12 +447,12 @@ try {
       const typeInto = (sel, value) => evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
       const click = (sel) => evalJs(`document.querySelector(${JSON.stringify(sel)}).click()`);
       try {
-        // ---- Targets and Jobs with the service
-        await goLive("#/targets", `${q(".card.target")} >= 5`, "targets (service)");
-        ok((await evalJs(q(".card.target:not(.disabled)"))) === 5, "service: Targets lists the four demo targets and an active 'bring your own' card");
+        // ---- Examples and Jobs with the service
+        await goLive("#/examples", `${q(".card.target")} >= 4`, "examples (service)");
+        ok((await evalJs(q(".card.target"))) === 4, "service: Examples lists the four demo examples and nothing of the user's own (those are on the Jobs page)");
         ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Local app."), "service: the banner says this is the local app, not the demo");
         ok((await evalJs(`document.getElementById('foot').textContent`)).includes("talks to the service on this computer"), "service: the footer says what leaves the computer (the static footer would be false here)");
-        ok((await evalJs(`document.title`)) === "Targets · Binder design", "service: the title does not say demo");
+        ok((await evalJs(`document.title`)) === "Examples · Binder design", "service: the title does not say demo");
         ok((await evalJs(`document.querySelector('a[href="#/new?target=05_CD45"]')`)) == null, "service: no 'New job with this target' button (a demo target has no structure file to upload)");
         await goLive("#/jobs", `${q("tr[data-job]")} >= 1`, "jobs (service)");
         ok((await evalJs(q("tr[data-job]"))) === 1 && (await evalJs(q("table.designs tbody tr"))) === 9, "service: Jobs lists the one job of this computer, then the eight demo jobs");
@@ -497,7 +528,7 @@ try {
         ok((await evalJs(`document.querySelector('tr[data-job] a').getAttribute('href')`)).startsWith("#/job/j"), "service: newest job first");
         await shot("15-live-jobs-after");
         // Help, Learn and Tutorial work the same with the service
-        await goLive("#/learn/describing-structures", `document.querySelector('.course-body table')`, "learn (service)");
+        await goLive("#/learn/describing-structures", `document.querySelector('#describing-structures table')`, "learn (service)");
         ok(true, "service: Learn chapters load");
       } finally {
         svc.stdin.end();
@@ -516,7 +547,7 @@ try {
     await shot("08-opened-as-file");
     // (b) the repository root opens the page
     await send("Page.navigate", { url: `${base}/` });
-    await waitFor(`location.pathname === '/web/index.html' && ${q(".card.target")} >= 5`, "redirect from the repository root");
+    await waitFor(`location.pathname === '/web/index.html' && document.querySelector('#nav a.on') && document.querySelector('#nav a.on').textContent === 'New job'`, "redirect from the repository root");
     ok(true, "the repository root redirects to web/index.html and the page starts");
     // (c) a server started inside web/ cannot see data/: the error must say what to do
     const inner = makeServer(path.join(repo, "web"));

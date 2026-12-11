@@ -1,6 +1,7 @@
 """Tests of the local service (server/service/app.py) through its web interface, with the stand-in runner of test_worker.py (no GPU, no network).
 Needs FastAPI, httpx and python-multipart, which esm-env has; elsewhere the tests are skipped.
 Run:  /home/brandani/anaconda3/envs/esm-env/bin/python -I tests/test_service.py
+Also tests server/start.sh (the start script) by running it with this Python.
 """
 import json
 import os
@@ -227,6 +228,98 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual((cfg["backend"], cfg["dataRoot"], cfg["demoRoot"], cfg["apiRoot"]), ("http", "/data", "/demo", "/api"))
         self.assertEqual(self.client.get("/demo/index.json").json(), {})
         self.assertEqual(self.client.get("/data/index.json").json()["jobs"], [])               # written at start, so the page never meets a missing index
+
+
+@unittest.skipUnless(HAVE, "FastAPI is not installed in this Python")
+class StartScriptTests(unittest.TestCase):
+    """server/start.sh: it says what it found, refuses a busy port, and starts the service (stopped with Ctrl-C, i.e. SIGINT)."""
+
+    SCRIPT = str(HERE.parent / "server" / "start.sh")
+
+    def run_script(self, port, env_extra=None, drop_key=True, extra=()):
+        import subprocess
+        env = dict(os.environ, APP_SERVICE_PYTHON=sys.executable, **(env_extra or {}))
+        if drop_key:
+            env.pop(service.config.KEY_VAR, None)
+        return subprocess.Popen(["bash", self.SCRIPT, "--port", str(port), "--data-dir", self.tmp.name, *extra], env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def setUp(self):
+        import socket
+        self.tmp = tempfile.TemporaryDirectory()
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            self.port = sk.getsockname()[1]
+        self.procs = []
+
+    def tearDown(self):
+        import signal
+        for p in self.procs:
+            if p.poll() is None:
+                p.send_signal(signal.SIGINT)
+                try:
+                    p.wait(10)
+                except Exception:
+                    p.kill()
+            if p.stdout:
+                p.stdout.close()
+        self.tmp.cleanup()
+
+    def start(self, **kw):
+        import urllib.request
+        p = self.run_script(self.port, **kw)
+        self.procs.append(p)
+        for _ in range(60):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/api/status", timeout=1) as r:
+                    return p, json.load(r)
+            except Exception:
+                if p.poll() is not None:
+                    break
+                time.sleep(0.5)
+        self.fail("the service did not start: " + (p.stdout.read() if p.poll() is not None else "still waiting"))
+
+    def stop(self, p):
+        import signal
+        p.send_signal(signal.SIGINT)
+        out = p.communicate(timeout=15)[0]
+        return out
+
+    def test_without_key_warns_and_still_serves_the_page(self):
+        p, status = self.start()
+        self.assertFalse(status["biohub_key_set"])
+        import urllib.request
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/web/index.html", timeout=3) as r:
+            self.assertEqual(r.status, 200)
+        out = self.stop(p)
+        self.assertIn("WARNING: the environment variable " + service.config.KEY_VAR + " is not set", out)
+        self.assertIn(f"http://127.0.0.1:{self.port}/", out)
+        self.assertEqual(p.returncode, 0)
+
+    def test_with_key_says_found_and_never_prints_the_value(self):
+        secret = "not-a-real-key-0123456789"
+        p, status = self.start(env_extra={service.config.KEY_VAR: secret}, drop_key=False)
+        self.assertTrue(status["biohub_key_set"])
+        out = self.stop(p)
+        self.assertIn("Biohub key: found in the environment variable " + service.config.KEY_VAR, out)
+        self.assertNotIn(secret, out)
+
+    def test_busy_port_is_refused_with_a_message(self):
+        p, _ = self.start()
+        second = self.run_script(self.port)
+        self.procs.append(second)
+        out = second.communicate(timeout=20)[0]
+        self.assertEqual(second.returncode, 1)
+        self.assertIn(f"Port {self.port} is already in use", out)
+
+    def test_bad_port_and_missing_python(self):
+        import subprocess
+        r = subprocess.run(["bash", self.SCRIPT, "--port", "abc"], capture_output=True, text=True, timeout=20)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("must be a number", r.stderr)
+        r = subprocess.run(["bash", self.SCRIPT], capture_output=True, text=True, timeout=20, env=dict(os.environ, APP_SERVICE_PYTHON="/nonexistent/python"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Cannot find the Python of the service", r.stderr)
 
 
 if __name__ == "__main__":

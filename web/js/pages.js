@@ -1,4 +1,4 @@
-// Targets, New job and Jobs (Learn and Tutorial are in learn.js). In the demo the New job page only shows the steps and opens a pre-computed job; nothing is computed.
+// Examples, New job and Jobs (Learn and Tutorial are in learn.js). In the demo the New job page only shows the steps and opens a pre-computed job; nothing is computed.
 import { h, fmt, parsePdb, residuesOf, caOf } from "./util.js";
 import { createViewer } from "./viewer.js";
 import { recipeCard, hotspotText, hotspotShort, sequenceStrip } from "./common.js";
@@ -6,16 +6,15 @@ import { recipeCard, hotspotText, hotspotShort, sequenceStrip } from "./common.j
 const jobIdFor = (index, target, variant) => (index.jobs.find((j) => j.target === target && j.variant === variant) || {}).id;
 const VARIANT_NAME = { recipe: "backbone atoms, internal coordinates (the documented default)", absolute: "backbone atoms, absolute coordinates (the input as shipped with the model)" };
 
-// ---------------------------------------------------------------- Targets
-export async function targetsPage(app) {
+// ---------------------------------------------------------------- Examples
+// Jobs that were run before, on four targets. Opening one shows the page of a finished job (the same page as the results of your own jobs).
+export async function examplesPage(app) {
   const index = await app.backend.index();
   const live = !!app.backend.live;
   const targets = index.targets.filter((t) => t.source !== "local"); // a target uploaded for one job belongs to that job, not to this list
   return h("div", {},
-    h("h1", {}, "Targets"),
-    h("p", { class: "lead" }, live
-      ? "A target is the protein you want a binder for. The four below have pre-computed designs (real outputs of earlier runs) to show what a result looks like. To design a binder for your own target, upload its structure on the New job page."
-      : "A target is the protein you want a binder for. This demo has four real targets with pre-computed designs. In the full app you can also bring your own target by uploading a structure."),
+    h("h1", {}, "Examples"),
+    h("p", { class: "lead" }, "Jobs that were run before, on four targets, with the same pipeline as a job you start yourself. Open one to see what a finished job looks like: the designs, their numbers and the predicted complexes. The examples differ in what they show; some designs agree with their prediction and others show the problems described on the Learn and Tutorial pages, and nothing here is marked good or bad. ", h("a", { href: "#/tutorial/what-went-wrong" }, "The Tutorial step on what went wrong"), " goes through some of them.", live ? " Your own jobs are on the Jobs page." : " In this demo, a job of your own cannot be started."),
     h("div", { class: "cards" }, ...targets.map((t) => h("article", { class: "card target" },
       h("h2", {}, t.title),
       h("p", {}, t.text),
@@ -25,9 +24,7 @@ export async function targetsPage(app) {
         h("dt", {}, "Hotspot in the pre-computed jobs"), h("dd", {}, `${t.hotspot_atoms} atoms on ${t.hotspots.length} residues (${hotspotShort(t.hotspots)})`),
         h("dt", {}, "Binder length range"), h("dd", {}, `${t.binder_length_range} residues`)),
       h("p", {}, ...(live ? [] : [h("a", { class: "button", href: `#/new?target=${encodeURIComponent(t.id)}` }, "New job with this target"), " "]),
-        ...index.jobs.filter((j) => j.target === t.id).flatMap((j) => [h("a", { href: `#/job/${j.id}` }, `Results (${j.variant}, ${j.n_designs} designs)`), " "])))),
-      live ? h("article", { class: "card target" }, h("h2", {}, "Bring your own target"), h("p", {}, "Upload a structure file (PDB or mmCIF), choose the chain and the residues, and say where the binder should bind."), h("p", {}, h("a", { class: "button", href: "#/new" }, "New job")))
-        : h("article", { class: "card target disabled" }, h("h2", {}, "Bring your own target"), h("p", {}, "Upload a structure file, choose the chain and the hotspot. Not available in the demo."))));
+        ...index.jobs.filter((j) => j.target === t.id).flatMap((j) => [h("a", { href: `#/job/${j.id}` }, `Results (${j.variant}, ${j.n_designs} designs)`), " "]))))));
 }
 
 // ---------------------------------------------------------------- Jobs

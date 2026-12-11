@@ -11,6 +11,16 @@ Slice 2 of build step M4 (`docs/app-design.md` sections 4 and 13). A small web A
 
 ## Start
 
+**The short way:** from the repository folder
+
+```
+server/start.sh [--port 8765] [--data-dir DIR]
+```
+
+It finds the Python of the service (`APP_SERVICE_PYTHON` overrides the default, `esm-env`), says whether the environment variable that holds the Biohub key is set (the name is `KEY_VAR` in `server/jobs/config.py`; the value is never printed; without it the page opens but a job is refused with a plain message), refuses a port that is already in use, prints the address and starts the service in the terminal. Ctrl-C stops it. Tested in `tests/test_service.py` (`StartScriptTests`: no key, key set and not printed, busy port, bad port, missing Python).
+
+**The long way** (what the script runs):
+
 From the repository folder, with the Biohub key in the environment variable named in `server/jobs/config.py` (`KEY_VAR`) and the Python of `esm-env` (it has FastAPI, uvicorn and python-multipart; nothing else is needed):
 
 ```

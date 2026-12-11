@@ -14,7 +14,7 @@ For each design: the structure the model made, its sequence, the prediction of a
 
 ## What you do not have
 
-You do not have a measurement. Every number comes from a model. The app does not show how any of them relates to laboratory results for binders: a binder that agrees with its prediction in every number may not bind, and one that disagrees may. The app reports what the models say and leaves the decision to you ([[score-is-not-proof]]).
+You do not have a measurement. Every number comes from a model. The pages do not yet show how they relate to laboratory results for binders (for other groups' designs we measured that binders usually have better numbers, with wide overlap, and for the designs of this model we have no laboratory result): a binder that agrees with its prediction in every number may not bind, and one that disagrees may. The app reports what the models say and leaves the decision to you ([[score-is-not-proof]]).
 
 Reference values from experimentally tested binders, which would show where your numbers sit among those of published binders and non-binders, are being prepared for the app and are not in it yet.
 

@@ -1,16 +1,17 @@
-// Router and start-up. Routes (hash): #/targets, #/new, #/jobs, #/job/<id>, #/job/<id>/<design>, #/tutorial[/<step>], #/learn[/<chapter or metric>], #/help[/<note>][?q=<question>]
+// Router and start-up. Routes (hash): #/new (the first page), #/jobs, #/job/<id>, #/job/<id>/<design>, #/learn[/<chapter, section or metric>], #/tutorial[/<step>], #/examples, #/help[/<note>][?q=<question>]. The old #/targets is the Examples page.
 import { h } from "./util.js";
 import { makeBackend } from "./backend.js";
 import { hideTip } from "./plots.js";
-import { targetsPage, jobsPage, newJobPage } from "./pages.js";
+import { examplesPage, jobsPage, newJobPage } from "./pages.js";
 import { liveJobsPage } from "./live.js";
 import { liveNewJobPage } from "./newjob.js";
-import { learnPage, tutorialPage } from "./learn.js";
+import { learnPage, tutorialPage, scrollLearn } from "./learn.js";
 import { jobPage, designPage } from "./results.js";
 import { helpPage } from "./help.js";
 import { releaseDetachedViewers } from "./viewer.js";
 
-const NAV = [["targets", "Targets"], ["new", "New job"], ["jobs", "Jobs"], ["tutorial", "Tutorial"], ["learn", "Learn"], ["help", "Help"]];
+const NAV = [["new", "New job"], ["jobs", "Jobs"], ["learn", "Learn"], ["tutorial", "Tutorial"], ["examples", "Examples"], ["help", "Help"]];
+let shown = ""; // the first part of the address of the page on the screen
 let app = null, token = 0;
 
 function parseHash() {
@@ -25,7 +26,9 @@ async function route() {
   const { parts, query } = parseHash();
   const main = document.getElementById("app");
   hideTip();
-  const top = parts[0] || "targets";
+  const top = parts[0] === "targets" ? "examples" : parts[0] || "new";
+  // inside the Learn page a link only moves to another place on the same page
+  if (top === "learn" && shown === "learn" && main.querySelector(".learn-page")) { scrollLearn(parts[1]); return; }
   for (const a of document.querySelectorAll("nav a")) {
     const on = a.dataset.route === (top === "job" ? "jobs" : top);
     a.classList.toggle("on", on);
@@ -34,7 +37,7 @@ async function route() {
   main.replaceChildren(h("p", { class: "muted", role: "status" }, "Loading…"));
   try {
     let page;
-    if (top === "targets") page = await targetsPage(app);
+    if (top === "examples") page = await examplesPage(app);
     else if (top === "new") page = await (app.backend.live ? liveNewJobPage(app, query) : newJobPage(app, query));
     else if (top === "jobs") page = await (app.backend.live ? liveJobsPage(app) : jobsPage(app));
     else if (top === "job" && parts[1] && parts[2]) page = await designPage(app, parts[1], parts[2]);
@@ -42,18 +45,18 @@ async function route() {
     else if (top === "tutorial") page = await tutorialPage(app, parts[1]);
     else if (top === "learn") page = await learnPage(app, parts[1]);
     else if (top === "help") page = await helpPage(app, parts[1], query);
-    else page = h("div", {}, h("h1", {}, "Page not found"), h("p", {}, h("a", { href: "#/targets" }, "Go to the targets")));
+    else page = h("div", {}, h("h1", {}, "Page not found"), h("p", {}, h("a", { href: "#/new" }, "Go to New job")));
     if (my !== token) return;
     main.replaceChildren(page);
     releaseDetachedViewers(); // the viewer of the page that was just replaced
     document.title = (page.querySelector("h1") ? page.querySelector("h1").textContent + " · " : "") + (app.backend.live ? "Binder design" : "Binder design (demo)");
     page.dispatchEvent(new Event("mounted"));
-    const metricEl = top === "learn" && parts[1] ? document.getElementById("metric-" + parts[1]) : null;
-    if (metricEl) metricEl.scrollIntoView(); else window.scrollTo(0, 0);
+    shown = top;
+    if (top === "learn") scrollLearn(parts[1]); else window.scrollTo(0, 0);
   } catch (e) {
     if (my !== token) return;
     console.error(e);
-    main.replaceChildren(h("div", { class: "card error", role: "alert" }, h("h1", {}, "Something went wrong"), h("p", {}, e.message), h("p", {}, h("a", { href: "#/targets" }, "Back to the targets"))));
+    main.replaceChildren(h("div", { class: "card error", role: "alert" }, h("h1", {}, "Something went wrong"), h("p", {}, e.message), h("p", {}, h("a", { href: "#/new" }, "Back to New job"))));
   }
 }
 

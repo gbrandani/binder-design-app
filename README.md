@@ -2,9 +2,11 @@
 
 Web app and reproducible pipeline for designing protein binders with RFD4-Proteina, validated with ESMFold2 (AlphaFold2 as backup).
 
-**Status: early development.** The pipeline has been run and measured on a single 8 GB GPU; the page of the app exists as a demo that reads pre-computed results; the Python service does not exist yet. Nothing here is deployed.
+**Status: early development.** The pipeline has been run and measured on a single 8 GB GPU; the page of the app exists as a demo that reads pre-computed results, and as a local app (a Python service on this computer that takes an uploaded structure and runs real jobs one at a time; limits, stopping a running job and error cases are not built yet). Nothing here is deployed.
 
 **See the demo page on your computer.** In a terminal, in this folder: `python3 -m http.server 8000`, then open `http://localhost:8000/` in a browser (it forwards to `web/index.html`). Do not double-click `index.html`: opened as a file the browser blocks the scripts and the page stays empty (the page then says so after a few seconds). Stop the server with Ctrl+C.
+
+**Run the local app (real jobs on this computer's GPU).** In a terminal, in this folder: `server/start.sh`, then open `http://127.0.0.1:8765/`. It checks the Python, the Biohub key variable and the port, and says what it found; Ctrl-C stops it. Details and the long form: `server/service/README.md`.
 
 ## What this repository is for
 

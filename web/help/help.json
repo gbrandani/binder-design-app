@@ -14,7 +14,7 @@
    "internal-coordinates.md": "c24eb407262d62e18b82e21f193bb2c31db2e97f10f0c75f7dc9426927d0c2d0",
    "needs-proteinmpnn.md": "052f9c5ce2db056e11c2a3f9bf92a03214290ac976ee8bdfc3d7d04afc030dab",
    "no-ranking.md": "781aac1b3e21505587d2c752c77fe6a62d74f931eda6e30e830b54f96a13bb4f",
-   "score-is-not-proof.md": "f689e84bdb1f3da84496a3a9db517fb63d0b7ebebbb91c8ef1b7342ba97347ad",
+   "score-is-not-proof.md": "00e44ee971eaca9b03a3c5c0d3b501c2e917fb2daf79eb0c1fc70f23aeb3c634",
    "shortlist.md": "fd280272b07b7c0ea491824ff518f76cda5fbd683852e25e56eb891481fdfba1",
    "target-atoms-given.md": "2603fd0e6349f59f71e11258716acfc4ab58b500b36a113000d8350196a9f93c",
    "what-can-it-design.md": "71bf4991fb79034f9540294ba45c944e3dd63fdb1dcbebe2e73ef8fcd1624427",
@@ -477,7 +477,7 @@
     "no-ranking"
    ],
    "short": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.",
-   "body": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.\n\n- None of the metrics on this page has been checked against laboratory results by the people who built it. Reference values from binders with known experimental outcome are planned and are not in the demo.\n- Binding needs laboratory tests.\n- Several metrics can look good while the complex is not recovered. Example from our S0 designs: for the CD45 target all 8 designs had a binder pLDDT of 0.80 to 0.87 in the ESMFold2-Fast prediction, while the binder was placed 17 to 51 Å away from where it was designed."
+   "body": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.\n\n- We compared the ESMFold2-Fast numbers with laboratory results for 3,611 mini-binders designed and tested by other groups (386 bound, 3,225 did not): the binders usually have the better median, but the ranges overlap widely, and these designs came from other methods than RFD4-Proteina. That comparison is not shown on the pages yet; the numbers of your own designs have no laboratory result.\n- Binding needs laboratory tests.\n- Several metrics can look good while the complex is not recovered. Example from our S0 designs: for the CD45 target all 8 designs had a binder pLDDT of 0.80 to 0.87 in the ESMFold2-Fast prediction, while the binder was placed 17 to 51 Å away from where it was designed."
   },
   {
    "id": "shortlist",

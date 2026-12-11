@@ -61,3 +61,4 @@ Date, machine, retroactive or live.
 | 2026-12-10 | [M4 slice 2: the local service, the one-at-a-time worker, progress and the restart rule; real runs, hard-kill test, mutation checks](2026-12-10_local-service.md) |
 | 2026-12-10 | [Learn and Tutorial as two separate pages: chapter files, builder, page code, first chapter of each drafted; what is and is not checked](2026-12-10_learn-tutorial-pages.md) |
 | 2026-12-10 | [M4 slice 3: the page connected to the service, the real New job page, the hotspot atom rule (surface area in the service); one real job through the page; a queue-order bug found](2026-12-10_page-service-step3.md) |
+| 2026-12-11 | [Menu order, Examples, Learn as one page, start script; two statements about laboratory results corrected](2026-12-11_menu-and-learn-page.md) |

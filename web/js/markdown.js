@@ -19,12 +19,22 @@ export function inline(text, titleOf = () => null) {
   });
 }
 
-export function renderMarkdown(md, titleOf) {
+// The text of a heading as a short identifier ("What the model was given" -> "what-the-model-was-given").
+export const slug = (text) => text.replace(/[*`]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+// options: shift (0 or more) lowers the heading levels, so a chapter inside a longer page keeps its own title as the top level;
+// idPrefix gives every heading an identifier (idPrefix + slug of its text) that a link can point to.
+export function renderMarkdown(md, titleOf, { shift = 0, idPrefix = null } = {}) {
   const out = [];
+  const used = new Set();
   for (const block of md.trim().split(/\n{2,}/)) {
     const lines = block.split("\n");
     const head = lines.length === 1 && lines[0].match(/^(#{2,3}) (.+)$/);
-    if (head) out.push(h(head[1].length === 2 ? "h2" : "h3", {}, ...inline(head[2], titleOf)));
+    if (head) {
+      const attrs = {};
+      if (idPrefix !== null) { let id = idPrefix + slug(head[2]), k = 2; while (used.has(id)) id = `${idPrefix}${slug(head[2])}-${k++}`; used.add(id); attrs.id = id; }
+      out.push(h(`h${head[1].length + shift}`, attrs, ...inline(head[2], titleOf)));
+    }
     else if (lines.every((l) => l.startsWith("- "))) out.push(h("ul", {}, ...lines.map((l) => h("li", {}, ...inline(l.slice(2), titleOf)))));
     else if (lines.every((l) => /^\d+\. /.test(l))) out.push(h("ol", {}, ...lines.map((l) => h("li", {}, ...inline(l.replace(/^\d+\. /, ""), titleOf)))));
     else if (lines.every((l) => l.startsWith("> "))) {
