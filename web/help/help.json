@@ -6,21 +6,23 @@
    "binder-length.md": "2649e3b91c355fb26ec17dff031ed792c253b9bda62ef3554b2bfa03085211c6",
    "colours-3d.md": "24614ba51fb795331e4c009406004871a49806ede0f97310fbc1e3153d3c0fa7",
    "data-sent.md": "5e732f4475ecd01302f8c1c0df34de70dd657b8b48f73f794e1603bc972023a1",
-   "design-file.md": "07d8f5f4c40ba40e2f212a9ea0c105585be3a701a75d627c2e1231ad1f549d49",
+   "design-file.md": "1237360f38b3d0ae4827f783d731158844d1afe55882ff1380b10a7c95f04df5",
    "design-vs-prediction.md": "9f6f501d94e11d74e287189806d094da7304111a5e576ebfdef9af3a9c102edd",
    "failed-calls.md": "0b6cdcdc5712086dfa10cf06c7f1093189a8f521f7cb0056465d0f41c5069cf8",
    "hotspot-atoms.md": "f411fee3c3c5d2a02f3f8562160242ee98a4633f944bb98bb749e45a9d8180d5",
    "hotspots.md": "eab52a8d65a823b9b295f2c14685f1dd4f4d4f31c35757cd8d4ad20e43fa83ca",
    "how-it-works.md": "90fbb5879c62b8a90b71ae209bc86b0521608398c50941fbd4db7111ddbec79b",
    "internal-coordinates.md": "a33578fd367ed860a1c94fe3f48905e3cf0c86fb8be8b855f069ab994621774b",
-   "missing-residues.md": "a734623754d6ec30c4ba5e9620030a632cfad3912b3fde7575b3beebccd416b5",
+   "missing-residues.md": "dcf54ce319dfd1c642e660f2e5825152bad1faabad03686193acf0252a7089ee",
+   "modified-residues.md": "69e43f6c59d82dc593b9c92b239272fae1b3bdf1e03ccf420426386180774750",
    "needs-proteinmpnn.md": "d8f1ea9b244d26be4103149afe18a926b7e0b96d71360769898fdb2fe658fa9b",
    "no-ranking.md": "b18d5c5531517af0dcea93d11f98dd5a3bf25208ff7a07a16208c0ac10e5509e",
-   "residue-numbering.md": "0d915253f1c5cc3cda297a302b5bd3f6b2dbeb50224b8e0bb146e767cffa9361",
+   "residue-numbering.md": "21497b11019eb01276da2c3059650bcc4923ed0d9cd93150ac506f5e93913f89",
    "score-is-not-proof.md": "08201f8e2ded4996a14c7071e1ba1e6357a052c9067fb0553eebcf73719234b3",
    "shortlist.md": "fd280272b07b7c0ea491824ff518f76cda5fbd683852e25e56eb891481fdfba1",
-   "sign-in.md": "bf042f00668f2a51b4f176f30c03a480f9cb616f0ab0e1ba47bebb451c9b4237",
+   "sign-in.md": "9ff4d931f1ccef349057a637dd86d718a577f5218091d9dd1fa1aa0cb070f9f1",
    "target-atoms-given.md": "e7987a05263b5567509b5ebc4fd23d13fc8b2a02aa28452db7dbf7278eb146f2",
+   "target-file-format.md": "7f64bba58ac6152f533ce9e048122a2484ea1c8de692a9d74ff119de384c0527",
    "what-can-it-design.md": "f2894b828336be7d5f427c781a0972609f55320cbf45916520e166b5c36cf2a1",
    "why-second-predictor.md": "64c0b82e88655c7fa0b8580722a45eab5603f39c794802aa36336023666365bf"
   },
@@ -222,8 +224,8 @@
     "residue-numbering",
     "data-sent"
    ],
-   "short": "Each design is downloaded as one mmCIF file (`design.cif`). A PDB file can be used to give a target, but the app writes mmCIF only. The file holds the atoms of the design and, in the same file, the record of the job.",
-   "body": "Each design is downloaded as one mmCIF file (`design.cif`). A PDB file can be used to give a target, but the app writes mmCIF only. The file holds the atoms of the design and, in the same file, the record of the job.\n\n- **The atoms:** binder as chain A, target chains as B, C, with your residue numbers on the target (see the numbering note).\n- **The record** (categories starting `_bdapp_`): file format version, job and design id, the name and e-mail of the person signed in when the job was started (empty if nobody was), the recipe, the versions and settings, all metrics, the generation numbers, the numbering table, the exact request, and your target file (compressed, with its sha256).\n- **Run it again:** on the New job page, \"Start from a design file\" reads the record and fills the form; change what you like, or start it unchanged. The same inputs and seed give the same design on the same installation (a design model or checkpoint of another version can differ; the page says so).\n- **Other programs** read it as plain mmCIF and ignore the record.\n- **Limits:** the file can be edited by anyone, so it is a record, not proof. The demo designs have no request and no target file, so they cannot be loaded."
+   "short": "Each design is downloaded as one mmCIF file (`design.cif`). The app reads and writes mmCIF only: the target is given as an mmCIF file too. The file holds the atoms of the design and, in the same file, the record of the job.",
+   "body": "Each design is downloaded as one mmCIF file (`design.cif`). The app reads and writes mmCIF only: the target is given as an mmCIF file too. The file holds the atoms of the design and, in the same file, the record of the job.\n\n- **The atoms:** binder as chain A, target chains as B, C, with your residue numbers on the target (see the numbering note).\n- **The record** (categories starting `_bdapp_`): file format version, job and design id, the name and e-mail of the person signed in when the job was started (empty if nobody was), the recipe, the versions and settings, all metrics, the generation numbers, the numbering table, the exact request, and your target file (compressed, with its sha256).\n- **Run it again:** on the New job page, \"Start from a design file\" reads the record and fills the form; change what you like, or start it unchanged. The same inputs and seed give the same design on the same installation (a design model or checkpoint of another version can differ; the page says so).\n- **Other programs** read it as plain mmCIF and ignore the record.\n- **Limits:** the file can be edited by anyone, so it is a record, not proof. The demo designs have no request and no target file, so they cannot be loaded."
   },
   {
    "id": "design-vs-prediction",
@@ -474,8 +476,44 @@
     "hotspots",
     "design-vs-prediction"
    ],
-   "short": "Most PDB files lack some residues, usually loops that were not resolved in the experiment. The app finds each place where the next residue is not bonded to the previous one and cuts the chosen range there. Every continuous segment goes to the design model as a chain of its own, and all segments stay fixed in the arrangement they have in your file.",
-   "body": "Most PDB files lack some residues, usually loops that were not resolved in the experiment. The app finds each place where the next residue is not bonded to the previous one and cuts the chosen range there. Every continuous segment goes to the design model as a chain of its own, and all segments stay fixed in the arrangement they have in your file.\n\n- **How a break is found:** the C atom of a residue is more than 2.0 Å from the N atom of the next one (a peptide bond is 1.3 Å). The New job page lists the breaks and the segments, and the recipe card of the job repeats them.\n- **Why not one chain:** the design model refuses a chain whose neighbouring residues are not bonded. In a test with 4BHU chain C (five breaks) all four calls stopped with a bond-length error. With the six segments given as separate chains, a call ran to the end.\n- **What the model is not told:** that two segments belong to the same chain, or how long the missing part is. The ESMFold2 check also predicts the segments as separate chains. How this affects the designs has not been measured.\n- **Choosing one segment:** type its range, or press its button under the chain. Hotspots are typed in your file's numbers as before; the table of numbers (see the numbering note) keeps the segment of each residue.\n- **Limit:** at most 25 segments in all."
+   "short": "Most PDB entries lack some residues, usually loops that were not resolved in the experiment. The app finds each place where the next residue is not bonded to the previous one and cuts the chosen range there. Every continuous segment goes to the design model as a chain of its own, and all segments stay fixed in the arrangement they have in your file.",
+   "body": "Most PDB entries lack some residues, usually loops that were not resolved in the experiment. The app finds each place where the next residue is not bonded to the previous one and cuts the chosen range there. Every continuous segment goes to the design model as a chain of its own, and all segments stay fixed in the arrangement they have in your file.\n\n- **How a break is found:** the C atom of a residue is more than 2.0 Å from the N atom of the next one (a peptide bond is 1.3 Å). The New job page lists the breaks and the segments, and the recipe card of the job repeats them.\n- **Not a break:** a modified residue stored as `HETATM` (selenomethionine, N-dimethyl-lysine, ...) is part of the chain and is read as its standard residue (see the modified-residues note). Before 2026-12-16 such residues were dropped and made false breaks, for example five in chain C of 4BHU.\n- **Why not one chain:** the design model refuses a chain whose neighbouring residues are not bonded (measured: a bond-length error, \"exceed the polymerization limit of 2.0 Å\"). With the segments given as separate chains, calls ran to the end, also with a segment of one residue.\n- **What the model is not told:** that two segments belong to the same chain, or how long the missing part is. The ESMFold2 check also predicts the segments as separate chains. How this affects the designs has not been measured.\n- **Choosing one segment:** type its range, or press its button under the chain. Hotspots are typed in your file's numbers as before.\n- **Limit:** at most 25 segments in all."
+  },
+  {
+   "id": "modified-residues",
+   "kind": "page",
+   "question": "What happens to modified residues, such as selenomethionine, in my target file?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "MSE",
+    "selenomethionine",
+    "methyl-lysine",
+    "MLY",
+    "phosphoserine",
+    "non-standard residue",
+    "HETATM residue",
+    "unknown residue",
+    "missing oxygen atom"
+   ],
+   "keywords": [
+    "modified residue",
+    "MSE",
+    "MLY",
+    "HETATM",
+    "non-standard",
+    "selenomethionine",
+    "phosphorylated",
+    "backbone"
+   ],
+   "refs": [],
+   "status": "draft",
+   "see": [
+    "target-file-format",
+    "missing-residues",
+    "residue-numbering"
+   ],
+   "short": "Short answer: a modified residue is read as the standard residue it comes from (selenomethionine as methionine, N-dimethyl-lysine as lysine). The design model is given only the backbone atoms and the sequence of the target, so the change does not alter what it sees. The page and the job record list each such residue.",
+   "body": "Short answer: a modified residue is read as the standard residue it comes from (selenomethionine as methionine, N-dimethyl-lysine as lysine). The design model is given only the backbone atoms and the sequence of the target, so the change does not alter what it sees. The page and the job record list each such residue.\n\n- **Which standard residue:** the table in the file itself (`_pdbx_struct_mod_residue`, written by the Protein Data Bank), else the PDB chemical component dictionary (1,050 modified residues in `modified_residues.json`).\n- **Atoms of the modified part** that the standard residue does not have are dropped; the selenium of selenomethionine is read as the sulphur SD.\n- **Left out:** a residue with a name that is in neither table, or that has no N, CA or C atom. It is treated like a residue missing from the file: the chain is cut there (see the missing-residues note).\n- **A missing O atom** is placed from the other backbone atoms (a typical error of 0.04 Å in a test on 4BHU; at a chain end about 1 Å, or the OXT atom is used).\n- **Hotspots:** side-chain atoms that are missing in the file cannot be offered; the page says how many are there."
   },
   {
    "id": "needs-proteinmpnn",
@@ -572,7 +610,8 @@
     "target-atoms-given",
     "hotspot-atoms",
     "design-file",
-    "missing-residues"
+    "missing-residues",
+    "modified-residues"
    ],
    "short": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.",
    "body": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.\n\n- **What you type:** chain and range as in your file (`A:17-131`), insertion codes allowed (`52A`); hotspot residues the same way (`A:56`).\n- **What the model gets:** only the residues of the ranges you chose, in the order of the file, numbered 1 to n per chain; a chain with missing residues is cut at them (see missing-residues). The rest of the file is dropped.\n- **Where the table is:** in the job record (`target_numbering`: model chain and number, your chain, number, insertion code and residue name). The recipe card has a **Numbering** row, the hotspot is written with both numbers (`Tyr40, A56 in your file`), and the sequence lines show your numbers in their tooltips.\n- **In the design file:** `design.cif` keeps the model's chain ids (so your chain A does not clash with the binder) and writes your residue numbers and insertion codes in `auth_seq_id` and `pdbx_PDB_ins_code` of the target residues. Your chain id and both numbers are in its table `_bdapp_numbering`. Viewers differ in which number column they show.\n- **In the model's numbers:** the 3D view of the page, the tables and `esmfold2.cif.gz`.\n- **Limit:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them."
@@ -665,7 +704,7 @@
     "design-file"
    ],
    "short": "Only the hosted version asks for a sign-in, because a job uses a GPU and the Biohub credits of the person who runs the app. Learn, Tutorial, Examples and Help are open to everybody.",
-   "body": "Only the hosted version asks for a sign-in, because a job uses a GPU and the Biohub credits of the person who runs the app. Learn, Tutorial, Examples and Help are open to everybody.\n\n- **What the app gets:** your Hugging Face user name, your name and your e-mail address (the app asks for the `email` permission). It does not get your password and it does not get an access token that it keeps.\n- **What it does with them:** it checks them against a list kept by the person who runs the app; it writes them into the record of each job you start and into the design files you download; the page shows your user name at the top.\n- **Not on the list:** you are told so and nothing else happens. Send the e-mail address of your Hugging Face account (or your user name) to the person who runs the app. An e-mail address counts only when Hugging Face says it is verified.\n- **How long:** the sign-in lasts eight hours, in a cookie of this app; \"Sign out\" removes it.\n- **If the page is shown inside another page** (the Hugging Face page of the Space), the browser does not keep the cookie that the sign-in needs, and the attempt ends with \"The sign-in attempt is not known any more\". There the sign-in card and the top bar offer a link, \"Open the app in its own tab\"; the new tab goes to Hugging Face by itself and comes back to the page you were on."
+   "body": "Only the hosted version asks for a sign-in, because a job uses a GPU and the Biohub credits of the person who runs the app. Learn, Tutorial, Examples and Help are open to everybody.\n\n- **What the app gets:** your Hugging Face user name, your name and your e-mail address (the app asks for the `email` permission). It does not get your password and it does not get an access token that it keeps.\n- **What it does with them:** it checks them against a list kept by the person who runs the app; it writes them into the record of each job you start and into the design files you download; the page shows your user name at the top.\n- **Not on the list:** you are told so and nothing else happens. Send the e-mail address of your Hugging Face account (or your user name) to the person who runs the app. An e-mail address counts only when Hugging Face says it is verified.\n- **How long:** the sign-in lasts eight hours, in a cookie of this app; \"Sign out\" removes it.\n- **If the app is shown inside the Hugging Face website** (the page `huggingface.co/spaces/...` shows the app in a frame), your browser does not keep the cookie that the sign-in needs, so the sign-in cannot finish there and ends with \"The sign-in attempt is not known any more\". The sign-in card and the top bar then offer a link, \"Open the app in its own tab\"; the new tab goes to Hugging Face by itself and comes back to the page you were on."
   },
   {
    "id": "target-atoms-given",
@@ -708,6 +747,40 @@
    ],
    "short": "The documented default for a protein target is the backbone atoms (N, CA, C, O) of every residue together with the full sequence of the target; the model designs the side chains. The app always gives the target this way, as one group in internal coordinates. The other combinations (all atoms, absolute coordinates) are not offered.",
    "body": "The documented default for a protein target is the backbone atoms (N, CA, C, O) of every residue together with the full sequence of the target; the model designs the side chains. The app always gives the target this way, as one group in internal coordinates. The other combinations (all atoms, absolute coordinates) are not offered.\n\nTwo choices are independent: which atoms are given (backbone only or all atoms) and how they are given (absolute positions, or the shape of a rigid group: internal coordinates). The preprint compared the four combinations on 24 benchmark targets (SI S8.4.1). The authors recommend backbone atoms as internal coordinates: binders that resemble the target itself were fewer (2.3% and 1.6% with internal coordinates, against 9.4% and 11.1% with absolute coordinates). The table and the criteria are in [[learn:describing-structures]]."
+  },
+  {
+   "id": "target-file-format",
+   "kind": "page",
+   "question": "Which file format do I give for the target, and where do I get it?",
+   "topic": "Designing with RFD4-Proteina",
+   "also": [
+    "pdb file",
+    "upload format",
+    "cif or pdb",
+    "mmcif",
+    "how to download the structure",
+    "alphafold model as target",
+    "my file is in pdb format"
+   ],
+   "keywords": [
+    "format",
+    "mmCIF",
+    "cif",
+    "PDB",
+    "upload",
+    "AlphaFold",
+    "RCSB",
+    "convert"
+   ],
+   "refs": [],
+   "status": "draft",
+   "see": [
+    "design-file",
+    "residue-numbering",
+    "modified-residues"
+   ],
+   "short": "Short answer: an mmCIF file (`.cif`). The app reads and writes this one format only, so that nothing depends on the small differences between formats. A PDB-format file is refused with a message.",
+   "body": "Short answer: an mmCIF file (`.cif`). The app reads and writes this one format only, so that nothing depends on the small differences between formats. A PDB-format file is refused with a message.\n\n- **From the Protein Data Bank:** the page of an entry has the mmCIF file under Download Files (PDBx/mmCIF).\n- **From the AlphaFold Database:** each model has an mmCIF link next to the PDB one.\n- **If you only have a PDB-format file:** convert it first. The script `server/tools/pdb_to_cif.py` of the repository does it; the result is read like any other mmCIF file.\n- **What is read:** the first model; the polymer chains with their modified residues; water, ligands, ions and sugars are ignored; residue numbers are those of the file (see the numbering note)."
   },
   {
    "id": "what-can-it-design",

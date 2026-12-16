@@ -27,7 +27,7 @@ import uvicorn  # noqa: E402
 from fastapi import Form  # noqa: E402
 
 import app as service  # noqa: E402
-from test_jobs import make_pdb  # noqa: E402
+from test_jobs import make_cif  # noqa: E402
 from test_worker import STUB  # noqa: E402
 import test_design_cif  # noqa: E402
 import design_cif  # noqa: E402
@@ -125,11 +125,11 @@ def main():
     data = tmp / "data"
     (data / "jobs").mkdir(parents=True)
     make_fixture(data)
-    upload = tmp / "upload.pdb"
-    upload.write_text(make_pdb())
+    upload = tmp / "upload.cif"
+    upload.write_text(make_cif())
     # a design file of this app, as a user would send it on: the request and the target file inside (UPLOAD above), made by a named person
-    src = test_design_cif.make_job(tmp / "src", user=dict(name="A. User", email="user@example.org"), upload=make_pdb().encode(),
-                                   request=dict(display_name="upload.pdb", stored="upload.pdb", targets=["A:10-13"], hotspots=["A:10:CA"], binder_length="50-60", seeds=[101, 102],
+    src = test_design_cif.make_job(tmp / "src", user=dict(name="A. User", email="user@example.org"), upload=make_cif().encode(),
+                                   request=dict(display_name="upload.cif", stored="upload.cif", targets=["A:10-13"], hotspots=["A:10:CA"], binder_length="50-60", seeds=[101, 102],
                                                 title=None, rationale="a rationale written by the user"))
     design = tmp / "design.cif"
     design.write_text(design_cif.write_for_design(src, "seed101").read_text())

@@ -116,7 +116,7 @@ def record_for_design(job_dir, design_id):
     seq = json.loads((ddir / "sequence.json").read_text(encoding="utf-8"))
     request = json.loads((job_dir / "request.json").read_text(encoding="utf-8")) if (job_dir / "request.json").exists() else None
     upload = None
-    for fn in ("upload.pdb", "upload.cif"):
+    for fn in ("upload.pdb", "upload.cif"):   # upload.pdb: jobs made before 2026-12-16 stored a PDB-format upload; it is read only to rebuild their design file
         p = job_dir / "inputs" / fn
         if request and p.exists():
             upload = dict(name=request.get("display_name") or fn, bytes=p.read_bytes())

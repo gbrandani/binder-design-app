@@ -2,7 +2,7 @@
 // Usage: TMPDIR=<scratch folder> node tests/browser_check.mjs <screenshot_dir> [examples|jobs|job|failed|design|new|tutorial|learn|help|live|real|start ...]
 // (part "live" starts tests/live_server.py with the esm-env Python, ESM_PY to change it, and checks the pages that exist only with the local service;
 //  part "real" runs ONLY when named: it drives a real job (one design, GPU, Biohub calls) through the page of a service you started yourself:
-//  LIVE_URL=http://127.0.0.1:8765 REAL_UPLOAD=<PDB file of 5O45> node tests/browser_check.mjs <dir> real)
+//  LIVE_URL=http://127.0.0.1:8765 REAL_UPLOAD=<mmCIF file of 5O45> node tests/browser_check.mjs <dir> real)
 // (the temporary Chrome profile is created below TMPDIR; CHROME_GL="<flags>" replaces the software-GL flags, e.g. to try the real GPU)
 // Checks per page what is on it; records every request (all must go to the local server), every console message and every failed request.
 import http from "node:http";
@@ -421,7 +421,7 @@ try {
   if (only.includes("real")) {
     liveBase = (process.env.LIVE_URL || "").replace(/\/$/, "");
     const upload = process.env.REAL_UPLOAD;
-    if (!liveBase || !upload || !fs.existsSync(upload)) throw new Error("part real needs LIVE_URL (a running service) and REAL_UPLOAD (the PDB file of 5O45)");
+    if (!liveBase || !upload || !fs.existsSync(upload)) throw new Error("part real needs LIVE_URL (a running service) and REAL_UPLOAD (the mmCIF file of 5O45)");
     const typeInto = (sel, value) => evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await send("Page.navigate", { url: `${liveBase}/web/index.html#/new` });
     await waitFor(`document.getElementById('upload')`, "new job page");
@@ -537,6 +537,14 @@ try {
         ok((await evalJs(`document.getElementById('start-job').disabled`)), "New job: Start is disabled until a file and a target are chosen");
         const doc = await send("DOM.getDocument", {});
         const node = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#upload" });
+        ok((await evalJs(`document.getElementById('upload').accept`)) === ".cif,.mmcif", "New job: the file chooser offers mmCIF files only");
+        // a PDB-format file is refused with a sentence that says what to do
+        const pdbDir = fs.mkdtempSync(path.join(os.tmpdir(), "pdbfmt-"));
+        const pdbFile = path.join(pdbDir, "x.pdb");
+        fs.writeFileSync(pdbFile, "HEADER    TEST\nATOM      1  N   ALA A  10       0.000   0.000   0.000  1.00  0.00           N\n");
+        await send("DOM.setFileInputFiles", { files: [pdbFile], nodeId: node.nodeId });
+        await waitFor(`document.body.innerText.includes('PDB-format file')`, "the refusal of a PDB-format file");
+        ok((await evalJs(`document.body.innerText`)).includes("the app reads only mmCIF (.cif) files"), "New job: a PDB-format file is refused and the page says that only mmCIF is read");
         await send("DOM.setFileInputFiles", { files: [info.upload], nodeId: node.nodeId });
         await waitFor(`${q(".new-grid table.designs tbody tr")} === 2`, "chains of the uploaded file");
         ok((await evalJs(`document.body.innerText`)).includes("2 chains"), "New job: the file's chains are listed");

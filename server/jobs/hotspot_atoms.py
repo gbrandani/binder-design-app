@@ -78,7 +78,8 @@ def _flag(rule, atoms, chain, label, seed):
 
 def hotspot_atoms(chains, targets, residues, rule=DEFAULT_RULE, seed=1):
     """chains: structure.read_structure(upload); targets: [(chain, 'first-last')] the chosen target; residues: [(chain, 'number or first-last')] the hotspot residues.
-    Returns dict(rule, seed, threshold, probe, radii, residues=[dict(chain, label, name, atoms=[dict(name, sasa, backbone, exposed, flagged)], n_exposed, ca=[x, y, z])])."""
+    Returns dict(rule, seed, threshold, probe, radii, residues=[dict(chain, label, name, atoms=[dict(name, sasa, backbone, exposed, flagged)], n_exposed, ca=[x, y, z],
+    side_chain_in_file, side_chain_expected)]). Only the atoms that are in the file can be offered; the SASA of a residue with a cut-off side chain is computed from the atoms that are there."""
     target_res, sasa_by = {}, {}
     radii_used = set()
     for c, rng in targets:
@@ -99,5 +100,7 @@ def hotspot_atoms(chains, targets, residues, rule=DEFAULT_RULE, seed=1):
             flagged = set(_flag(rule, atoms, c, r.label, seed))
             for a in atoms:
                 a["flagged"] = a["name"] in flagged
-            out.append(dict(chain=c, label=r.label, name=r.name, atoms=atoms, n_exposed=sum(a["exposed"] for a in atoms), ca=[round(x, 3) for x in r.atoms["CA"][:3]]))
+            expected = [a for a in structure.PARENT_ATOMS.get(r.name, []) if a not in BACKBONE and a != "OXT"]   # the side-chain atoms of this standard residue
+            out.append(dict(chain=c, label=r.label, name=r.name, atoms=atoms, n_exposed=sum(a["exposed"] for a in atoms), ca=[round(x, 3) for x in r.atoms["CA"][:3]],
+                            side_chain_in_file=sum(a in r.atoms for a in expected), side_chain_expected=len(expected)))   # fewer in the file than expected: the side chain is cut off there
     return dict(rule=rule, seed=seed, threshold=THRESHOLD, probe=PROBE, radii="; ".join(sorted(radii_used)), residues=out)

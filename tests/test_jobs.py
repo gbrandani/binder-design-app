@@ -14,8 +14,20 @@ import local_index  # noqa: E402
 import run_job  # noqa: E402
 
 
-def pdb_line(rec, serial, name, alt, res, chain, num, icode, x, y, z, el):
-    return f"{rec:<6}{serial:>5} {name:<4}{alt}{res:>3} {chain}{num:>4}{icode}   {x:>8.3f}{y:>8.3f}{z:>8.3f}{1.0:>6.2f}{0.0:>6.2f}          {el:>2}"
+CIF_COLS = ["group_PDB", "id", "type_symbol", "label_atom_id", "label_alt_id", "label_comp_id", "label_asym_id", "label_entity_id", "label_seq_id",
+            "pdbx_PDB_ins_code", "Cartn_x", "Cartn_y", "Cartn_z", "occupancy", "B_iso_or_equiv", "auth_seq_id", "auth_comp_id", "auth_asym_id", "auth_atom_id", "pdbx_PDB_model_num"]
+
+
+def cif_text(rows, extra=""):
+    """rows: dicts (group, atom, alt, comp, chain, num, icode, xyz, el, seq, model); an mmCIF file as RCSB writes it. seq: label_seq_id (None: a non-polymer, written '.')."""
+    out = ["data_test", "#", "loop_"] + [f"_atom_site.{c}" for c in CIF_COLS]
+    for i, r in enumerate(rows, start=1):
+        x, y, z = r["xyz"]
+        out.append(" ".join([r.get("group", "ATOM"), str(i), r.get("el") or r["atom"][0], r["atom"], r.get("alt", "."), r["comp"], r["chain"] + "x", "1",
+                             "." if r.get("seq") is None and r.get("group") == "HETATM" else str(r.get("seq", r["num"])), r.get("icode") or "?",
+                             f"{x:.3f}", f"{y:.3f}", f"{z:.3f}", "1.00", "0.00", str(r["num"]), r["comp"], r["chain"], r["atom"], str(r.get("model", 1))]))
+    out.append("#")
+    return "\n".join(out) + "\n" + extra
 
 
 def residue_atoms(x0):
@@ -23,50 +35,34 @@ def residue_atoms(x0):
     return [("N", x0 - 1.4, 0.0, 0.0, "N"), ("CA", x0, 0.0, 0.0, "C"), ("C", x0 + 1.5, 0.3, 0.0, "C"), ("O", x0 + 2.3, 1.0, 0.0, "O")]
 
 
-def make_pdb():
-    lines, serial = [], 0
+def residue_rows(comp, chain, num, x0, icode="", group="ATOM", y=0.0, seq=None, skip=(), extra=()):
+    rows = [dict(group=group, atom=n, comp=comp, chain=chain, num=num, icode=icode, xyz=(x, yy + y, z), el=el, seq=seq)
+            for n, x, yy, z, el in residue_atoms(x0) if n not in skip]
+    rows += [dict(group=group, atom=n, comp=comp, chain=chain, num=num, icode=icode, xyz=(x0 + dx, y + dy, dz), el=el, seq=seq) for n, dx, dy, dz, el in extra]
+    return rows
+
+
+def make_cif():
+    rows = []
     plan = [("ALA", 10, "", 0.0), ("GLY", 11, "", 3.8), ("SER", 12, "", 7.6), ("THR", 12, "A", 11.4), ("LEU", 13, "", 15.2), ("TRP", 20, "", 40.0)]  # 12 and 12A both exist; 13 -> 20 is a gap
-    for res, num, ic, x0 in plan:
-        for name, x, y, z, el in residue_atoms(x0):
-            serial += 1
-            lines.append(pdb_line("ATOM", serial, name, " ", res, "A", num, ic, x, y, z, el))
-        if res == "ALA":  # a hydrogen and an alternative location that must be handled
-            serial += 1
-            lines.append(pdb_line("ATOM", serial, "HA", " ", res, "A", num, ic, x0, -1.0, 0.0, "H"))
-            serial += 1
-            lines.append(pdb_line("ATOM", serial, "CB", "A", res, "A", num, ic, x0, 0.0, 1.5, "C"))
-            serial += 1
-            lines.append(pdb_line("ATOM", serial, "CB", "B", res, "A", num, ic, x0, 0.0, 9.9, "C"))
-    serial += 1
-    lines.append(pdb_line("HETATM", serial, "O", " ", "HOH", "A", 301, "", 5.0, 5.0, 5.0, "O"))
-    for name, x, y, z, el in residue_atoms(3.0):  # chain B, a second chain
-        serial += 1
-        lines.append(pdb_line("ATOM", serial, name, " ", "VAL", "B", 1, "", x, y + 20, z, el))
-    lines.append("MODEL        2")  # a second model that must be ignored
-    lines.append(pdb_line("ATOM", 999, "N", " ", "ALA", "A", 10, "", 0, 0, 0, "N"))
-    return "\n".join(lines) + "\n"
-
-
-def make_cif_from_pdb(pdb_text):
-    """The same atoms as mmCIF, with different label and author numbering (label starts at 1), as a real RCSB file has."""
-    chains = st.read_structure(pdb_text)
-    cols = ["group_PDB", "id", "type_symbol", "label_atom_id", "label_alt_id", "label_comp_id", "label_asym_id", "label_entity_id", "label_seq_id",
-            "pdbx_PDB_ins_code", "Cartn_x", "Cartn_y", "Cartn_z", "auth_seq_id", "auth_comp_id", "auth_asym_id", "auth_atom_id", "pdbx_PDB_model_num"]
-    out = ["data_test", "loop_"] + [f"_atom_site.{c}" for c in cols]
-    i = 0
-    for c, rs in chains.items():
-        for k, r in enumerate(rs, start=1):
-            for a, (x, y, z, el) in r.atoms.items():
-                i += 1
-                out.append(" ".join(["ATOM", str(i), el, a, ".", r.name, "X" if c == "A" else "Y", "1", str(k), r.icode or "?", f"{x:.3f}", f"{y:.3f}", f"{z:.3f}", str(r.number), r.name, c, a, "1"]))
-    out.append("#")
-    return "\n".join(out) + "\n", chains
+    for k, (res, num, ic, x0) in enumerate(plan, start=1):
+        extra = ()
+        if res == "ALA":  # a hydrogen and two alternative locations of CB that must be handled
+            extra = (("HA", 0.0, -1.0, 0.0, "H"),)
+        rows += residue_rows(res, "A", num, x0, ic, seq=k, extra=extra)
+        if res == "ALA":
+            rows.append(dict(atom="CB", alt="A", comp=res, chain="A", num=num, xyz=(x0, 0.0, 1.5), seq=k))
+            rows.append(dict(atom="CB", alt="B", comp=res, chain="A", num=num, xyz=(x0, 0.0, 9.9), seq=k))
+    rows.append(dict(group="HETATM", atom="O", comp="HOH", chain="A", num=301, xyz=(5.0, 5.0, 5.0), seq=None))  # water
+    rows += residue_rows("VAL", "B", 1, 3.0, y=20.0, seq=1)  # chain B, a second chain
+    rows.append(dict(atom="N", comp="ALA", chain="A", num=10, xyz=(0, 0, 0), seq=1, model=2))  # a second model that must be ignored
+    return cif_text(rows)
 
 
 class ReadTests(unittest.TestCase):
     def setUp(self):
-        self.pdb = make_pdb()
-        self.chains = st.read_structure(self.pdb)
+        self.cif = make_cif()
+        self.chains = st.read_structure(self.cif)
 
     def test_chains_residues_and_numbers(self):
         self.assertEqual(list(self.chains), ["A", "B"])
@@ -79,12 +75,109 @@ class ReadTests(unittest.TestCase):
         self.assertEqual(a10.atoms["CB"][2], 1.5)              # first alternative location
         self.assertEqual(len(self.chains["A"]), 6)             # the second model added nothing
 
-    def test_mmcif_gives_the_same_table_as_pdb(self):
-        cif, chains = make_cif_from_pdb(self.pdb)
-        got = st.read_structure(cif)
-        key = lambda cs: {c: [(r.number, r.icode, r.name, sorted(r.atoms)) for r in rs] for c, rs in cs.items()}
-        self.assertEqual(key(got), key(chains))
-        self.assertTrue(all(a.atoms[n][:3] == b.atoms[n][:3] for c in got for a, b in zip(got[c], chains[c]) for n in a.atoms))
+    def test_a_pdb_format_file_is_refused_with_a_way_out(self):
+        pdb = "HEADER    TEST\n" + "ATOM      1  N   ALA A  10       0.000   0.000   0.000  1.00  0.00           N\n"
+        with self.assertRaises(st.StructureError) as cm:
+            st.read_structure(pdb)
+        self.assertIn("PDB-format", str(cm.exception))
+        self.assertIn("mmCIF", str(cm.exception))
+
+    def test_two_names_at_one_position_give_one_residue(self):
+        rows = residue_rows("ALA", "A", 1, 0.0, seq=1) + residue_rows("SER", "A", 2, 3.8, seq=2) + residue_rows("CYS", "A", 2, 3.8, seq=2) + residue_rows("ALA", "A", 3, 7.6, seq=3)
+        for r in rows:
+            r["alt"] = "A" if r["comp"] == "SER" else ("B" if r["comp"] == "CYS" else ".")
+        chains = st.read_structure(cif_text(rows))
+        self.assertEqual([(r.label, r.name) for r in chains["A"]], [("1", "ALA"), ("2", "SER"), ("3", "ALA")])   # the first name is kept
+        self.assertEqual(st.breaks(chains["A"]), [])
+
+    def test_a_ligand_that_has_a_sequence_number_is_not_a_residue(self):
+        rows = residue_rows("ALA", "A", 1, 0.0, seq=1) + [dict(group="HETATM", atom="C1", comp="NAG", chain="A", num=401, xyz=(30.0, 0, 0), seq=2),
+                                                          dict(group="HETATM", atom="O1", comp="NAG", chain="A", num=401, xyz=(31.0, 0, 0), seq=2)]
+        self.assertEqual([r.label for r in st.read_structure(cif_text(rows))["A"]], ["1"])
+
+
+class ModifiedResidueTests(unittest.TestCase):
+    """A modified residue (HETATM in the chain) is part of the chain and is read as the standard residue it comes from; the target needs only its backbone (decided 2026-12-16, 4BHU)."""
+
+    def chain_with(self, comp, extra=(), skip=(), parent_table=""):
+        rows = residue_rows("ALA", "A", 1, 0.0, seq=1) + residue_rows(comp, "A", 2, 3.8, group="HETATM", seq=2, extra=extra, skip=skip) + residue_rows("ALA", "A", 3, 7.6, seq=3)
+        return st.read_structure(cif_text(rows, parent_table))
+
+    def test_selenomethionine_is_methionine_and_the_chain_is_continuous(self):
+        chains = self.chain_with("MSE", extra=(("CB", 0, 1.5, 0, "C"), ("CG", 0, 2.5, 1, "C"), ("SE", 0, 3.5, 2, "SE"), ("CE", 0, 4.5, 3, "C"), ("XX", 9, 9, 9, "C")))
+        r = chains["A"][1]
+        self.assertEqual((r.orig_name, r.name), ("MSE", "MET"))
+        self.assertEqual(sorted(r.atoms), ["C", "CA", "CB", "CE", "CG", "N", "O", "SD"])   # SE is the SD of methionine; the atom that methionine does not have is dropped
+        self.assertEqual(st.breaks(chains["A"]), [])
+        self.assertEqual(len(st.select(chains, "A", "1-3")), 3)
+        self.assertEqual([n["kind"] for n in chains.notes["A"]], ["modified"])
+        self.assertIn("MSE (selenomethionine) in the file; it is read as MET", chains.notes["A"][0]["text"])
+
+    def test_the_table_of_the_file_is_used_first(self):
+        table = ("loop_\n_pdbx_struct_mod_residue.id\n_pdbx_struct_mod_residue.auth_asym_id\n_pdbx_struct_mod_residue.auth_comp_id\n"
+                 "_pdbx_struct_mod_residue.auth_seq_id\n_pdbx_struct_mod_residue.parent_comp_id\n_pdbx_struct_mod_residue.details\n1 A ZZZ 2 GLY 'MY ODD GLYCINE'\n#\n")
+        chains = self.chain_with("ZZZ", parent_table=table)
+        self.assertEqual((chains["A"][1].orig_name, chains["A"][1].name), ("ZZZ", "GLY"))
+        self.assertIn("ZZZ (my odd glycine)", chains.notes["A"][0]["text"])
+
+    def test_a_residue_that_is_not_a_known_amino_acid_is_left_out_and_the_chain_is_cut(self):
+        chains = self.chain_with("ZZZ")
+        self.assertEqual([r.label for r in chains["A"]], ["1", "3"])
+        self.assertEqual([n["kind"] for n in chains.notes["A"]], ["left_out"])
+        self.assertEqual([(x[0], x[1]) for x in st.breaks(st.select(chains, "A", "1-3"))], [("1", "3")])
+
+    def test_a_standard_residue_without_ca_is_left_out(self):
+        chains = self.chain_with("SER", skip=("CA",))
+        self.assertEqual([r.label for r in chains["A"]], ["1", "3"])
+        self.assertIn("no N, CA or C atom", chains.notes["A"][0]["text"])
+
+    def test_the_o_atom_is_placed_from_the_other_backbone_atoms(self):
+        import math
+        whole = st.read_structure(cif_text(residue_rows("ALA", "A", 1, 0.0, seq=1) + residue_rows("ALA", "A", 2, 3.8, seq=2) + residue_rows("ALA", "A", 3, 7.6, seq=3)))
+        true_o = whole["A"][0].atoms["O"][:3]
+        chains = st.read_structure(cif_text(residue_rows("ALA", "A", 1, 0.0, seq=1, skip=("O",)) + residue_rows("ALA", "A", 2, 3.8, seq=2) + residue_rows("ALA", "A", 3, 7.6, seq=3)))
+        self.assertTrue(chains["A"][0].o_placed)
+        self.assertEqual([n["kind"] for n in chains.notes["A"]], ["o_placed"])
+        self.assertLess(math.dist(chains["A"][0].atoms["O"][:3], true_o), 1.0)    # the toy geometry is not a real peptide plane; real files: median 0.04 A (4BHU)
+        self.assertAlmostEqual(math.dist(chains["A"][0].atoms["O"][:3], chains["A"][0].atoms["C"][:3]), 1.231, places=2)
+
+    def test_the_o_atom_of_a_chain_end_is_taken_from_oxt(self):
+        rows = residue_rows("ALA", "A", 1, 0.0, seq=1) + residue_rows("ALA", "A", 2, 3.8, seq=2, skip=("O",), extra=(("OXT", 2.4, -1.0, 0.0, "O"),))
+        chains = st.read_structure(cif_text(rows))
+        self.assertEqual(chains["A"][1].atoms["O"][:3], chains["A"][1].atoms["OXT"][:3])
+
+    def test_a_nucleotide_chain_is_refused_as_a_target(self):
+        rows = [dict(atom=a, comp="DA", chain="D", num=k, xyz=(k * 3.0, i, 0), seq=k) for k in (1, 2) for i, a in enumerate(("P", "C4'"))]
+        chains = st.read_structure(cif_text(rows + residue_rows("ALA", "A", 1, 0.0, seq=1)))
+        with self.assertRaises(st.StructureError) as cm:
+            st.select(chains, "D", "1-2")
+        self.assertIn("not amino acids", str(cm.exception))
+
+    def test_the_pdb_to_cif_tool_keeps_a_modified_residue_in_its_chain(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server", "tools"))
+        import pdb_to_cif
+
+        def line(rec, k, name, res, num, x):
+            return f"{rec:<6}{k:>5} {name:<4} {res:>3} A{num:>4}    {x:>8.3f}{0.0:>8.3f}{0.0:>8.3f}{1.0:>6.2f}{0.0:>6.2f}          {name.strip()[0]:>2}"
+        lines = ["MODRES 1ABC MSE A    2  MET  SELENOMETHIONINE"]
+        k = 0
+        for num, res, rec in ((1, "ALA", "ATOM"), (2, "MSE", "HETATM"), (3, "ALA", "ATOM")):
+            for n, x, _, _, _ in residue_atoms(3.8 * (num - 1)):
+                k += 1
+                lines.append(line(rec, k, n, res, num, x))
+        lines.append(line("HETATM", k + 1, "O", "HOH", 301, 5.0))
+        chains = st.read_structure(pdb_to_cif.convert("\n".join(lines) + "\n"))
+        self.assertEqual([(r.label, r.orig_name, r.name) for r in chains["A"]], [("1", "ALA", "ALA"), ("2", "MSE", "MET"), ("3", "ALA", "ALA")])   # the water is not a residue
+        self.assertEqual(st.breaks(chains["A"]), [])
+
+    def test_the_one_row_form_of_a_category_is_read(self):
+        rows = st._cif_category("data_x\n_pdbx_struct_mod_residue.id 1\n_pdbx_struct_mod_residue.auth_comp_id MLY\n_pdbx_struct_mod_residue.parent_comp_id LYS\n#\n", "pdbx_struct_mod_residue")
+        self.assertEqual(rows, [dict(id="1", auth_comp_id="MLY", parent_comp_id="LYS")])
+
+    def test_the_built_in_table_has_the_common_residues(self):
+        for comp, parent in (("MSE", "MET"), ("MLY", "LYS"), ("SEP", "SER"), ("TPO", "THR"), ("PTR", "TYR"), ("CSO", "CYS"), ("HYP", "PRO")):
+            self.assertEqual(st.MODIFIED[comp][0], parent)
+
 
     def test_not_a_structure(self):
         with self.assertRaises(st.StructureError):
@@ -93,7 +186,7 @@ class ReadTests(unittest.TestCase):
 
 class SelectTests(unittest.TestCase):
     def setUp(self):
-        self.chains = st.read_structure(make_pdb())
+        self.chains = st.read_structure(make_cif())
 
     def test_range_uses_pdb_numbers_with_insertion_codes(self):
         sel = st.select(self.chains, "A", "11-13")
@@ -118,20 +211,10 @@ class SelectTests(unittest.TestCase):
             with self.assertRaises(st.StructureError, msg=f"{chain} {rng}"):
                 st.select(self.chains, chain, rng)
 
-    def test_nonstandard_residue_refused(self):
-        self.chains["A"][1].name = "MSE"
-        with self.assertRaises(st.StructureError):
-            st.select(self.chains, "A", "10-13")
-
-    def test_missing_backbone_atom_refused(self):
-        del self.chains["A"][1].atoms["O"]
-        with self.assertRaises(st.StructureError):
-            st.select(self.chains, "A", "10-13")
-
 
 class WriteTests(unittest.TestCase):
     def test_clean_cif_is_numbered_from_one_and_keeps_the_table(self):
-        chains = st.read_structure(make_pdb())
+        chains = st.read_structure(make_cif())
         sel = st.select(chains, "A", "11-13")
         text, table = st.write_clean_cif([("A", sel)], "my target!")
         self.assertTrue(text.startswith("data_my_target_"))
@@ -177,7 +260,7 @@ class PrepareTests(unittest.TestCase):
     """run_job.prepare: upload + choices in PDB numbering -> clean file, table, YAML in model numbering (chains renamed B, C, ... so the model names the binder A)."""
 
     def setUp(self):
-        self.text = make_pdb()
+        self.text = make_cif()
 
     def prep(self, targets, hotspots, length=(50, 120)):
         return run_job.prepare(self.text, targets, hotspots, length, "job1", "/x/target_clean.cif")
@@ -230,13 +313,26 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(sorted({(r["upload_chain"], r["chain"], r["segment"]) for r in table}), [("A", "C", 1), ("A", "D", 2), ("B", "B", 1)])
         self.assertEqual(len(warn), 1)
 
+    def test_a_modified_residue_goes_to_the_model_as_its_standard_residue_and_is_reported(self):
+        rows = (residue_rows("ALA", "A", 1, 0.0, seq=1) + residue_rows("MSE", "A", 2, 3.8, group="HETATM", seq=2, extra=(("SE", 0, 3.5, 2, "SE"),))
+                + residue_rows("ALA", "A", 3, 7.6, seq=3, skip=("O",)))
+        self.text = cif_text(rows)
+        cif, table, yaml, hot, warn, tc = self.prep([("A", "1-3")], [("A", "2", ["SD"])])
+        self.assertEqual(tc, [("B", 3)])                                      # one chain: the modified residue is not a break
+        self.assertEqual([(r["name"], r.get("file_name")) for r in table], [("ALA", None), ("MET", "MSE"), ("ALA", None)])
+        self.assertIn("MET", cif)
+        self.assertNotIn("MSE", cif)
+        self.assertEqual(hot, [("B", 2, ["SD"])])                             # the selenium is the SD of methionine
+        self.assertEqual(len(warn), 2)
+        self.assertIn("1 modified residue", warn[0]); self.assertIn("2 MSE as MET", warn[0])
+        self.assertIn("the O atom is missing in the file for residue 3", warn[1])
+
     def test_too_many_segments_are_refused_with_the_limit(self):
         import structure as s2
-        lines = []
-        for k in range(30):   # 30 residues, every other pair of neighbours 10 A apart: 30 segments
-            for name, x, y, z, el in residue_atoms(40.0 * k):
-                lines.append(pdb_line("ATOM", len(lines) + 1, name, " ", "ALA", "A", k + 1, "", x, y, z, el))
-        self.text = "\n".join(lines) + "\n"
+        rows = []
+        for k in range(30):   # 30 residues, every neighbour 40 A apart: 30 segments
+            rows += residue_rows("ALA", "A", k + 1, 40.0 * k, seq=k + 1)
+        self.text = cif_text(rows)
         with self.assertRaises(spec.SpecError) as cm:
             self.prep([("A", "1-30")], [])
         self.assertIn("at most 25", str(cm.exception))
@@ -252,7 +348,7 @@ class FullLogTests(unittest.TestCase):
             (d / sub).mkdir(parents=True)
         job = dict(id="j1", title="T", status="done", created="c", started="s", finished="f", timings=dict(total_s=12.3), user=dict(name="A. User", email="a.user@example.org"),
                    inputs=dict(binder_length_range="50-60", target_chains=[dict(id="B", residues=5)], hotspot_atoms=1, seeds=[101, 102], warnings=[], hotspots_typed=[dict(chain="B", res_id=2, atoms=["CA"])],
-                               target_numbering=[dict(chain="B", pdb_number=10, icode="", name="ALA", model_number=1, upload_chain="A")], upload=dict(file="x.pdb", stored="inputs/upload.pdb", sha256="ab")),
+                               target_numbering=[dict(chain="B", pdb_number=10, icode="", name="ALA", model_number=1, upload_chain="A")], upload=dict(file="x.cif", stored="inputs/upload.pdb", sha256="ab")),
                    designs=[dict(id="seed101", binder_length=55)], failed_calls=[dict(seed=102, reason="the design model stopped with an error (X)", wall_s=3.0)],
                    recipe=dict(label="r"), settings=dict(batch_size=1), versions=dict(design_model="m"))
         (d / "job.json").write_text(json.dumps(job))
@@ -331,7 +427,7 @@ class AllCallsFailedTests(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {run_job.config.KEY_VAR: "x"}):
             data = pathlib.Path(tmp)
-            job = run_job.create_job(data, "j1", "x.pdb", make_pdb().encode(), ["A:10-13"], [], "50-60", [101, 102])
+            job = run_job.create_job(data, "j1", "x.cif", make_cif().encode(), ["A:10-13"], [], "50-60", [101, 102])
             calls = iter(results)
             with mock.patch.object(run_job, "run_one_seed", side_effect=lambda *a, **k: next(calls)):
                 status = run_job.execute_job(data, "j1")
@@ -359,7 +455,7 @@ class AllCallsFailedTests(unittest.TestCase):
         from unittest import mock
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {run_job.config.KEY_VAR: "x"}):
             data = pathlib.Path(tmp)
-            run_job.create_job(data, "j2", "x.pdb", make_pdb().encode(), ["A:10-13"], [], "50-60", [101, 102])
+            run_job.create_job(data, "j2", "x.cif", make_cif().encode(), ["A:10-13"], [], "50-60", [101, 102])
             (data / "jobs" / "j2" / "work" / "seed102").mkdir(parents=True)
             (data / "jobs" / "j2" / "work" / "seed102" / "design_info.json").write_text(json.dumps(dict(hotspots=[])))
             calls = iter([self.fail(101, "ran out of memory"), (design, None)])

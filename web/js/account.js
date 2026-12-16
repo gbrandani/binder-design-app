@@ -18,7 +18,7 @@ export function signInCard(app, why) {
   return h("div", { class: "card notice-card", id: "sign-in-card" },
     h("p", {}, why, " The sign-in uses your Hugging Face account; the app gets your user name, your name and your e-mail address, and writes them into the records of the jobs you start and the design files you download. Only people on the list of the person who runs the app are let in."),
     inFrame()
-      ? h("p", {}, ownTabLink("Open the app in its own tab to sign in with Hugging Face", "button primary"), " ", h("span", { class: "muted" }, "(this page is shown inside another page, where the sign-in cannot be completed)"))
+      ? h("p", {}, ownTabLink("Open the app in its own tab to sign in with Hugging Face", "button primary"), " ", h("span", { class: "muted" }, "Here the app is shown inside the Hugging Face website, and your browser does not let the sign-in finish in that frame."))
       : h("p", {}, h("button", { type: "button", class: "button primary", onclick: () => goLogin(app) }, "Sign in with Hugging Face")),
     h("p", { class: "muted" }, "Learn, Tutorial, Examples and Help can be read without signing in."));
 }

@@ -6,7 +6,7 @@ also: pdb numbering and rfd4 numbering; residue numbers do not match; insertion 
 keywords: numbering; renumber; residue number; chain; insertion code; PDB; hotspot; file numbers
 refs: R1
 status: draft
-see: hotspots, target-atoms-given, hotspot-atoms, design-file, missing-residues
+see: hotspots, target-atoms-given, hotspot-atoms, design-file, missing-residues, modified-residues
 ---
 You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.
 

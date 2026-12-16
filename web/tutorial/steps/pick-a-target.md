@@ -31,7 +31,7 @@ Steps 7 to 10 are on the results pages.
 
 ## What is chosen first
 
-1. A structure file of the target (PDB or mmCIF), uploaded.
+1. A structure file of the target in mmCIF format (`.cif`), uploaded. The mmCIF file of an entry is offered by the Protein Data Bank and by the AlphaFold Database.
 2. The chain or chains of the file to design against.
 3. The range of residues to keep, in the residue numbers of the file. Only a part of a chain may be kept.
 

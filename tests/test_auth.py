@@ -23,7 +23,7 @@ try:
     HAVE = True
 except ImportError:
     HAVE = False
-from test_jobs import make_pdb  # noqa: E402
+from test_jobs import make_cif  # noqa: E402
 from test_worker import STUB, wait_for  # noqa: E402
 
 PROVIDER = "https://hf.example"
@@ -191,7 +191,7 @@ class SignIn(unittest.TestCase):
     # ---- what a signed-in request does
     def test_a_request_from_another_site_is_refused_and_the_user_goes_into_the_job(self):
         self.sign_in()
-        files = {"file": ("t.pdb", make_pdb().encode())}
+        files = {"file": ("t.cif", make_cif().encode())}
         form = dict(target=["A:10-13"], binder_length="50-60", seed=["101"])
         r = self.client.post("/api/jobs", data=form, files=files, headers={"Origin": "https://evil.example"})
         self.assertEqual(r.status_code, 403)
@@ -215,7 +215,7 @@ class NoGpu(unittest.TestCase):
             app = service.create_app(Path(tmp), command=lambda jid: [sys.executable, "-c", STUB, tmp, jid, "ok"], grace_s=2.0, deployment=deployment, gpu_check=lambda: gpu)
             with TestClient(app) as c:
                 status = c.get("/api/status").json()
-                r = c.post("/api/jobs", data=dict(target=["A:10-13"], binder_length="50-60", seed=["101"]), files={"file": ("t.pdb", make_pdb().encode())})
+                r = c.post("/api/jobs", data=dict(target=["A:10-13"], binder_length="50-60", seed=["101"]), files={"file": ("t.cif", make_cif().encode())})
                 return status["gpu_visible"], r.status_code, r.json()
     def test_hosted_without_gpu(self):
         visible, code, body = self.run_app("hosted", False)

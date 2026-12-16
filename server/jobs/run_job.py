@@ -71,7 +71,7 @@ MODEL_CHAINS = "BCDEFGHIJKLMNOPQRSTUVWXYZ"   # chain letters of the target in th
 
 
 def prepare(upload_text, targets, hotspots, length_range, job_id, clean_path):
-    """Upload text + user choices (PDB numbering) -> (clean mmCIF text, table, spec text, hotspot list in model numbering, warnings, target chains).
+    """Upload text (mmCIF) + user choices (numbers as in the file) -> (clean mmCIF text, table, spec text, hotspot list in model numbering, warnings, target chains).
     targets: [(upload chain, 'first-last')]; hotspots: [(upload chain, 'number', [atoms])]; clean_path: absolute path the YAML will name.
     A selected range with breaks (residues missing from the file) is cut at its breaks: every continuous segment becomes a chain of the model (B, C, D, ... in the order
     of the file), all in the same rigid group, so the model is never told that residues that are not bonded are bonded. The table keeps the numbers of the file."""
@@ -99,6 +99,19 @@ def prepare(upload_text, targets, hotspots, length_range, job_id, clean_path):
     cif, table = structure.write_clean_cif(selection, name=job_id)
     for row in table:
         row["upload_chain"] = upload_of[row["chain"]]
+    for row, r in zip(table, [r for _, rs in selection for r in rs]):
+        if r.orig_name != r.name:
+            row["file_name"] = r.orig_name       # a modified residue: the name in the file (the model got the standard residue named in "name")
+    for c in dict.fromkeys(upload_of.values()):   # what was done to the residues of the selection while reading (structure.py): one sentence per chain and kind
+        mine = [r for cid, rs in selection if upload_of[cid] == c for r in rs]
+        mods = [r for r in mine if r.orig_name != r.name]
+        if mods:
+            names = ", ".join(f"{r.label} {r.orig_name} as {r.name}" for r in mods[:8]) + (f" and {len(mods) - 8} more" if len(mods) > 8 else "")
+            warnings.append(f"chain {c}: {len(mods)} modified residue{'s' if len(mods) > 1 else ''} in the file ({names}) {'are' if len(mods) > 1 else 'is'} given to the design model as the standard residue it comes from; "
+                            "the model uses only the backbone atoms and the sequence of the target")
+        placed = [r for r in mine if r.o_placed]
+        if placed:
+            warnings.append(f"chain {c}: the O atom is missing in the file for residue{'s' if len(placed) > 1 else ''} {', '.join(r.label for r in placed[:8])}{' and more' if len(placed) > 8 else ''} and was placed from the other backbone atoms")
     seg_no, count = {}, {}
     for cid, _ in selection:
         count[upload_of[cid]] = count.get(upload_of[cid], 0) + 1
@@ -335,7 +348,7 @@ def create_job(data_dir, job_id, display_name, upload_bytes, targets, hotspots, 
         raise InputProblem("this does not look like a text file (PDB or mmCIF)")
     text = upload_bytes.decode("utf-8", errors="replace")
     shown = re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(display_name or "upload"))[:100] or "upload"
-    stored = "upload.cif" if "_atom_site." in text else "upload.pdb"   # the user's file name is shown, never used as a path
+    stored = "upload.cif"   # the user's file name is shown, never used as a path (only mmCIF is accepted: read_structure refuses anything else before this point)
     try:
         tg = []
         for t in targets:

@@ -91,15 +91,19 @@ export async function liveNewJobPage(app) {
   };
 
   // ------------------------------------------------ step 1: the file
-  const fileInput = h("input", { type: "file", id: "upload", accept: ".pdb,.ent,.cif,.mmcif,.txt", "aria-describedby": "upload-note" });
+  const fileInput = h("input", { type: "file", id: "upload", accept: ".cif,.mmcif", "aria-describedby": "upload-note" });
   fileInput.addEventListener("change", () => { if (fileInput.files[0]) { st.basedOn = ""; loadMsg.replaceChildren(); useFile(fileInput.files[0]); } });
   async function useFile(f) {
     fileMsg.replaceChildren(h("p", { class: "muted" }, "Reading the file…"));
     try {
       const [text, info] = await Promise.all([f.text(), backend.inspect(f)]);
-      Object.assign(st, { file: f, text, info, format: /^\s*data_/m.test(text.slice(0, 4000)) || text.includes("_atom_site.") ? "cif" : "pdb", use: {}, range: {}, atoms: null, atomsError: "", manual: new Map() });
+      Object.assign(st, { file: f, text, info, format: "cif", use: {}, range: {}, atoms: null, atomsError: "", manual: new Map() });
       viewer.reset();
-      fileMsg.replaceChildren(h("p", {}, `${info.file}: ${info.chains.length} chain${info.chains.length === 1 ? "" : "s"}, ${info.size_bytes} bytes (first model only; water, ligands and ions are ignored).`));
+      const notes = [...info.chains.flatMap((c) => (c.notes || []).map((n) => `chain ${c.chain}: ${n.text}`)), ...(info.dropped_chains || []).map((d) => d.text)];
+      fileMsg.replaceChildren(h("p", {}, `${info.file}: ${info.chains.length} chain${info.chains.length === 1 ? "" : "s"}, ${info.size_bytes} bytes (first model only; water, ligands and ions are ignored).`),
+        ...(notes.length ? [h("details", { class: "file-notes" }, h("summary", {}, `Notes on how the file was read (${notes.length})`),
+          h("p", { class: "muted" }, "The design model uses only the backbone atoms and the sequence of the target, so a modified residue is read as the standard residue it comes from and a missing O atom is placed. A residue that cannot be used is left out like a residue that is missing from the file."),
+          h("ul", {}, ...notes.map((n) => h("li", {}, n))))] : []));
     } catch (e) {
       Object.assign(st, { file: null, text: "", info: null, atoms: null });
       fileMsg.replaceChildren(h("p", { class: "error", role: "alert" }, e.message));
@@ -252,6 +256,7 @@ export async function liveNewJobPage(app) {
         const key = `${r.chain}:${r.label}`;
         const set = new Set(ticked(r));
         return h("fieldset", { class: "atoms" }, h("legend", {}, `${r.name.charAt(0)}${r.name.slice(1).toLowerCase()} ${r.label}, chain ${r.chain}: ${r.n_exposed} of ${r.atoms.length} atoms exposed${st.manual.has(key) ? " (edited by hand)" : ""}`),
+          ...(r.side_chain_in_file < r.side_chain_expected ? [h("p", { class: "muted", role: "note" }, `The side chain is incomplete in the file (${r.side_chain_in_file} of ${r.side_chain_expected} atoms): only the atoms that are in the file are listed, and the surface area is computed from them.`)] : []),
           ...r.atoms.map((a) => {
             const cb = h("input", { type: "checkbox", ...(set.has(a.name) ? { checked: true } : {}) });
             cb.addEventListener("change", () => {
@@ -365,8 +370,8 @@ export async function liveNewJobPage(app) {
       h("p", { id: "design-file-note", class: "muted" }, `Only the record inside the file is read, by ${app.hosted ? "the server of this app" : "the service on this computer"}. To use a structure file of your own instead, skip this and go to step 1.`),
       h("p", {}, h("label", { for: "design-file" }, "Design file: "), designInput), loadMsg),
     h("section", { class: "step" }, h("h2", {}, "1. Target"),
-      h("p", {}, "The target is the protein you want a binder for. Give its structure as a PDB or mmCIF file, for example from the Protein Data Bank."),
-      h("p", { id: "upload-note", class: "muted" }, (app.hosted ? "The file is sent to the server of this app and kept on its disk. " : "The file is sent to the service on this computer only. ") + "It must be a text file (PDB or mmCIF); only the first model is read."),
+      h("p", {}, "The target is the protein you want a binder for. Give its structure as an mmCIF file (.cif), for example the mmCIF file of an entry of the Protein Data Bank or of a model of the AlphaFold Database."),
+      h("p", { id: "upload-note", class: "muted" }, (app.hosted ? "The file is sent to the server of this app and kept on its disk. " : "The file is sent to the service on this computer only. ") + "It must be an mmCIF file (.cif); a PDB-format file is not read. Only the first model is used."),
       h("p", {}, h("label", { for: "upload" }, "Structure file: "), fileInput), fileMsg, chainsBox, viewer.el, stripsBox),
     h("section", { class: "step" }, h("h2", {}, "2. Hotspot"),
       h("p", {}, "The hotspot tells the model which target atoms the binder should touch. You give residues; a rule chooses which atoms of each residue are flagged, and you can change every atom."),

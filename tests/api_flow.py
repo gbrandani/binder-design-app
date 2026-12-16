@@ -5,7 +5,7 @@ Every step below is one call that the New job page and the job page make (web/js
 same form fields; the hotspot strings are built from the flagged atoms in the same way as the page does (chain:residue:atom,atom).
 
     # against a running service (server/start.sh), a real job: upload a structure, the rule's atoms, start, follow the stages, read the results
-    python3 tests/api_flow.py --base http://127.0.0.1:8765 --upload 5o45.pdb --target A:17-131 --residue A:56 --residue A:115 --residue A:123 \\
+    python3 tests/api_flow.py --base http://127.0.0.1:8765 --upload 5o45.cif --target A:17-131 --residue A:56 --residue A:115 --residue A:123 \\
         --binder-length 50-120 --designs 1 --first-seed 101 --out /tmp/flow_out
 
     # without GPU, network or key: starts tests/live_server.py (the real service with a stand-in runner) and replays against it, including the refusals
@@ -203,13 +203,13 @@ def refusals(c, upload):
         check(s in (400, 422) and isinstance(r, dict) and len(str(r.get("detail", ""))) > 10, f"refused with a message: {what} ({s}: {str(r.get('detail'))[:70] if isinstance(r, dict) else r})")
     s, after = c.call("GET", "/api/jobs")
     check(s == 200 and len(jobs_of(after)) == n0, "nothing was queued by the refused requests")
-    s, r = c.call("POST", "/api/inspect", files=[("file", ("x.pdb", b"this is not a structure"))])
+    s, r = c.call("POST", "/api/inspect", files=[("file", ("x.cif", b"this is not a structure"))])
     check(s in (400, 422) and isinstance(r, dict), f"a file that is not a structure is refused with a message ({s})")
 
 
 def self_test():
     sys.path.insert(0, str(HERE))
-    from test_jobs import make_pdb  # noqa: E402
+    from test_jobs import make_cif  # noqa: E402
     # the test service needs FastAPI and uvicorn: the Python of the service (APP_SERVICE_PYTHON, as in server/start.sh), else the one running this script
     py = os.environ.get("APP_SERVICE_PYTHON") or ("/home/brandani/anaconda3/envs/esm-env/bin/python" if os.path.exists("/home/brandani/anaconda3/envs/esm-env/bin/python") else sys.executable)
     srv = subprocess.Popen([py, "-I", str(HERE / "live_server.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -228,7 +228,7 @@ def self_test():
         refusals(c, upload)
         # a runner that dies: the job ends as failed, with a message
         c.call("POST", "/_test/mode", fields=[("mode", "crash")])
-        s, job = c.call("POST", "/api/jobs", fields=[("target", "A:10-13"), ("binder_length", "50-60"), ("seed", "9")], files=[("file", ("u.pdb", Path(upload).read_bytes()))])
+        s, job = c.call("POST", "/api/jobs", fields=[("target", "A:10-13"), ("binder_length", "50-60"), ("seed", "9")], files=[("file", ("u.cif", Path(upload).read_bytes()))])
         end = time.time() + 30
         while time.time() < end:
             s, r = c.call("GET", f"/api/jobs/{job['id']}")
@@ -242,7 +242,7 @@ def self_test():
         # the order of the queue: jobs submitted one after the other run in that order
         ids = []
         for k in range(3):
-            s, j = c.call("POST", "/api/jobs", fields=[("target", "A:10-13"), ("binder_length", "50-60"), ("seed", str(20 + k))], files=[("file", ("u.pdb", Path(upload).read_bytes()))])
+            s, j = c.call("POST", "/api/jobs", fields=[("target", "A:10-13"), ("binder_length", "50-60"), ("seed", str(20 + k))], files=[("file", ("u.cif", Path(upload).read_bytes()))])
             ids.append(j["id"])
         end = time.time() + 60
         while time.time() < end and any(c.call("GET", f"/api/jobs/{i}")[1]["status"] not in ("done", "failed") for i in ids):

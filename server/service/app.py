@@ -7,7 +7,7 @@ read from the environment variable named in config.KEY_VAR by the job runner; it
 
 Routes (JSON unless noted; errors are {"detail": "<plain text>"}):
     GET  /api/status                      worker state (job running, jobs waiting), whether the Biohub key is set, upload size limit
-    POST /api/inspect                     multipart: file            -> chains, residue ranges and sequences of an uploaded PDB/mmCIF file
+    POST /api/inspect                     multipart: file            -> chains, residue ranges, sequences and notes of an uploaded mmCIF file
     POST /api/jobs                        multipart: file, target (repeat: A:17-131), binder_length (50-120), seed (repeat), hotspot (repeat: A:56:CG,OH, optional),
                                           title, rationale (optional)  -> 201 {id, status, jobs_ahead}; 422 if the inputs cannot be used (the text says what to change)
     GET  /api/hotspot-rules               the rules that choose which atoms of a hotspot residue are flagged (id, label, text) and the default
@@ -179,14 +179,14 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
     async def inspect(request: Request, file: UploadFile = File(...)):
         data = await read_upload(request, file)
         if b"\x00" in data:
-            raise HTTPException(422, "this does not look like a text file (PDB or mmCIF)")
+            raise HTTPException(422, "this does not look like a text file (an mmCIF file is expected)")
         try:
             chains = structure.read_structure(data.decode("utf-8", errors="replace"))
         except structure.StructureError as e:
             raise HTTPException(422, str(e))
         import hashlib
         return dict(file=re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(file.filename or "upload"))[:100], size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest(),
-                    chains=structure.describe(chains))
+                    chains=structure.describe(chains), dropped_chains=structure.dropped_chains(chains))
 
     def current_user(request: Request):
         """Who is making this request: {"name", "email"} or None. Without a sign-in (a local run) it is the person named in APP_USER_NAME and APP_USER_EMAIL, if any."""

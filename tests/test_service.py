@@ -21,10 +21,10 @@ try:
     HAVE = True
 except ImportError:
     HAVE = False
-from test_jobs import make_pdb  # noqa: E402
+from test_jobs import make_cif  # noqa: E402
 from test_worker import STUB, wait_for  # noqa: E402
 
-PDB = make_pdb().encode()
+PDB = make_cif().encode()
 FORM = dict(target=["A:10-13"], binder_length="50-60", seed=["101"])
 
 
@@ -47,7 +47,7 @@ class ServiceTests(unittest.TestCase):
         self.client = TestClient(app)
         self.client.__enter__()
 
-    def post_job(self, data=None, file=("5O45_like.pdb", PDB), **over):
+    def post_job(self, data=None, file=("5O45_like.cif", PDB), **over):
         form = dict(FORM, **over) if data is None else data
         return self.client.post("/api/jobs", data=form, files={"file": file})
 
@@ -83,7 +83,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(r.text, "line 97\nline 98\nline 99\n")
         self.assertEqual(self.client.get(f"/api/jobs/{jid}/log", params=dict(seed=999)).text, "")   # no such call: nothing, not an error
         self.assertEqual(self.client.get(f"/api/jobs/{jid}/log", params=dict(seed="../x")).status_code, 422)   # only a whole number is accepted
-        chains = self.client.post("/api/inspect", files={"file": ("x.pdb", PDB)}).json()["chains"]
+        chains = self.client.post("/api/inspect", files={"file": ("x.cif", PDB)}).json()["chains"]
         self.assertEqual([(b["a"], b["b"]) for b in chains[0]["breaks"]], [("13", "20")])
         self.assertEqual(chains[1]["breaks"], [])
 
@@ -102,13 +102,14 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/jobs/..%2Fx/full-log").status_code, 404)
 
     def test_inspect_lists_chains_and_refuses_what_is_not_a_structure(self):
-        r = self.client.post("/api/inspect", files={"file": ("x.pdb", PDB)})
+        r = self.client.post("/api/inspect", files={"file": ("x.cif", PDB)})
         self.assertEqual(r.status_code, 200)
         j = r.json()
         self.assertEqual([c["chain"] for c in j["chains"]], ["A", "B"])
         self.assertEqual(j["chains"][0]["residues"], 6)
         self.assertEqual(j["size_bytes"], len(PDB))
-        for body, why in [(b"hello world\n", "no ATOM"), (b"\x00\x01\x02", "text file"), (b"", "empty")]:
+        pdb_format = b"HEADER    TEST\nATOM      1  N   ALA A  10       0.000   0.000   0.000  1.00  0.00           N\n"
+        for body, why in [(b"hello world\n", "mmCIF"), (pdb_format, "PDB-format"), (b"\x00\x01\x02", "text file"), (b"", "empty")]:
             r = self.client.post("/api/inspect", files={"file": ("x", body)})
             self.assertEqual(r.status_code, 422, why)
             self.assertIn(why, r.json()["detail"])
@@ -121,8 +122,8 @@ class ServiceTests(unittest.TestCase):
         self.assertTrue(wait_for(lambda: self.job(jid)["status"] == "done"))
         j = self.job(jid)
         self.assertNotIn("runner", j)
-        self.assertEqual(j["inputs"]["upload"]["file"], "5O45_like.pdb")
-        self.assertEqual(j["inputs"]["upload"]["stored"], "inputs/upload.pdb")   # the user's file name is not used as a path
+        self.assertEqual(j["inputs"]["upload"]["file"], "5O45_like.cif")
+        self.assertEqual(j["inputs"]["upload"]["stored"], "inputs/upload.cif")   # the user's file name is not used as a path
         self.assertEqual(j["inputs"]["seeds"], [101])
         self.assertTrue((self.data / "jobs" / jid / "request.json").exists())
         rows = self.client.get("/api/jobs").json()["jobs"]
@@ -152,7 +153,7 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(r.status_code, 422, (over, r.text))
             self.assertIsInstance(r.json()["detail"], str)
             self.assertIn(text, r.json()["detail"], over)
-        r = self.client.post("/api/jobs", data=FORM, files={"file": ("x.pdb", b"not a structure\n")})
+        r = self.client.post("/api/jobs", data=FORM, files={"file": ("x.cif", b"not a structure\n")})
         self.assertEqual(r.status_code, 422)
         self.assertEqual(list((self.data / "jobs").iterdir()), [])   # nothing left behind by any refused job
 
@@ -167,9 +168,9 @@ class ServiceTests(unittest.TestCase):
     def test_a_file_over_the_limit_is_refused(self):
         self.client.__exit__(None, None, None)
         self.make(max_upload_mb=1)
-        big = PDB + b"REMARK " + b"x" * (1024 * 1024) + b"\n"
+        big = PDB + b"# " + b"x" * (1024 * 1024) + b"\n"
         for url, form in (("/api/inspect", None), ("/api/jobs", FORM)):
-            r = self.client.post(url, data=form, files={"file": ("big.pdb", big)})
+            r = self.client.post(url, data=form, files={"file": ("big.cif", big)})
             self.assertEqual(r.status_code, 413, url)
             self.assertIn("1 MB", r.json()["detail"])
 
@@ -213,7 +214,7 @@ class ServiceTests(unittest.TestCase):
     def atoms(self, **over):
         form = dict(target=["A:10-13"], residue=["A:10"], rule="exposed_top3", seed="1")
         form.update(over)
-        return self.client.post("/api/hotspot-atoms", data=form, files={"file": ("x.pdb", PDB)})
+        return self.client.post("/api/hotspot-atoms", data=form, files={"file": ("x.cif", PDB)})
 
     def test_hotspot_rules_are_listed_with_a_default(self):
         j = self.client.get("/api/hotspot-rules").json()
@@ -235,6 +236,12 @@ class ServiceTests(unittest.TestCase):
         self.assertTrue(set(flagged(res["sidechain_top3"])) <= {"CB"})                          # backbone atoms are never flagged by this rule
         self.assertEqual(len(flagged(res["exposed_random3"])), min(3, len(exposed)))
         self.assertTrue(set(flagged(res["exposed_random3"])) <= set(exposed))
+
+    def test_a_side_chain_that_is_cut_off_in_the_file_is_reported(self):
+        r = self.atoms(target=["A:10-13"], residue=["A:12"]).json()["residues"][0]          # the file has only the backbone of this serine
+        self.assertEqual((r["name"], r["side_chain_in_file"], r["side_chain_expected"]), ("SER", 0, 2))   # serine has CB and OG
+        a10 = self.atoms(residue=["A:10"]).json()["residues"][0]
+        self.assertEqual((a10["name"], a10["side_chain_in_file"], a10["side_chain_expected"]), ("ALA", 1, 1))   # alanine: CB is there
 
     def test_random_rule_is_reproducible_from_the_seed(self):
         pick = lambda seed: [a["name"] for a in self.atoms(rule="exposed_random3", seed=seed).json()["residues"][0]["atoms"] if a["flagged"]]
@@ -277,7 +284,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(json.loads((self.data / "jobs" / jid / "request.json").read_text())["based_on"], "oldjob/seed101")
 
     def test_inspect_gives_the_residue_numbers_as_in_the_file(self):
-        j = self.client.post("/api/inspect", files={"file": ("x.pdb", PDB)}).json()
+        j = self.client.post("/api/inspect", files={"file": ("x.cif", PDB)}).json()
         self.assertEqual(j["chains"][0]["labels"], ["10", "11", "12", "12A", "13", "20"])
 
     def test_the_page_its_data_and_the_demo_are_served_from_one_address(self):
