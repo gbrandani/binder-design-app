@@ -2,45 +2,41 @@
 id: the-problem
 title: The problem: a protein that binds a target
 order: 1
-summary: What a binder is, what you give the app and what you get back, and why every design is a proposal that only a laboratory test can settle.
+summary: What a binder is, what the app takes as input and returns, and why a design is a proposal that only a laboratory test can settle.
 status: draft
-refs: R2; R13; R18
 ---
-Many proteins do their work by sticking to another molecule: an enzyme to its substrate, an antibody to a virus, a receptor to a signal. If you want to block, mark or follow one particular protein, a useful tool is a second protein that sticks to it. That second protein is a **binder**, and the protein it should stick to is the **target**.
+Many proteins act by binding another molecule: an enzyme binds its substrate, an antibody binds a virus, a receptor binds a signal. A second protein that binds a chosen protein can block it, mark it or follow it. The protein to be bound is the **target**; the protein that binds it is the **binder**. Natural binders such as antibodies have to be found or raised in a living system. Protein design builds a new protein for a given target instead, one that does not exist in nature.
 
-Nature supplies binders such as antibodies. Protein design asks for something else: make a new protein that has never existed and that binds a target of your choice. The text of the amino acids (the **sequence**) decides how a protein folds into a three-dimensional **structure**, and the structure decides what it can bind. So a design has two parts that belong together, a structure and a sequence that folds into it.
+A protein is a chain of amino acids, its **sequence**. The sequence determines how the chain folds into a three-dimensional **structure**, and the structure determines what the protein can bind. A design therefore has two parts that belong together: a structure with the right shape to bind, and a sequence that folds into it. Two directions connect them (figure). **Folding**, or structure prediction, goes from a sequence to the structure it adopts. **Design** goes from a structure, or from a function that is wanted, to a sequence that produces it.
 
-Two directions connect them, shown in the figure. **Folding** (structure prediction) goes from an amino acid sequence to the three-dimensional structure it adopts. **Design** goes the other way: you start from a structure, or from a function you want, and look for a sequence that gives it.
+![An amino acid sequence written as letters on the left and a folded three-dimensional structure on the right. A blue arrow labelled folding (structure prediction) points from the sequence to the structure; an orange arrow labelled design points back from the structure to the sequence.](learn/figures/folding-and-design.svg "Folding and design are opposite directions between sequence and structure. Left to right: folding (structure prediction) goes from an amino acid sequence to the structure it adopts. Right to left: design goes from a structure, or a function that is wanted, to a sequence that gives it. Schematic drawn for this page; the letters and the fold are illustrations, not a real protein.")
 
-![An amino acid sequence written as letters on the left and a folded three-dimensional structure on the right. A blue arrow labelled folding (structure prediction) points from the sequence to the structure; an orange arrow labelled design points back from the structure to the sequence.](learn/figures/folding-and-design.svg "Folding and design are opposite directions between sequence and structure. Left to right: folding (structure prediction) goes from an amino acid sequence to the structure it adopts. Right to left: design goes from a structure, or a function you want, to a sequence that gives it. Our own schematic; the letters and the fold are illustrations, not a real protein.")
+The app uses one model for each direction. A design model, RFD4-Proteina [[ref:corley2026]], generates the structure and the sequence of a binder against the given target. A structure predictor, ESMFold2-Fast [[ref:candido2026]], is then asked what the designed sequence folds into when it is placed next to the target. Agreement between the predicted and the designed structure shows that the sequence is consistent with the design. It does not show that the protein binds in a laboratory.
 
-> **Principle.** A design is a proposal. The app can make proposals and measure them in several ways, but whether a protein binds is settled only by testing it in a laboratory.
+> **Principle.** A design is a proposal. Models can generate proposals and measure them in several ways, but whether a protein binds is settled only by testing it in a laboratory.
 
-## What you give and what you get
+## Input and output
 
-You give the app a **problem sheet**:
+A job consists of:
 
 - the structure of the **target**, as a file;
-- the **hotspots**: the residues of the target where you want the binder to attach;
-- the **length** of the binder, or a range of lengths;
-- one or more **seeds**: numbers that make each design different (see [[learn:generation]]).
+- the **hotspots**: target atoms, grouped by residue, that the binder is asked to touch ([[learn:hotspots-in-training]]);
+- the **length** of the binder, or a range of lengths ([[learn:lengths]]);
+- one or more **seeds**, whole numbers that make the designs differ ([[learn:generation]]).
 
-You get back, for each seed, a **design**: the structure and the sequence of a new protein, placed against your target. The app then asks a second, independent model whether the sequence would fold into that structure and sit against the target as designed. The answer is a set of **numbers**. The app does not mark a design as good or bad, and it does not rank designs. You read the numbers.
+For each seed the app returns one **design**: the structure and the sequence of a new protein placed against the target. It then returns numbers that describe how the second model predicts that sequence together with the target ([[learn:metrics]]). The app does not classify a design as good or bad, does not rank designs and does not remove any.
 
-## The route in this chapter
+## Plan of this page
 
-The chapters of this page follow the route of one design, in the order in which you meet it:
+The chapters follow one design from the training of the model to the check of the result.
 
-1. How a model can learn to design at all: what it was shown and what it was asked ([[learn:training-data]]).
-2. How it works inside, just enough to know what you are controlling ([[learn:opening-the-box]]).
-3. What you give it: the target, the hotspots and the length ([[learn:describing-structures]], [[learn:hotspots-in-training]], [[learn:lengths]]).
-4. Running it ([[learn:generation]]).
-5. The second model, and why it is there ([[learn:second-model]]).
-6. Whether its numbers can be trusted, which has been measured on designs that other groups tested ([[learn:reference-data]]).
-7. Reading the numbers ([[learn:metrics]]) and what goes wrong ([[learn:failure-modes]]).
+1. What the design model learned from and how the examples were posed ([[learn:training-data]], [[learn:opening-the-box]]).
+2. What the app gives to the model: the target, the hotspots and the length ([[learn:describing-structures]], [[learn:hotspots-in-training]], [[learn:lengths]]).
+3. How a design is generated ([[learn:generation]]).
+4. How a design is checked, and how that check performs on designs that were tested in the laboratory ([[learn:second-model]], [[learn:reference-data]]).
+5. The numbers and the ways a design can fail ([[learn:metrics]], [[learn:failure-modes]]).
+6. A table of all settings of the pipeline ([[learn:settings]]).
 
-The [[tutorial:pick-a-target]] step of the Tutorial starts the same route in the app, with an example.
+## Limits of the numbers
 
-## What the app does not claim
-
-The numbers are produced by computer models, and models are sometimes wrong. A design with numbers that look favourable can fail in the laboratory, and a design with unfavourable numbers can work. How often, we do not know for the designs of this app, because none has been tested. What is known comes from designs of other groups ([[learn:reference-data]]): the numbers differ on average between designs that bound and designs that did not, and the two groups overlap widely.
+The numbers are outputs of computer models, and models are sometimes wrong. A design with favourable numbers can fail in the laboratory, and a design with unfavourable numbers can succeed. For the designs of this app no laboratory result exists. For designs made and tested by other groups, the numbers of the check differ on average between designs that bound and designs that did not, and the two groups overlap widely ([[learn:reference-data]]).

@@ -231,6 +231,20 @@ class FailureReasonTests(unittest.TestCase):
             self.assertIn("512.00 MiB", run_job.design_failure_reason(d))
             (d / "run.log").write_text("GUARD KILL: runtime > 3000 s\n")
             self.assertIn("stopped by the safety guard (runtime > 3000 s)", run_job.design_failure_reason(d))
+            # the failure of the first live run (2026-12-16): a system library missing in the image, then a Python error that follows from it
+            (d / "run.log").write_text("")
+            (d / "time.log").write_text("*** Open Babel Error  in openLib\n Error: libXrender.so.1: cannot open shared object file: No such file or directory\n"
+                                        "Traceback (most recent call last):\n  File \"/opt/rfd4/env/bin/rfd4-generate\", line 10, in <module>\n    sys.exit(generate())\n"
+                                        "ValueError: not enough values to unpack (expected 2, got 1)\nCommand exited with non-zero status 1\n")
+            r = run_job.design_failure_reason(d)
+            self.assertIn("system library libXrender.so.1 is missing", r)
+            self.assertIn(f"logs/{d.name}/time.log", r)
+            # a Python error without a missing library: the last error line is named
+            (d / "time.log").write_text("Traceback (most recent call last):\n  File \"x.py\", line 1, in <module>\nKeyError: 'a'\n\nDuring handling of the above exception, another exception occurred:\n\n"
+                                        "Traceback (most recent call last):\n  File \"y.py\", line 2, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/x'\nCommand exited with non-zero status 1\n")
+            r = run_job.design_failure_reason(d)
+            self.assertIn("FileNotFoundError: [Errno 2] No such file or directory: '/x'", r)
+            self.assertNotIn("KeyError", r)
 
 
 class LocalIndexTests(unittest.TestCase):

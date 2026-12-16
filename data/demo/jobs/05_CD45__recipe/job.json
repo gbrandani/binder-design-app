@@ -88,6 +88,6 @@
   }
  ],
  "failed_calls": [],
- "rationale": null,
+ "rationale": "The hotspot is residue 1 (Pro) of the target as given to the model, the first residue of the d1 domain, the first of the four immunoglobulin-like domains of the extracellular part of CD45. The BindCraft study (Pacesa et al., 2025) chose CD45 as a receptor without well-characterised binding sites and designed binders against single domains and pairs of adjacent domains, so it names no residues. The Proteina-Complexa benchmark (Didi et al., 2026) therefore used the d1 domain as the target and its first residue as the hotspot. This hotspot stands for the domain; it does not mark a known binding site.",
  "demo_note": "Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo."
 }

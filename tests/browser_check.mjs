@@ -127,9 +127,11 @@ const settle = (ms = 800) => new Promise((r) => setTimeout(r, ms));
 // the app gives information, not verdicts: no page may call a design passed, best, top, recommended ... (the plain statement "good or bad" is allowed)
 const noVerdict = async (name) => {
   // "pass rate" is the name of a statistic of the preprint's benchmark, quoted on the Learn chapters; every other verdict word stays forbidden
-  const t = (await evalJs(`document.getElementById('app').innerText`)).replace(/good or bad/gi, "").replace(/\b(clustered )?pass rates?\b/gi, "");
+  // the list of references quotes the titles of papers as they are (one contains "success"), so it is left out of this check
+  const t = (await evalJs(`(() => { const c = document.getElementById('app').cloneNode(true); c.querySelectorAll('ol.refs-list').forEach((e) => e.remove()); return c.innerText; })()`)).replace(/good or bad/gi, "").replace(/\b(clustered )?pass rates?/gi, "");   // no closing \b: the text of a table row runs its cells together ("rateabsolute")
   const m = t.match(/\b(pass|passed|success|successful|best|worst|top[- ]?(ranked|design)|recommended|promising|winner|reject(ed)?)\b/gi);
-  ok(!m, `${name}: no verdict words${m ? " (found: " + [...new Set(m)].join(", ") + ")" : ""}`);
+  const at = m ? t.search(new RegExp("\\b" + m[0] + "\\b", "i")) : -1;
+  ok(!m, `${name}: no verdict words${m ? " (found: " + [...new Set(m)].join(", ") + "; first: ..." + t.slice(Math.max(0, at - 60), at + 40).replace(/\s+/g, " ") + "...)" : ""}`);
 };
 const REF = JSON.parse(fs.readFileSync(path.join(repo, "data", "demo", "reference.json"), "utf8"));
 const NMETRICS = JSON.parse(fs.readFileSync(path.join(repo, "server", "metrics.json"), "utf8")).metrics.length;
@@ -164,6 +166,9 @@ try {
   if (want("job")) {
     await go("#/job/pdl1__recipe", `${q("table.designs tbody tr")} === 4 && document.querySelector('.viewer-canvas canvas')`, "job page");
     ok((await evalJs(q("table.designs tbody tr"))) === 4, "Job page: four designs in the table (PD-L1, recipe)");
+    // the example carries a short rationale from the literature (why these hotspots), in the recipe card
+    const rat = await evalJs(`[...document.querySelectorAll('.recipe dt')].filter((e) => e.textContent === 'Rationale').map((e) => e.nextElementSibling.textContent)`);
+    ok(rat.length === 1 && rat[0].includes("PD-1") && rat[0].includes("AlphaProteo") && rat[0].length < 800, "Job page: the recipe card gives the rationale of the example (PD-L1: site of PD-1, from the literature)");
     ok((await evalJs(q("svg.plot:not(.strips) .hit"))) === 4, "scatter plot: one hit area per design");
     ok((await evalJs(q("svg.strips .hit"))) === 4 * 10, "strip plots: one dot per design for each of the 10 default columns");
     // the reference values for tested designs of other groups, shown with the results (operator, 2026-12-11)
@@ -281,7 +286,7 @@ try {
     for (const c of parts) {
       const scope = `#${c.id}`;
       ok((await evalJs(`document.querySelector('${scope} > h2').textContent`)).endsWith(c.title), `${T}/${c.id}: title shown`);
-      ok((await evalJs(`!!document.querySelector('${scope} .course-body')`)) === !!c.body || c.builtin === "metrics", `${T}/${c.id}: ${c.body ? "body shown" : c.builtin ? "built-in content" : "announced, no body"}`);
+      ok((await evalJs(`!!document.querySelector('${scope} .course-body')`)) === !!c.body || !!c.builtin, `${T}/${c.id}: ${c.body ? "body shown" : c.builtin ? "built-in content" : "announced, no body"}`);
       ok((await evalJs(`document.querySelectorAll('${scope} .help-refs a').length`)) === c.refs.filter((r) => r.url).length, `${T}/${c.id}: ${c.refs.length} source link(s)`);
       if (c.body) {
         const nTables = (c.body.match(/^\|.*\|\n\|(?:\s*:?-{3,}:?\s*\|)+$/gm) || []).length;
@@ -333,8 +338,19 @@ try {
     await evalJs(`document.querySelector("#opening-the-box figure.figure").scrollIntoView()`); await settle(300);
     await shot("07d-learn-figures");
     await go("#/learn/reference-data", `document.getElementById('reference-data') && Math.abs(document.getElementById('reference-data').getBoundingClientRect().top) < 120`, "reference chapter");
-    ok((await evalJs(`document.querySelectorAll('#reference-data table')[0].querySelectorAll('tbody tr').length`)) === 6 && (await evalJs(`document.querySelectorAll('#reference-data table')[0].querySelectorAll('th').length`)) === 6, "Learn: #/learn/reference-data opens the chapter with its table of six metrics and six columns");
+    // five tables: sources (6 rows), per target (15), all designs pooled (6 rows, 3 columns), every experiment once (6 rows, 6 columns), separation (5)
+    const shape = await evalJs(`[...document.querySelectorAll('#reference-data table')].map((tb) => tb.querySelectorAll('tbody tr').length + 'x' + tb.querySelectorAll('th').length).join(' ')`);
+    ok(shape === "6x3 15x5 6x3 6x6 5x3", `Learn: #/learn/reference-data opens the chapter with its five tables (rows x columns: ${shape})`);
     await shot("07e-learn-reference");
+    // citations: [n] with a link to the list; the list is numbered like the citations; the chapter of the list has no raw markup
+    const refs = JSON.parse(fs.readFileSync(path.join(repo, "web/learn/learn.json"), "utf8")).references;
+    ok((await evalJs(q("#references ol.refs-list > li"))) === refs.length && refs.length >= 20, `Learn: the list of references has ${refs.length} entries`);
+    ok(!(await evalJs(`document.getElementById('app').innerText.includes('[[ref')`)), "Learn: no citation is left as raw text");
+    const cites = await evalJs(`[...document.querySelectorAll('.doc-main span.cite a')].map((a) => a.getAttribute('href'))`);
+    ok(cites.length > 40 && cites.every((h) => /^#\/learn\/references--ref-\d+$/.test(h) && refs.some((r) => h.endsWith("-" + r.n))), `Learn: ${cites.length} citations, each links to an entry of the list`);
+    await go("#/learn/references--ref-12", `document.getElementById('references--ref-12') && Math.abs(document.getElementById('references--ref-12').getBoundingClientRect().top) < 150`, "a reference");
+    ok((await evalJs(`document.getElementById('references--ref-12').textContent.includes('Bennett')`)), "Learn: a citation link opens the page at its entry (number 12 is Bennett et al.)");
+    await shot("07f-learn-reference-list");
   }
   if (want("tutorial")) {
     const steps = JSON.parse(fs.readFileSync(path.join(repo, "web/tutorial/tutorial.json"), "utf8")).steps;
@@ -354,7 +370,7 @@ try {
     // links between the two pages and from a step into the app
     await go("#/tutorial", `document.querySelector('#pick-a-target')`, "first step");
     ok((await evalJs(`[...document.querySelectorAll('#pick-a-target a')].some((a) => a.getAttribute('href') === '#/learn/training-data')`)), "Tutorial: the step points to the Learn chapter that explains its model side");
-    ok((await evalJs(`!!document.querySelector('.callout')`)) && (await evalJs(`[...document.querySelectorAll('.callout a')].some((a) => a.getAttribute('href') === '#/examples')`)), "Tutorial: the 'Try it' box links into the app");
+    ok((await evalJs(`!!document.querySelector('#pick-a-target .callout')`)) && (await evalJs(`[...document.querySelectorAll('#pick-a-target .course-body a')].some((a) => a.getAttribute('href') === '#/examples')`)), "Tutorial: the first step has its note on the demo and its 'Do.' line links into the app");
     await go("#/learn/training-data", `document.querySelector('#training-data')`, "chapter");
     ok((await evalJs(`[...document.querySelectorAll('#training-data a')].some((a) => a.getAttribute('href') === '#/tutorial/pick-a-target')`)), "Learn: the chapter points back to the Tutorial step that uses it");
   }
@@ -420,7 +436,7 @@ try {
     const flagged = await evalJs(`[...document.querySelectorAll('fieldset.atoms')].map((f) => f.querySelector('legend').textContent.split(':')[0] + ' ' + [...f.querySelectorAll('input:checked')].map((i) => i.parentElement.querySelector('span').textContent).join(','))`);
     console.log("  flagged atoms by the default rule: " + flagged.join(" | "));
     await typeInto('.step input[type=text][value="50-120"]', "50-120");
-    await typeInto('.step input[type=text][value="3"]', "1");
+    await typeInto('.step input[type=number]', "1");
     await evalJs(`document.querySelector('.step textarea:not(#hotspot-residues)').value = 'real end-to-end check of the page (slice 3)'; document.querySelector('.step textarea:not(#hotspot-residues)').dispatchEvent(new Event('input'))`);
     await shot("20-real-new-job");
     const t0 = Date.now();
@@ -530,6 +546,7 @@ try {
         await waitFor(q("fieldset.atoms"), "hotspot atoms");
         ok((await evalJs(`document.querySelector('fieldset.atoms legend').textContent`)).startsWith("Ala 10, chain A"), "New job: the atoms of the hotspot residue are listed with the residue's name");
         ok((await evalJs(q("fieldset.atoms input[type=checkbox]"))) === 5, "New job: every atom of the residue (N, CA, C, O, CB) can be ticked");
+        ok((await evalJs(`document.querySelector('fieldset.atoms label.atom').textContent`)).includes("SASA") && (await evalJs(`document.querySelector('fieldset.atoms label.atom').textContent`)).includes("Å²"), "New job: the number after each atom is labelled as its SASA in Å²");
         const flagged0 = await evalJs(`document.querySelectorAll('fieldset.atoms input:checked').length`);
         ok(flagged0 >= 1 && flagged0 <= 3, "New job: the default rule flags at most three atoms (" + flagged0 + ")");
         await click("fieldset.atoms input[type=checkbox]");
@@ -543,7 +560,18 @@ try {
         await typeInto("#hotspot-residues", "A:10");
         await waitFor(q("fieldset.atoms"), "hotspot atoms again");
         await typeInto('.step input[type=text][value="50-120"]', "50-60");
-        await typeInto('.step input[type=text][value="3"]', "1");
+        // the number of designs: a number field with arrows and limits; too large a number is refused by the page and does not build anything
+        ok((await evalJs(`(() => { const e = document.querySelector('.step input[type=number]'); return [e.min, e.max, e.step].join(',') })()`)) === "1,20,1", "New job: the number of designs is a number field with limits 1 to 20 and step 1");
+        await typeInto('.step input[type=number]', "1000000000");
+        await settle(300);
+        ok((await evalJs(`document.getElementById('start-job').disabled`)) && (await evalJs(`document.body.innerText`)).includes("from 1 to 20"), "New job: 1000000000 designs keeps Start disabled and the page answers with the limit");
+        await evalJs(`document.querySelector('.step input[type=number]').dispatchEvent(new Event('change', { bubbles: true }))`);
+        ok((await evalJs(`document.querySelector('.step input[type=number]').value`)) === "20", "New job: a number above the limit is set back to 20 when the field is left");
+        await evalJs(`document.querySelector('.step input[type=number]').stepUp()`);
+        await typeInto('.step input[type=number]', "21");
+        await evalJs(`document.querySelector('.step input[type=number]').dispatchEvent(new Event('change', { bubbles: true }))`);
+        ok((await evalJs(`document.querySelector('.step input[type=number]').value`)) === "20", "New job: 21 becomes 20");
+        await typeInto('.step input[type=number]', "1");
         await settle(800);
         await noVerdict("new job page (service)");
         await shot("12-live-new-job");

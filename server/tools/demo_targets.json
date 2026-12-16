@@ -1,9 +1,33 @@
 {
-  "note": "Short identity text for the targets of the demo. DRAFT, not reviewed by the operator; no references and no structure identifiers yet (the benchmark's README does not name all of them; see docs/logbook/2026-12-08_target-set-plan.md). Names as in the design model's shipped benchmark inputs.",
-  "targets": {
-    "05_CD45": {"title": "CD45 (receptor-type tyrosine-protein phosphatase C, PTPRC)", "text": "A receptor-type protein tyrosine phosphatase on the surface of white blood cells. The demo uses the 88-residue fragment given in the benchmark input.", "pdb_ids": null, "references": []},
-    "pdl1": {"title": "PD-L1 (programmed cell death 1 ligand 1, CD274)", "text": "A cell-surface protein that binds the receptor PD-1 on T cells. The demo uses a 115-residue fragment of its extracellular domain (the target of the design model's own documentation example).", "pdb_ids": null, "references": []},
-    "29_BHRF1": {"title": "BHRF1 (Epstein-Barr virus Bcl-2 homolog)", "text": "A viral protein related to the human Bcl-2 family of cell-death regulators. The demo uses the 157-residue fragment given in the benchmark input.", "pdb_ids": null, "references": []},
-    "38_TNFalpha": {"title": "TNF-alpha (tumour necrosis factor alpha)", "text": "A signalling protein that acts as a trimer of three identical chains. The demo uses the trimer (3 x 146 residues), the largest target of the pilot.", "pdb_ids": null, "references": []}
+ "note": "Short identity text for the targets of the demo. DRAFT, not reviewed by the operator; no references and no structure identifiers yet (the benchmark's README does not name all of them; see docs/logbook/2026-12-08_target-set-plan.md). Names as in the design model's shipped benchmark inputs. The field 'rationale' of each target is the text shown as the rationale of its example jobs: why these hotspots for this target, from the sources named in it (docs/references.md R19 to R21); DRAFT, not reviewed by the operator.",
+ "targets": {
+  "05_CD45": {
+   "title": "CD45 (receptor-type tyrosine-protein phosphatase C, PTPRC)",
+   "text": "A receptor-type protein tyrosine phosphatase on the surface of white blood cells. The demo uses the 88-residue fragment given in the benchmark input.",
+   "pdb_ids": null,
+   "references": [],
+   "rationale": "The hotspot is residue 1 (Pro) of the target as given to the model, the first residue of the d1 domain, the first of the four immunoglobulin-like domains of the extracellular part of CD45. The BindCraft study (Pacesa et al., 2025) chose CD45 as a receptor without well-characterised binding sites and designed binders against single domains and pairs of adjacent domains, so it names no residues. The Proteina-Complexa benchmark (Didi et al., 2026) therefore used the d1 domain as the target and its first residue as the hotspot. This hotspot stands for the domain; it does not mark a known binding site."
+  },
+  "pdl1": {
+   "title": "PD-L1 (programmed cell death 1 ligand 1, CD274)",
+   "text": "A cell-surface protein that binds the receptor PD-1 on T cells. The demo uses a 115-residue fragment of its extracellular domain (the target of the design model's own documentation example).",
+   "pdb_ids": null,
+   "references": [],
+   "rationale": "The hotspots are residues 40 (Tyr), 99 (Met) and 107 (Tyr) of the target as given to the model, which are residues 56, 115 and 123 of PDB entry 5O45. The AlphaProteo benchmark (Zambaldi et al., 2024) placed them at the site where the natural partner PD-1 binds, with the site definition of the RFdiffusion study (Watson et al., 2023), and the Proteina-Complexa benchmark (Didi et al., 2026) took them over. AlphaProteo describes this site as flat and difficult to bind by small molecules and smaller proteins."
+  },
+  "29_BHRF1": {
+   "title": "BHRF1 (Epstein-Barr virus Bcl-2 homolog)",
+   "text": "A viral protein related to the human Bcl-2 family of cell-death regulators. The demo uses the 157-residue fragment given in the benchmark input.",
+   "pdb_ids": null,
+   "references": [],
+   "rationale": "The hotspots are residues 64 (Phe), 73 (Thr), 76 (Glu), 81 (Asp), 84 (Ser) and 92 (Arg) of the target as given to the model, which are residues 65, 74, 77, 82, 85 and 93 of PDB entry 2WH6. The AlphaProteo benchmark (Zambaldi et al., 2024) chose residues at the binding site of a natural partner of the target; for BHRF1 this is a hydrophobic groove that holds a helix (BH3) of the partner. The Proteina-Complexa benchmark (Didi et al., 2026) took the hotspots over."
+  },
+  "38_TNFalpha": {
+   "title": "TNF-alpha (tumour necrosis factor alpha)",
+   "text": "A signalling protein that acts as a trimer of three identical chains. The demo uses the trimer (3 x 146 residues), the largest target of the pilot.",
+   "pdb_ids": null,
+   "references": [],
+   "rationale": "The hotspots are residue 102 (Pro) of chain B and residue 62 (His) of chain D of the target as given to the model, which are residue 113 of chain A and residue 73 of chain C of PDB entry 1TNF. The AlphaProteo benchmark (Zambaldi et al., 2024) placed them in a polar region between two subunits of the trimer, where the native TNF receptor binds, and the Proteina-Complexa benchmark (Didi et al., 2026) took them over. AlphaProteo chose TNF-alpha as a very difficult target and failed to obtain hits in the laboratory."
   }
+ }
 }

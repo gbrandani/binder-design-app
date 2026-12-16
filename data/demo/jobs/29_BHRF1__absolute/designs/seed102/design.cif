@@ -2136,13 +2136,13 @@ ATOM C CD1 . ILE B 2 157 ? 157 ILE B CD1 -9.632  9.004   -6.017  1 2114
 #
 _bdapp_file.format_version   1
 _bdapp_file.description      'A protein binder designed with RFD4-Proteina (design model) and checked with ESMFold2-Fast. The atoms are the designed complex: chain A is the binder, the other chains are the target. The _bdapp_ categories hold the record of how it was made.'
-_bdapp_file.written          2026-12-11T14:39:43+09:00
+_bdapp_file.written          2026-12-16T12:21:15+09:00
 #
 _bdapp_job.job_id            29_BHRF1__absolute
 _bdapp_job.design_id         seed102
 _bdapp_job.seed              102
 _bdapp_job.title             'BHRF1 (Epstein-Barr virus Bcl-2 homolog): Target given as backbone, absolute coordinates (the benchmark input as shipped)'
-_bdapp_job.rationale         ?
+_bdapp_job.rationale         'The hotspots are residues 64 (Phe), 73 (Thr), 76 (Glu), 81 (Asp), 84 (Ser) and 92 (Arg) of the target as given to the model, which are residues 65, 74, 77, 82, 85 and 93 of PDB entry 2WH6. The AlphaProteo benchmark (Zambaldi et al., 2024) chose residues at the binding site of a natural partner of the target; for BHRF1 this is a hydrophobic groove that holds a helix (BH3) of the partner. The Proteina-Complexa benchmark (Didi et al., 2026) took the hotspots over.'
 _bdapp_job.created           ?
 _bdapp_job.rerun_of          ?
 _bdapp_job.based_on          ?

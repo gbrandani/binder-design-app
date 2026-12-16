@@ -1,6 +1,6 @@
 // The small part of Markdown the help notes and the Learn and Tutorial chapters use: paragraphs, "## " and "### " headings, "- " lists, "1. " numbered lists,
 // "> " call-out boxes (a first word in bold, "Principle", "For your target" or "Try it", gives the box its kind), "| a | b |" tables (second line "| --- | --- |"), **bold**, `code`, [[note-id]] links to help notes, [[learn:id]] and [[tutorial:id]] links to chapters and steps,
-// [text](https://...) and [text](#/page) links, and figures on a line of their own: ![alt text](learn/figures/name.svg "caption"). Built with text nodes only (see h() in util.js): a text can never inject markup.
+// [[ref:3]] and [[ref:3,5]] citations (the numbers of the reference list of the Learn page, written by build_pages.py; shown as [3] and [3, 5], each number a link), [text](https://...) and [text](#/page) links, and figures on a line of their own: ![alt text](learn/figures/name.svg "caption"). Built with text nodes only (see h() in util.js): a text can never inject markup.
 import { h } from "./util.js";
 
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[\[[^\]]+\]\]|\[[^\]]+\]\((?:https?:\/\/|#)[^)\s]*\))/;
@@ -10,7 +10,12 @@ export function inline(text, titleOf = () => null) {
     if (p.startsWith("**") && p.endsWith("**")) return h("strong", {}, p.slice(2, -2));
     if (p.startsWith("`") && p.endsWith("`")) return h("code", {}, p.slice(1, -1));
     if (p.startsWith("[[")) {
-      const id = p.slice(2, -2), m = id.match(/^(learn|tutorial):(.+)$/);
+      const id = p.slice(2, -2), cite = id.match(/^ref:(\d+(?:,\d+)*)$/);
+      if (cite) {   // a citation: every number links to its entry in the list of references
+        const nums = cite[1].split(",");
+        return h("span", { class: "cite" }, "[", ...nums.flatMap((n, i) => [...(i ? [", "] : []), h("a", { href: `#/learn/references--ref-${n}`, title: `Reference ${n}` }, n)]), "]");
+      }
+      const m = id.match(/^(learn|tutorial):(.+)$/);
       return h("a", { href: m ? `#/${m[1]}/${encodeURIComponent(m[2])}` : `#/help/${encodeURIComponent(id)}` }, titleOf(id) || id);
     }
     const link = p.match(/^\[([^\]]+)\]\(([^)\s]*)\)$/);

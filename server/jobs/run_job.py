@@ -122,6 +122,16 @@ def design_failure_reason(run_dir):
     guard = re.search(r"GUARD KILL: (.*)", log)
     if guard:
         return f"the run was stopped by the safety guard ({guard.group(1).strip()}); no design was written"
+    where = f"logs/{run_dir.name}/time.log"   # the copy of the run's error log in the job folder (see run_one_seed)
+    lib = re.search(r"(lib[\w.+-]+\.so[\d.]*): cannot open shared object file", log)
+    if lib:
+        return f"the design model could not start: the system library {lib.group(1)} is missing in this installation (see {where}); no design was written"
+    lines = log.splitlines()
+    tb = [i for i, line in enumerate(lines) if line.startswith("Traceback (most recent call last)")]
+    if tb:   # the error line of the last traceback is the first line after its header that is not indented
+        err = next((line.strip() for line in lines[tb[-1] + 1:] if line.strip() and not line[0].isspace()), None)
+        if err:
+            return f"the design model stopped with an error ({err[:300]}; see {where}); no design was written"
     return "no design written; the cause was not found in the run logs"
 
 
@@ -248,6 +258,8 @@ def create_job(data_dir, job_id, display_name, upload_bytes, targets, hotspots, 
         raise InputProblem(f"a job called {job_id} already exists")
     if not seeds or len(set(seeds)) != len(seeds) or any(not isinstance(x, int) or isinstance(x, bool) or not 0 <= x < 2**31 for x in seeds):
         raise InputProblem("give at least one seed; seeds must be different whole numbers from 0 to 2147483647")
+    if len(seeds) > config.MAX_DESIGNS:
+        raise InputProblem(f"at most {config.MAX_DESIGNS} designs per job; this request asks for {len(seeds)}")
     if b"\x00" in upload_bytes:
         raise InputProblem("this does not look like a text file (PDB or mmCIF)")
     text = upload_bytes.decode("utf-8", errors="replace")

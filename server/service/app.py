@@ -169,7 +169,7 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
     # ------------------------------------------------------------------ routes
     @app.get("/api/status")
     def status():
-        return dict(service="binder design, local service", worker=worker.snapshot(), biohub_key_set=key_is_set(), gpu_visible=gpu_visible(), max_upload_mb=limit // (1024 * 1024),
+        return dict(service="binder design, local service", worker=worker.snapshot(), biohub_key_set=key_is_set(), gpu_visible=gpu_visible(), max_upload_mb=limit // (1024 * 1024), max_designs=config.MAX_DESIGNS,
                     recipe=config.RECIPE, settings=config.SETTINGS, versions=config.VERSIONS_DESIGN, fold_model=config.FOLD_MODEL)  # what a new job will use, for the page's recipe card
 
     @app.post("/api/inspect")

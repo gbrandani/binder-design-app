@@ -165,7 +165,12 @@ def build():
             if s == n["id"]:
                 problems.append(f"{n['id']}: 'see' names the note itself")
         for ref in re.findall(r"\[\[([^\]]+)\]\]", n["body"]):
-            if ref not in known:
+            page = re.fullmatch(r"(learn|tutorial):([a-z0-9_-]+)", ref)
+            if page:   # a link to a chapter of the Learn page or a step of the Tutorial: the file must exist
+                folder = REPO / "web" / ("learn" if page.group(1) == "learn" else "tutorial") / ("chapters" if page.group(1) == "learn" else "steps")
+                if not (folder / f"{page.group(2)}.md").exists():
+                    problems.append(f"{n['id']}: body links to {page.group(1)} page '{page.group(2)}', which does not exist")
+            elif ref not in known:
                 problems.append(f"{n['id']}: body links to an unknown note '{ref}'")
     out = {"format_version": 1,
            "built_from": {"questions": {p.name: sha256(p) for p in sorted(QDIR.glob("*.md"))}, "server/metrics.json": sha256(METRICS), "docs/references.md": sha256(REFERENCES)},

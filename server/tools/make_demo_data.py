@@ -177,7 +177,7 @@ for (t, v) in dict.fromkeys((m["target"], m["variant"]) for m in manifest):
     job = dict(format_version=1, id=job_id, kind="demo", target=t, variant=v, title=f"{targets_text[t]['title']}: {RECIPES[v]['label']}", recipe=RECIPES[v],
                inputs=dict(binder_length_range=ti["binder_length_range"], target_chains=ti["chains"], hotspots=ti["hotspots"], hotspot_atoms=ti["hotspot_atoms"],
                            input_file_sha256=rows[0]["input_sha256"], seeds=[int(r["seed"]) for r in rows], designs_per_call=1),
-               settings=SETTINGS, versions=VERSIONS, designs=designs, failed_calls=failed, rationale=None,
+               settings=SETTINGS, versions=VERSIONS, designs=designs, failed_calls=failed, rationale=targets_text[t].get("rationale"),
                demo_note="Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo.")
     put(f"jobs/{job_id}/job.json", jdump(job))
     jobs.append(dict(id=job_id, target=t, variant=v, n_designs=len(designs), n_failed_calls=len(failed), path=f"jobs/{job_id}/job.json"))

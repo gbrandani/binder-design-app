@@ -10,6 +10,6 @@ see: design-vs-prediction
 Grey is the target; orange is the designed binder; blue marks the hotspot residues; aqua is the binder as predicted by ESMFold2-Fast; dark grey marks the contact residues of the design.
 
 - The legend under the picture lists only what is switched on.
-- Contact residues are residues with a heavy atom within 4.5 Å of the other chain. The page computes them in your browser from the design file.
+- Contact residues are residues with a heavy atom within 4.5 Å of the other chain. The browser computes them from the design file.
 - With "colour the predicted binder by pLDDT" the predicted binder runs from light (0.5) to dark blue (1.0).
-- Colours are not verdicts. Orange and aqua have a low contrast against the white background (below 3 to 1, measured with a palette checker), so the numbers are always given in the table as well.
+- Colours carry no verdict. Every value is also given as a number in the table.

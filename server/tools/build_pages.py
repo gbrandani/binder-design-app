@@ -19,10 +19,15 @@ Format of a file (see web/learn/README.md):
     status: outline | draft | reviewed
     refs: R2; R14                    (optional; sources as R-numbers of docs/references.md, shown as links)
     tutorial: pick-a-target          (Learn only, optional; ids of the Tutorial steps this chapter explains)
-    builtin: metrics                 (Learn only, optional; the page's own code adds content to this chapter, so its body may be empty)
+    builtin: metrics                 (Learn only, optional: metrics or references; the page's own code adds content to this chapter, so its body may be empty)
     learn: training-data             (Tutorial only, optional; ids of the Learn chapters that explain the model side of the step)
     ---
     body (a small Markdown: see web/js/markdown.js). An outline has no body: it only announces the chapter.
+
+References of the Learn page: web/learn/references.txt lists them (key | citation | link). A chapter cites one with [[ref:key]] or several with
+[[ref:key1,key2]]. This script numbers them in the order of their first citation on the page, replaces the keys by the numbers in learn.json and writes
+the numbered list there ("references"); the chapter with "builtin: references" shows the list. A key that is not defined, and a reference that no
+chapter cites, are problems. The Tutorial does not cite.
 
 The checks are the rules of the format. They do not check that a text is true: every statement of a draft or reviewed chapter needs a row in the operator's evidence
 register (outside this repository) before the status may go beyond "outline", and the operator reviews every chapter.
@@ -42,6 +47,9 @@ PAGES = {
     "learn": dict(src=REPO / "web" / "learn" / "chapters", out=REPO / "web" / "learn" / "learn.json", other="tutorial", link_key="tutorial", item="chapters"),
     "tutorial": dict(src=REPO / "web" / "tutorial" / "steps", out=REPO / "web" / "tutorial" / "tutorial.json", other="learn", link_key="learn", item="steps"),
 }
+REFS_FILE = REPO / "web" / "learn" / "references.txt"
+BUILTINS = {"metrics", "references"}
+CITE_RE = re.compile(r"\[\[ref:([a-z0-9_]+(?:,[a-z0-9_]+)*)\]\]")
 REQUIRED = ["id", "title", "order", "summary", "status"]
 STATUSES = {"outline", "draft", "reviewed"}
 MAX_SUMMARY_WORDS = 40
@@ -74,6 +82,8 @@ def parse(path, section, problems, references):
         problems.append(f"{path.name}: id {meta['id']!r} differs from the file name")
     if meta.get("id") and not ID_RE.match(meta["id"]):
         problems.append(f"{path.name}: id {meta['id']!r} has characters other than a-z, 0-9, '-' and '_'")
+    if meta.get("builtin") and meta["builtin"] not in BUILTINS:
+        problems.append(f"{path.name}: builtin must be one of {sorted(BUILTINS)}")
     if meta.get("status") and meta["status"] not in STATUSES:
         problems.append(f"{path.name}: status must be one of {sorted(STATUSES)}")
     try:
@@ -103,6 +113,49 @@ def parse(path, section, problems, references):
                 builtin=meta.get("builtin", ""), body=body)
 
 
+def read_reference_list(problems):
+    """web/learn/references.txt -> list of dict(key, text, url) in file order."""
+    entries, seen = [], set()
+    for n, line in enumerate(REFS_FILE.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        parts = [x.strip() for x in line.split(" | ")]
+        if len(parts) != 3 or not all(parts):
+            problems.append(f"references.txt line {n}: expected 'key | citation | link'")
+            continue
+        key, text, url = parts
+        if not re.fullmatch(r"[a-z0-9_]+", key):
+            problems.append(f"references.txt line {n}: key {key!r} has characters other than a-z, 0-9 and '_'")
+        if key in seen:
+            problems.append(f"references.txt line {n}: key {key!r} is defined twice")
+        if not url.startswith("https://"):
+            problems.append(f"references.txt line {n}: the link of {key!r} must start with https://")
+        seen.add(key)
+        entries.append(dict(key=key, text=text, url=url))
+    return entries
+
+
+def number_citations(items, entries, problems):
+    """Replace [[ref:key,...]] in the bodies of the Learn chapters (in page order) by [[ref:n,...]], numbered by first citation. Returns the numbered list."""
+    by_key = {e["key"]: e for e in entries}
+    number = {}
+    for it in items:
+        def sub(m, it=it):
+            nums = []
+            for k in m.group(1).split(","):
+                if k not in by_key:
+                    problems.append(f"learn/{it['id']}: cites the reference {k!r}, which references.txt does not define")
+                    continue
+                number.setdefault(k, len(number) + 1)
+                nums.append(str(number[k]))
+            return "[[ref:" + ",".join(nums) + "]]"
+        it["body"] = CITE_RE.sub(sub, it["body"])
+    for e in entries:
+        if e["key"] not in number:
+            problems.append(f"references.txt: the reference {e['key']!r} is not cited by any chapter")
+    return [dict(n=number[e["key"]], **e) for e in sorted((e for e in entries if e["key"] in number), key=lambda e: number[e["key"]])]
+
+
 def build():
     problems, built = [], {}
     references = build_help.read_references()
@@ -124,7 +177,14 @@ def build():
             for t in re.findall(r"\[\[(learn|tutorial):([a-z0-9_-]+)\]\]", i["body"]):
                 if t[1] not in {x["id"] for x in built[t[0]]}:
                     problems.append(f"{section}/{i['id']}: the text links to {t[0]}:{t[1]}, which does not exist")
-    texts = {s: json.dumps({"format_version": 1, "section": s, cfg["item"]: built[s]}, indent=1, ensure_ascii=False) + "\n" for s, cfg in PAGES.items()}
+    for i in built["tutorial"]:
+        if CITE_RE.search(i["body"]):
+            problems.append(f"tutorial/{i['id']}: the Tutorial does not cite references ([[ref:...]]); the numbered list belongs to the Learn page")
+    numbered = number_citations(built["learn"], read_reference_list(problems), problems)
+    if any(i["builtin"] == "references" for i in built["learn"]) is False:
+        problems.append("learn: no chapter has 'builtin: references', so the list of references would not be shown")
+    extra = {"learn": {"references": numbered}, "tutorial": {}}
+    texts = {s: json.dumps({"format_version": 1, "section": s, cfg["item"]: built[s], **extra[s]}, indent=1, ensure_ascii=False) + "\n" for s, cfg in PAGES.items()}
     return texts, problems
 
 

@@ -8,10 +8,11 @@ refs: R1; R2
 status: draft
 see: hotspot-atoms, metric-hotspot_atoms_within_4p5_designed
 ---
-A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.
+A hotspot is a target atom that the binder is asked to touch. How many to give is not prescribed: the paper does not say how many hotspots were shown per training example, and the documentation says only that the number was small, varied, and was zero for some examples.
 
-- In training, a hotspot is a target atom within 4.5 Å of any binder atom, and only a subset of those atoms is given to the model (preprint SI S2.1.1). The documentation adds that the number given was drawn from a geometric distribution (p = 0.2), capped at 10% of the eligible atoms, with no hotspot in 5% of the examples. In the code we found that the number can be drawn from a geometric or from a uniform distribution, uniform being the default, and the training settings are not in the code we use: those figures are the documentation's statement and are not checked.
-- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given. The authors' own benchmark inputs do this: of the 204 flagged atoms we counted in them, 192 (94%) are side-chain atoms.
-- The documentation does not say which atoms of a chosen residue to flag: see the note on how the app picks them.
-- A hotspot far from any possible interface, or very many hotspots, is outside the training. What the model does then is not known; it is the subject of a study that is planned and not yet run.
-- After the design, the page shows how many hotspot atoms the designed binder actually comes within 4.5 Å of.
+- In training a hotspot is a target atom within 4.5 Å of any binder atom, and a sampled subset of such atoms is shown to the model (preprint SI S2.1.1).
+- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given. Of the 204 atoms flagged in the authors' 24 backbone-only benchmark inputs, 192 (94%) are side-chain atoms.
+- A hotspot far from any possible interface, or very many hotspots, differ from what the model practised. The effect has not been measured.
+- After a design, the page shows how many hotspot atoms the binder comes within 4.5 Å of.
+
+See [[learn:hotspots-in-training]]; for the atoms of a residue see [[hotspot-atoms]].

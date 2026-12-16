@@ -101,6 +101,6 @@
   }
  ],
  "failed_calls": [],
- "rationale": null,
+ "rationale": "The hotspots are residues 40 (Tyr), 99 (Met) and 107 (Tyr) of the target as given to the model, which are residues 56, 115 and 123 of PDB entry 5O45. The AlphaProteo benchmark (Zambaldi et al., 2024) placed them at the site where the natural partner PD-1 binds, with the site definition of the RFdiffusion study (Watson et al., 2023), and the Proteina-Complexa benchmark (Didi et al., 2026) took them over. AlphaProteo describes this site as flat and difficult to bind by small molecules and smaller proteins.",
  "demo_note": "Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo."
 }

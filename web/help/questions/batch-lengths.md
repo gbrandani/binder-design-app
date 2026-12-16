@@ -8,7 +8,8 @@ refs: R1; R2; R14
 status: draft
 see: binder-length
 ---
-According to the code, no: each design draws its own length. This has been read in the code but not run by us; our pilot used batches of one design.
+Each design draws its own length. The app makes one design per call (batch size 1), so every design has its own draw.
 
-- Shorter designs in a batch are padded with empty positions, and the padding is hidden from the model, so the code does not require equal lengths.
-- A test with two designs in one batch would settle it. It is on our list of open points.
+In a batch of several designs the code pads the shorter ones with empty positions and hides the padding from the model, so equal lengths are not required. The app does not run batches.
+
+See [[binder-length]].

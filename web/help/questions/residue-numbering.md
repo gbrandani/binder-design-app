@@ -15,4 +15,4 @@ You type chains and residues in your file's own numbers, and the app converts th
 - **Where the table is:** in the job record (`target_numbering`: model chain and number, your chain, number, insertion code and residue name). The recipe card has a **Numbering** row, the hotspot is written with both numbers (`Tyr40, A56 in your file`), and the sequence lines show your numbers in their tooltips.
 - **In the design file:** `design.cif` keeps the model's chain ids (so your chain A does not clash with the binder) and writes your residue numbers and insertion codes in `auth_seq_id` and `pdbx_PDB_ins_code` of the target residues. Your chain id and both numbers are in its table `_bdapp_numbering`. Viewers differ in which number column they show.
 - **In the model's numbers:** the 3D view of the page, the tables and `esmfold2.cif.gz`.
-- **Not tested:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them.
+- **Limit:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them.

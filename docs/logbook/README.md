@@ -67,3 +67,5 @@ Date, machine, retroactive or live.
 | 2026-12-11 | [The design file: mmCIF with the record of the job inside; run a design again from it](2026-12-11_design-file.md) |
 | 2026-12-11 | [Sign in with Hugging Face, the hosted wording, and the files for a Hugging Face Space (prepared, not built)](2026-12-11_sign-in-and-space.md) |
 | 2026-12-11 | [Hugging Face Space: what the documentation says about sign-in, private Spaces, secrets, GPU prices, sleep, storage and outbound ports (read, nothing created)](2026-12-11_hf-access-research.md) |
+| 2026-12-16 | [The first design run on the Space failed in about 11 s per call: libXrender.so.1 missing in the image; Dockerfile and failure message changed (not pushed)](2026-12-16_first-gpu-run-failure.md) |
+| 2026-12-16 | [The Learn page rewritten as a whole: numbered references, settings chapter, per-target reference tables, rationales of the examples; then the Tutorial and the help pages (not committed)](2026-12-16_learn-rewrite.md) |

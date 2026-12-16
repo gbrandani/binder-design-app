@@ -2271,13 +2271,13 @@ ATOM O OD2 . ASP B 2 88  ? 88  ASP B OD2 12.896  -6.545  -11.805 1 2249
 #
 _bdapp_file.format_version   1
 _bdapp_file.description      'A protein binder designed with RFD4-Proteina (design model) and checked with ESMFold2-Fast. The atoms are the designed complex: chain A is the binder, the other chains are the target. The _bdapp_ categories hold the record of how it was made.'
-_bdapp_file.written          2026-12-11T14:39:42+09:00
+_bdapp_file.written          2026-12-16T12:21:14+09:00
 #
 _bdapp_job.job_id            05_CD45__absolute
 _bdapp_job.design_id         seed101
 _bdapp_job.seed              101
 _bdapp_job.title             'CD45 (receptor-type tyrosine-protein phosphatase C, PTPRC): Target given as backbone, absolute coordinates (the benchmark input as shipped)'
-_bdapp_job.rationale         ?
+_bdapp_job.rationale         'The hotspot is residue 1 (Pro) of the target as given to the model, the first residue of the d1 domain, the first of the four immunoglobulin-like domains of the extracellular part of CD45. The BindCraft study (Pacesa et al., 2025) chose CD45 as a receptor without well-characterised binding sites and designed binders against single domains and pairs of adjacent domains, so it names no residues. The Proteina-Complexa benchmark (Didi et al., 2026) therefore used the d1 domain as the target and its first residue as the hotspot. This hotspot stands for the domain; it does not mark a known binding site.'
 _bdapp_job.created           ?
 _bdapp_job.rerun_of          ?
 _bdapp_job.based_on          ?

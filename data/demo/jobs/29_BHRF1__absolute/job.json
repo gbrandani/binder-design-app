@@ -139,6 +139,6 @@
   }
  ],
  "failed_calls": [],
- "rationale": null,
+ "rationale": "The hotspots are residues 64 (Phe), 73 (Thr), 76 (Glu), 81 (Asp), 84 (Ser) and 92 (Arg) of the target as given to the model, which are residues 65, 74, 77, 82, 85 and 93 of PDB entry 2WH6. The AlphaProteo benchmark (Zambaldi et al., 2024) chose residues at the binding site of a natural partner of the target; for BHRF1 this is a hydrophobic groove that holds a helix (BH3) of the partner. The Proteina-Complexa benchmark (Didi et al., 2026) took the hotspots over.",
  "demo_note": "Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo."
 }

@@ -7,7 +7,8 @@ keywords: failed; no design; out of memory; CUDA; GPU; seed; TNF-alpha; trimer
 status: draft
 see: binder-length
 ---
-In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.
+A call gives no design when the design model stops before it has written one. The job lists every such call with its reason; nothing is hidden. In the demo, 2 of the 4 calls for TNF-alpha (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card (7.57 GiB of memory) was too small for a target of 438 residues together with the binder.
 
-- Measured: a batch of one design fits up to about 530 residues in total (target plus binder) on this card.
-- The binder length of the two failed calls was not recorded (no file was written). From the pattern that the same seed gives the same length we infer 113 (seed 101) and 104 (seed 104); this is our reading, not a measurement.
+- Other reasons the app reports: the run was stopped by the safety guard, a system library is missing, or the design model stopped with an error (the last line of its error message is given).
+- One design at a time fits up to about 530 residues in total (target plus binder) on that card.
+- The binder length of a failed call is not recorded, because no file was written.

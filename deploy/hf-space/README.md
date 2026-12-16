@@ -1,6 +1,6 @@
 # The app as a Hugging Face Space (hosted version)
 
-**Status 2026-12-11 (evening): the Space `gbrandani/binder-design` exists (Docker, blank, CPU upgrade at $0.03 per hour, sleep after 1 hour, public) and the first version of the app was pushed to it; the first build had started and its outcome is not recorded here yet.** The local machine has no Docker, so the Dockerfile had never been run before; the sign-in had been tested only against a stand-in for Hugging Face (`tests/test_auth.py`, browser test part `auth`). `docs/logbook/2026-12-11_sign-in-and-space.md` lists what is measured and what is not.
+**Status 2026-12-11 (evening): the Space `gbrandani/binder-design` exists (Docker, blank, CPU upgrade at $0.03 per hour, sleep after 1 hour, public) and the first version of the app was pushed to it, built at the first attempt and runs on the CPU hardware; nobody has signed in on it yet and nothing has run on a GPU.** The local machine has no Docker, so the Dockerfile is only ever built by Hugging Face; the sign-in itself has been tested only against a stand-in for Hugging Face (`tests/test_auth.py`, browser test part `auth`). `docs/logbook/2026-12-11_sign-in-and-space.md` lists what is measured and what is not.
 
 | File | What |
 |---|---|

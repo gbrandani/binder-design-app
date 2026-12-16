@@ -7,8 +7,7 @@ keywords: binding; experiment; laboratory; validation; evidence; trust; predicti
 status: draft
 see: why-second-predictor, no-ranking
 ---
-No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.
+No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: predictors can be wrong in both directions, and no experimental result exists for new designs. Binding is settled by laboratory tests.
 
-- We compared the ESMFold2-Fast numbers with laboratory results for 3,611 mini-binders designed and tested by other groups (386 bound, 3,225 did not): the binders usually have the better median, but the ranges overlap widely, and these designs came from other methods than RFD4-Proteina. That comparison is not shown on the pages yet; the numbers of your own designs have no laboratory result.
-- Binding needs laboratory tests.
-- Several metrics can look good while the complex is not recovered. Example from our S0 designs: for the CD45 target all 8 designs had a binder pLDDT of 0.80 to 0.87 in the ESMFold2-Fast prediction, while the binder was placed 17 to 51 Å away from where it was designed.
+- For 3,611 mini-binders designed and tested by other groups (386 bound, 3,225 did not), the ESMFold2-Fast numbers of binders are on average better than those of non-binders, and the two groups overlap widely. These designs were made with other methods than RFD4-Proteina. The results pages show these reference values next to the numbers of a design ([[learn:reference-data]]).
+- Several numbers can look favourable while the complex is not recovered. In the demo, all 8 CD45 designs have a binder pLDDT of 0.80 to 0.87 in the ESMFold2-Fast prediction, and the binder is placed 17 to 51 Å from where it was designed ([[learn:failure-modes]]).

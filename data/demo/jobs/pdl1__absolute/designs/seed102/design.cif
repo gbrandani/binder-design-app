@@ -1715,13 +1715,13 @@ ATOM N ND2 . ASN B 2 115 ? 115 ASN B ND2 -12.792 -0.457  17.056  1 1693
 #
 _bdapp_file.format_version   1
 _bdapp_file.description      'A protein binder designed with RFD4-Proteina (design model) and checked with ESMFold2-Fast. The atoms are the designed complex: chain A is the binder, the other chains are the target. The _bdapp_ categories hold the record of how it was made.'
-_bdapp_file.written          2026-12-11T14:39:43+09:00
+_bdapp_file.written          2026-12-16T12:21:15+09:00
 #
 _bdapp_job.job_id            pdl1__absolute
 _bdapp_job.design_id         seed102
 _bdapp_job.seed              102
 _bdapp_job.title             'PD-L1 (programmed cell death 1 ligand 1, CD274): Target given as backbone, absolute coordinates (the benchmark input as shipped)'
-_bdapp_job.rationale         ?
+_bdapp_job.rationale         'The hotspots are residues 40 (Tyr), 99 (Met) and 107 (Tyr) of the target as given to the model, which are residues 56, 115 and 123 of PDB entry 5O45. The AlphaProteo benchmark (Zambaldi et al., 2024) placed them at the site where the natural partner PD-1 binds, with the site definition of the RFdiffusion study (Watson et al., 2023), and the Proteina-Complexa benchmark (Didi et al., 2026) took them over. AlphaProteo describes this site as flat and difficult to bind by small molecules and smaller proteins.'
 _bdapp_job.created           ?
 _bdapp_job.rerun_of          ?
 _bdapp_job.based_on          ?

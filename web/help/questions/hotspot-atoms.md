@@ -8,9 +8,11 @@ refs: R1
 status: draft
 see: hotspots, target-atoms-given
 ---
-You type residues; the app turns each one into atoms by a rule you can see and change. The default flags the exposed atoms, at most 3 per residue, the ones with the largest exposed surface first. Other rules are in a menu (all exposed atoms, side-chain atoms only, 3 at random from a seed), and you can tick or untick any atom yourself. The page lists every atom with its exposed surface; the recipe card lists the atoms flagged. (This needs the local service; the demo computes nothing.)
+Each typed residue becomes atoms by a rule that can be seen and changed. The default flags the exposed atoms, at most 3 per residue, the ones with the largest exposed surface first. Other rules are in a menu (all exposed atoms, side-chain atoms only, 3 at random from a seed), and any atom can be ticked or unticked. The page lists every atom with its exposed surface, and the recipe card lists the atoms flagged.
 
-- **Exposed** means an atom surface area of at least 1.0 Å² (probe 1.4 Å), the threshold the model authors use in their own hotspot sampler.
-- **Why at most 3:** the documentation warns that flagging every exposed atom, instead of a sparse patch, moves the input away from the training. The limit of 3 is our choice, not the authors'.
-- **Why the largest surface first:** it gives the same atoms every time. On the authors' own flagged atoms (70 residues of their 24 benchmark inputs) the largest-surface atoms matched 60% of the time and random ones 48%; on the PD-L1 complex 8 of 9 picked atoms touched the peptide, against 6.8 of 9 for random picks. These are measurements of resemblance, not of better designs.
-- **Not tested yet:** how much the rule changes the designs; a test with PD-L1 is planned.
+- The demo computes nothing; the rule is applied when the app runs as a service.
+- **Exposed:** a solvent-accessible surface area of at least 1.0 Å² (probe 1.4 Å), the threshold of the authors' own hotspot sampler.
+- **At most 3:** the documentation of the model warns that flagging every exposed atom, instead of a sparse patch, moves the input away from the training. The limit of 3 was chosen for the app and is not taken from the authors.
+- **Largest surface first:** it gives the same atoms every time. The default was chosen by resemblance to the flags of the authors' benchmark inputs and to the contacts of one complex (PD-L1 with its peptide), not by the quality of the designs. The effect of the rule on the designs has not been tested.
+
+See [[learn:hotspots-in-training]].

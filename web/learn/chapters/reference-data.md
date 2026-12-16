@@ -1,46 +1,88 @@
 ---
 id: reference-data
-title: Can the check be trusted? The reference data set
+title: Reference data: designs tested in the laboratory
 order: 9
-summary: Designs that other groups made and tested in the laboratory, what the second model's numbers look like for those that bound and those that did not, and what this does and does not tell you about your design.
+summary: The published designs with laboratory results on which the check was run, how binders and non-binders differ in the numbers of the check for each target and pooled, and what these data cannot show.
 status: draft
-refs: R13; R18
 tutorial: read-the-numbers
 ---
-The second model gives every design a set of numbers ([[learn:second-model]]). A reasonable question follows: do these numbers have anything to do with whether a design would bind its target in the laboratory? For the designs of this app nobody can say, because nobody has tested them. But there is a collection of designs that other groups made and did test. We ran the same check on them and looked at how the numbers differ between the designs that bound and those that did not. This chapter explains that collection, what was done with it, what it shows and what it does not show. The same numbers appear next to your own on the results pages.
+The second model gives every design a set of numbers ([[learn:second-model]]). Whether these numbers relate to binding in the laboratory cannot be answered for the designs of the app, because none has been tested. It can be studied on designs that other groups made and tested. The same check was run on such a collection, and the numbers were compared between the designs that bound their target and those that did not. The results pages of the app show the same reference values next to the numbers of a design.
 
-> **Principle.** A number from the check says something about binding only to the extent that numbers like it have been compared with what happened in the laboratory. The reference set is that comparison, for the designs in it. It shows that the numbers differ on average between binders and non-binders, and that the two groups overlap widely. It does not turn a number into a verdict.
+## The collection
 
-## In short
+The collection is a meta-analysis of published binder-design experiments [[ref:overath2025]], whose data are deposited at Zenodo [[ref:overath2025data]]. In each experiment a group designed small proteins ("mini-binders") against a target, produced them and tested in the laboratory whether they bound. The collection records the outcome for every design and lists 3,676 designs. Of these, 7 without target, binder or sequence were removed, and 58 designs of the Adaptyv competition were removed because target and binder together exceed 768 residues, the size limit of the route used for the large run. The remaining **3,611 designs** comprise 386 binders and 3,225 non-binders, with 15 targets in 20 experiments. A **binder** is a design that the collection records as binding in its experiment, and a **non-binder** a design that did not. A non-binder is not a random protein pair, and it has not been shown never to bind.
 
-- **The designs.** 3,611 small designed proteins, each made by a research group against a target protein and then tested in the laboratory: 386 bound, 3,225 did not. 15 target proteins, 20 experiments.
-- **What we did.** We ran the same check as the app (ESMFold2-Fast, same model version) on every one of them, and on 200 of them with the binder sequence shuffled.
-- **What it shows.** The middle values differ between binders and non-binders, with the binders on the side of a better-looking prediction; the ranges overlap widely. A number cannot be turned into a limit.
-- **What it does not show.** That designs from RFD4-Proteina behave in the same way, or that a new target will.
+The designs were made with design methods that preceded RFD4-Proteina; none was made with it. The experiments differ in size and in how binding was defined (table). The experiment of Cao and colleagues on FGFR2 supplies 2,123 of the 3,611 designs (59%), of which 9% are binders; in the experiment of Watson and colleagues on Mdm2, 55 of 96 designs (57%) are binders.
 
-## The designs and what "binder" means here
+| Source | Targets (binders / non-binders used here) | Definition of binding in the source [[ref:overath2025]] |
+| --- | --- | --- |
+| Cao et al. 2022 [[ref:cao2022]] | FGFR2 (193 / 1,930), EGFR (12 / 120), IL7Ra (7 / 70), SARS-CoV-2 RBD (9 / 90), VirB8 (9 / 90), TrkA (3 / 30), insulin receptor (2 / 20) | Sc50 in cell sorting below 4,000 nM |
+| Watson et al. 2023 [[ref:watson2023]] | Mdm2 (55 / 41), IL7Ra (31 / 63), insulin receptor (18 / 77), PD-L1 (12 / 83), TrkA (6 / 89) | BLI response greater than 50% of the positive control at 10,000 nM binder |
+| Bennett et al. 2023 [[ref:bennett2023]] | IL2Ra (6 / 60), LTK (3 / 30), IL10Ra (2 / 20) | Sc50 in cell sorting below 4,000 nM, some confirmed by BLI |
+| Adaptyv competition, rounds 1 and 2 [[ref:cotet2025]] | EGFR (2 / 103 and 6 / 133) | BLI-measured KD below 10,000 nM |
+| Johansen et al. 2025 [[ref:johansen2025]] | pMHC NY-ESO (1 / 40), pMHC SILSY (2 / 94) | log2 fold change of binder before and after sorting; no single cutoff; some confirmed by BLI |
+| Vázquez Torres et al. 2025 [[ref:vazquez2025]] | short-chain α-neurotoxin (7 / 42) | yeast display sorting; some confirmed by BLI |
 
-The collection is a meta-analysis of published experiments, assembled by other authors and released with its data under an open licence (CC-BY-4.0). In each experiment a group designed many small proteins ("mini-binders") against one target, ordered them and tested in the laboratory whether they bound. The collection records the outcome of each design. We call a design a **binder** if the collection says it bound in that experiment, and a **non-binder** if it says it did not.
+## What was run
 
-Three things to keep in mind about these words:
+For each of the 3,611 designs, ESMFold2-Fast (model `esmfold2-fast-2026-05`, the version of the app) received the sequences of the target chains and of the binder and returned one prediction, without alignment or template. From each prediction the numbers of [[learn:metrics]] were computed, except those based on contacts in the predicted structure, because the large run did not keep the predicted structures. As a control, 200 of the designs were run a second time with the sequence of the binder shuffled: the same amino acids in random order, which keeps the composition and removes the information carried by the order.
 
-- A non-binder here is a design that did not bind in the laboratory. It is not a random pair of proteins, and it is not a protein that has been shown never to bind.
-- The experiments were done by different groups with different laboratory methods. We took the label of the collection as it is and have not checked how each group decided that a design bound.
-- The designs come from several design methods that preceded RFD4-Proteina. None of them was made with it.
+### Selection of the designs before the experiment
 
-## What we did with it
+According to the preprint [[ref:overath2025]], some of its data had been pre-selected with the interface error of AlphaFold 2 (initial guess) before the designs were ordered. The non-binders of such an experiment have already been through a check of a similar kind. Here an experiment is counted as pre-selected if at least 85% of its designs have an AlphaFold 2 interface PAE below 10 Å in the collection's own columns. This criterion was applied to the scores and was not checked against the methods of the source papers. It identifies 8 of the 20 experiments: the five of Watson et al., the one of Vázquez Torres et al. and the two of Johansen et al.
 
-For each design we gave ESMFold2-Fast the sequence of the target and the sequence of the binder, nothing else, and asked for one prediction. This is what the app does for your designs, with the same model version. From each prediction we computed most of the numbers that the app shows ([[learn:metrics]]); the contact-based ones are missing, because the large run did not keep the predicted structures they need. As a control we also ran 200 of the designs with the sequence of the binder shuffled: the same amino acids in random order, so the composition is the same and the order carries no information.
+### Three ways of summarising
 
-### Why every experiment counts once
+Experiments differ in size and in the share of binders, so a summary depends on how designs are weighted. Three summaries are given.
 
-The experiments are very different in size and in how many binders they contain: 9 % of the designs of one experiment bound (193 of 2,123), 57 % of another (55 of 96). If all designs were thrown together, a difference between binders and non-binders would partly be a difference between experiments. We saw this in a test before looking at any real result: with the labels shuffled at random inside each experiment, the pooled binders and non-binders still differed by about 3 Å in the median mean interface PAE. For this reason the groups are compared **experiment by experiment**, and every experiment counts once in each group.
+1. **Per target.** All designs of one target, including those of several experiments.
+2. **All designs pooled.** Every design counts once.
+3. **Every experiment counted once.** Every experiment is given the same total weight in each group, for the 13 experiments with at least 6 binders and for the 7 of these that are not pre-selected.
 
-Only experiments with at least 6 binders were used: 13 of the 20. Of these, 6 look as if their designs had been chosen with AlphaFold2 before they were ordered: fewer than 85 % of their designs have an AlphaFold2 interface PAE below 10 Å in the collection's own columns. The 85 % is our rule, inferred from the scores; we did not check it against the papers of the experiments. The other **7 experiments** are shown as a second set, because the non-binders of a pre-selected experiment have already been through a computational check and so look more like the binders.
+With the binder and non-binder labels shuffled at random inside each experiment, the pooled binders and non-binders still differed by about 3 Å in the median mean interface PAE, because the experiments differ in size and in their typical values. This is the reason for the third summary.
 
-## What the numbers look like
+## Results
 
-Median, and in brackets the 10th and 90th percentile (the middle 80 % of the group lies between them). The first two columns use the 13 experiments; the next two the 7 that do not look pre-selected.
+### Per target
+
+Medians of binders and of non-binders. Targets marked † have fewer than 6 binders, so their binder median rests on 1 to 3 designs.
+
+| Target | Binders / non-binders | Mean interface PAE, Å (binders / non-binders) | ipTM (binders / non-binders) | Binder pLDDT (binders / non-binders) |
+| --- | --- | --- | --- | --- |
+| EGFR | 20 / 356 | 17.2 / 20.7 | 0.88 / 0.39 | 0.85 / 0.72 |
+| FGFR2 | 193 / 1,930 | 7.3 / 17.0 | 0.76 / 0.27 | 0.82 / 0.67 |
+| IL10Ra† | 2 / 20 | 5.0 / 23.5 | 0.96 / 0.26 | 0.91 / 0.76 |
+| IL2Ra | 6 / 60 | 9.0 / 13.0 | 0.91 / 0.65 | 0.88 / 0.80 |
+| IL7Ra | 38 / 133 | 5.2 / 7.2 | 0.89 / 0.76 | 0.89 / 0.83 |
+| insulin receptor | 20 / 97 | 4.5 / 5.7 | 0.90 / 0.81 | 0.89 / 0.85 |
+| LTK† | 3 / 30 | 5.5 / 16.9 | 0.95 / 0.48 | 0.88 / 0.73 |
+| Mdm2 | 55 / 41 | 4.5 / 4.4 | 0.91 / 0.90 | 0.87 / 0.88 |
+| PD-L1 | 12 / 83 | 4.0 / 5.0 | 0.91 / 0.84 | 0.90 / 0.87 |
+| pMHC NY-ESO† | 1 / 40 | 4.6 / 5.2 | 0.95 / 0.94 | 0.91 / 0.90 |
+| pMHC SILSY† | 2 / 94 | 4.2 / 4.3 | 0.96 / 0.95 | 0.92 / 0.92 |
+| SARS-CoV-2 RBD | 9 / 90 | 9.6 / 25.4 | 0.66 / 0.13 | 0.79 / 0.69 |
+| short-chain α-neurotoxin | 7 / 42 | 3.9 / 7.8 | 0.93 / 0.79 | 0.92 / 0.83 |
+| TrkA | 9 / 119 | 4.6 / 5.5 | 0.86 / 0.80 | 0.89 / 0.87 |
+| VirB8 | 9 / 90 | 7.1 / 19.3 | 0.83 / 0.25 | 0.82 / 0.65 |
+
+The difference between binders and non-binders varies widely between targets. It is large for FGFR2, SARS-CoV-2 RBD, VirB8 and EGFR (the last in ipTM and binder pLDDT), and negligible for Mdm2 and the two pMHC targets, which belong to the experiments counted as pre-selected. The numbers for IL7Ra, insulin receptor and TrkA combine an experiment of Cao and colleagues with one of Watson and colleagues, and those for EGFR combine the experiment of Cao and colleagues with the two Adaptyv rounds. The binder median is on the better side of the non-binder median in 14 of the 15 targets for mean interface PAE and for ipSAE (d0res), in all 15 for ipTM and in 13 of 15 for binder pLDDT; the exceptions are Mdm2 (all three) and pMHC SILSY (binder pLDDT).
+
+### All designs pooled
+
+Median, and in brackets the 10th and 90th percentile, of the 386 binders and the 3,225 non-binders, each design counted once. The FGFR2 experiment makes up 59% of the designs, so these values largely reflect that experiment.
+
+| Metric | Binders | Non-binders |
+| --- | --- | --- |
+| Mean interface PAE (Å) | 5.9 (3.9 to 17.4) | 16.7 (5.0 to 22.4) |
+| ipTM | 0.855 (0.308 to 0.928) | 0.328 (0.161 to 0.894) |
+| ipSAE (d0res) | 0.628 (0.014 to 0.803) | 0.015 (0.000 to 0.707) |
+| Binder pLDDT | 0.855 (0.702 to 0.906) | 0.707 (0.551 to 0.881) |
+| Binder fold RMSD (Å) | 0.72 (0.36 to 1.51) | 1.07 (0.38 to 3.22) |
+| Binder placement RMSD (Å) | 2.50 (1.13 to 18.81) | 13.28 (1.61 to 27.04) |
+
+### Every experiment counted once
+
+Median, and in brackets the 10th and 90th percentile, with every experiment given the same weight in each group. The first two columns use the 13 experiments with at least 6 binders, the next two the 7 of these that are not pre-selected. The last column is the shuffled control.
 
 | Metric | Binders, 13 experiments | Non-binders, 13 experiments | Binders, 7 not pre-selected | Non-binders, 7 not pre-selected | Binder sequence shuffled |
 | --- | --- | --- | --- | --- | --- |
@@ -51,17 +93,16 @@ Median, and in brackets the 10th and 90th percentile (the middle 80 % of the gro
 | Binder fold RMSD (Å) | 0.63 (0.32 to 1.93) | 0.74 (0.29 to 2.55) | 1.00 (0.43 to 2.39) | 1.07 (0.50 to 3.49) | 15.17 (10.19 to 23.97) |
 | Binder placement RMSD (Å) | 2.48 (0.99 to 28.98) | 4.41 (1.19 to 35.16) | 4.55 (1.47 to 39.20) | 16.39 (3.02 to 41.48) | 27.72 (18.99 to 49.11) |
 
-How to read it:
+### Observations
 
-- **The middle values differ.** The median mean interface PAE is 5.50 Å for binders and 10.43 Å for non-binders in the 13 experiments; 9.03 and 18.84 Å in the 7. For ipTM, ipSAE and binder pLDDT the binders are higher.
-- **Inside each experiment** the median of the binders is on the side of a better-looking prediction (lower PAE, higher ipTM, ipSAE and pLDDT) in 7 of 7 experiments of the second set, and in 12 of 13 experiments for mean interface PAE, ipTM, binder pLDDT and ipSAE (d0res).
-- **The groups overlap widely.** The 90th percentile of ipTM of the non-binders (0.908) is close to that of the binders (0.934), and one binder in ten has an ipTM below 0.307. In the 13 experiments, 49 % of the non-binders had a mean interface PAE under 10 Å, against 77 % of the binders (each experiment counted once). No range separates the two groups.
-- **The difference depends on how the designs were chosen.** It is larger in the 7 experiments that do not look pre-selected (mean interface PAE 9.03 against 18.84 Å) than when the 6 pre-selected ones are included (5.50 against 10.43 Å).
-- **The fold of the binder alone says little.** The binder fold RMSD, which compares the predicted binder with the designed one, differs little between binders and non-binders (0.63 and 0.74 Å in the 13 experiments), while the placement of the binder relative to the target differs more.
+- **The medians differ.** In the pooled summaries, binders have a lower mean interface PAE and higher ipTM, ipSAE and binder pLDDT than non-binders. Within each experiment, the binders have the better median in 7 of the 7 experiments that are not pre-selected, and in 12 of the 13 experiments for mean interface PAE, ipTM, binder pLDDT and ipSAE (d0res).
+- **The groups overlap widely.** In the 13 experiments, 49% of the non-binders had a mean interface PAE under 10 Å, against 77% of the binders (each experiment counted once). The 90th percentile of the ipTM of non-binders (0.908) is close to that of binders (0.934), and one binder in ten has an ipTM below 0.307.
+- **The difference depends on the target and on how designs were chosen.** It is larger in the 7 experiments that are not pre-selected (mean interface PAE 9.03 against 18.84 Å) than in the 13 (5.50 against 10.43 Å), and larger in the pooled data, which are dominated by one experiment, than in the 13.
+- **The fold of the binder alone differs little.** The binder fold RMSD compares the predicted binder with the designed one and is similar for binders and non-binders in the 13 experiments (0.63 and 0.74 Å), whereas the placement of the binder relative to the target differs more.
 
-### How well does one number tell the groups apart?
+### How well one number separates the groups
 
-A common way to put this in one number is the following. Take one binder and one non-binder at random from the same experiment. How often does the binder have the better value of the metric? If it were a coin toss this would be 0.5; if the metric always separated them, 1.0. We computed this for each experiment and averaged over experiments:
+For one binder and one non-binder drawn at random from the same experiment, the probability that the binder has the better value of a metric is 0.5 if the metric carries no information and 1 if it always separates them (the area under the ROC curve). Averaged over experiments:
 
 | Metric | 7 experiments not pre-selected | 13 experiments |
 | --- | --- | --- |
@@ -71,24 +112,23 @@ A common way to put this in one number is the following. Take one binder and one
 | Mean interface PAE | 0.780 | 0.714 |
 | Binder length (for comparison) | 0.495 | 0.496 |
 
-The intervals from resampling are about 0.05 to 0.06 on either side (for example 0.751 to 0.870 for ipSAE in the 7 experiments). The binder length is in the table as a comparison: it carries no information (0.5), so a value clearly above 0.5 is more than chance. Note what this number is and what it is not: it describes how often a binder looks better than a non-binder. It does not say how likely a particular design is to bind, and it gives no limit above which a design is "good".
+Intervals from resampling are about 0.05 to 0.06 on either side; for ipSAE in the 7 experiments the interval is 0.751 to 0.870. The binder length carries no information (0.5) and serves as the reference. This probability describes how often a binder looks better than a non-binder; it gives no limit above which a design is good and no probability that a given design binds.
 
-## The shuffled control
+### The shuffled control
 
-With the binder sequence shuffled, the numbers fall far outside both groups: a median mean interface PAE of 25.3 Å against 9.0 Å for the same designs with their real sequence (200 designs), and a median ipTM of 0.17 against 0.77. For 99 % of the 200 pairs the shuffled sequence has the larger binder fold RMSD, and for 93 % the larger mean interface PAE. So the shuffled column shows what the numbers look like when the sequence carries no information. The shuffled column is the end of the scale and not a typical design that failed: the non-binders lie between the binders and this end.
+With the sequence of the binder shuffled, the numbers lie far outside both groups: the median mean interface PAE is 25.3 Å, against 9.0 Å for the same 200 designs with their real sequence, and the median ipTM is 0.17 against 0.77. For 99% of the 200 pairs the shuffled sequence gives the larger binder fold RMSD, and for 93% the larger mean interface PAE. The shuffled sequences show the values for a sequence that carries no information; the non-binders lie between the binders and this end of the scale.
 
-## What this does not tell you
+## Limits of the data
 
-- **Whether RFD4-Proteina designs behave like these.** The designs of the collection were made by other methods. We have no laboratory data for designs from this model.
-- **Whether a new target behaves like these 15.** The collection covers 15 targets.
-- **Whether the groups chose designs with a predictor like this one.** We have not checked whether some groups used ESMFold2 or a similar predictor to choose which designs to order. If they did, the numbers of the tested designs reflect that choice.
-- **How sure the labels are.** They come from different laboratory methods and were taken as given.
-- **Anything about a particular design.** The table describes groups of designs. Where your design falls inside or outside the ranges is a fact about the numbers, not a prediction of what a laboratory test would find.
+- The designs were made with other methods; no laboratory result exists for designs of RFD4-Proteina.
+- The collection covers 15 targets.
+- Binding was defined differently in each experiment (table above), and the labels were used as recorded.
+- Whether the groups used ESMFold2 or a similar predictor to choose designs for ordering has not been checked. If they did, the numbers of the tested designs reflect that choice.
+- The tables describe groups of designs and do not predict the outcome for a single design.
+- The collection and the analysis are preprints that have not been peer reviewed.
 
-The collection is a preprint and the analysis is ours; neither has been peer reviewed. The full account, with the code, the counts and the order in which things were done, is in the repository's logbook entry of 2026-12-09.
+The code, the per-design values and all summary tables are kept with the app's repository (`pipeline/benchmark/` and `results/2026-12-benchmark-reference/`).
 
-## How the results pages use it
+## Use in the results pages
 
-On the job page and the design page, next to the metrics of your designs, the app shows the medians and the 10th to 90th percentile of these groups: binders and non-binders of the 13 experiments, of the 7 experiments, and the shuffled sequences. Nothing is compared automatically: there is no limit, no mark and no ordering of your designs. The table lets you see whether the number of a design lies within the range of the binders, of the non-binders, of both or of neither. What follows from that is for you to decide, together with the other numbers ([[learn:metrics]]) and with the ways a design can fail ([[learn:failure-modes]]).
-
-> **For your target.** The reference numbers were obtained for other targets and other design methods. The more your design differs from those, the less a comparison tells. Several designs from your own job, set against each other, tell you something these tables cannot: how much your numbers vary between seeds for your own target.
+Next to the numbers of each design, the results pages show the medians and the 10th to 90th percentile of the binders and non-binders of the 13 experiments and of the 7 experiments, and of the shuffled sequences. No design is compared with them automatically: there is no limit, no mark and no ordering.

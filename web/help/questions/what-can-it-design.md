@@ -7,8 +7,8 @@ keywords: tasks; DNA; RNA; ligand; small molecule; enzyme; motif; antibody; nano
 refs: R1; R2
 status: draft
 ---
-One model handles many problems, each described by a different problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).
+One model handles many problems, each described by its own problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).
 
-In the released code it generates only the 20 standard amino acids. DNA, RNA and small molecules are context that you give, not something it outputs.
+In the released code it generates only the 20 standard amino acids. DNA, RNA and small molecules can be given as context and are not generated.
 
-This demo covers only one task: a protein binder for a protein target.
+The app covers one task: a protein binder for a protein target.

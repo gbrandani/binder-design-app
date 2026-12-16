@@ -20,40 +20,29 @@ async function load(app, section) { return (await app.backend.pages(section))[se
 // the title of a chapter or step named in a [[learn:id]] or [[tutorial:id]] link
 const titleLookup = (lists) => (i) => { const m = i.match(/^(learn|tutorial):(.+)$/); return m ? ((lists[m[1]] || []).find((x) => x.id === m[2]) || {}).title : null; };
 
-// The metrics: what the page showed before the chapters existed, unchanged except that the headings are one level lower (chapter "metrics" of Learn).
-// Returns the sections (for the contents list) and the elements.
-function metricsContent(app) {
-  const { dict, index } = app;
+// The metrics chapter: the text of the chapter file (how to read the numbers), then one card for every metric of the dictionary (server/metrics.json),
+// and, in the demo without a server, a note on where the numbers come from. Returns the sections (for the contents list) and the elements.
+function metricsContent(app, c, titleOf) {
+  const { dict } = app;
   const item = (m) => h("article", { class: "card metric", id: `metric-${m.id}` },
     h("h4", {}, metricLabel(m)),
     h("p", { class: "muted" }, `from ${SOURCE_NAME[m.source]}${m.range ? `; ${m.range[1] == null ? `values from ${m.range[0]}, no upper limit` : `range ${m.range[0]} to ${m.range[1]}`}` : ""}`),
     h("p", {}, h("strong", {}, "Says: "), m.says),
     ...(m.does_not_say ? [h("p", {}, h("strong", {}, "Does not say: "), m.does_not_say)] : []),
     ...(m.limits ? [h("p", {}, h("strong", {}, "Known limits: "), m.limits)] : []));
-  const isApp = app.backend.live;
-  const sections = [["how-to-read-the-numbers", "How to read the numbers"], [isApp ? "what-this-app-is-and-is-not" : "what-this-demo-is-and-is-not", isApp ? "What this app is, and is not" : "What this demo is, and is not"], ["the-metrics", "The metrics"]];
-  const head = (k) => h("h3", { id: `metrics--${sections[k][0]}` }, sections[k][1]);
+  const demo = !app.backend.live;
+  const sections = [...(c.body ? sectionsOf(c.body, c.id) : []), { id: "metrics--the-metrics", title: "The metrics" }, ...(demo ? [{ id: "metrics--about-this-demo", title: "About this demo" }] : [])];
   const node = h("div", {},
-    head(0),
-    h("ul", {},
-      h("li", {}, "Every value is a measurement or the output of a predictor. The app does not call a design good or bad, does not rank designs and does not remove any."),
-      h("li", {}, "No threshold is given. Each metric has ways of misleading, listed below; look at several together."),
-      h("li", {}, "Predictions are not experiments. The ESMFold2-Fast numbers were compared with laboratory results for 3,611 mini-binders designed and tested by other groups (386 bound, 3,225 did not). Within an experiment the binders usually have the better median (mean interface PAE: 12 of 13 experiments), but the ranges overlap widely, and these designs came from other design methods, not from RFD4-Proteina. The comparison is not shown on this page yet."),
-      h("li", {}, `The validator, ESMFold2-Fast, receives the sequences of the target and of the binder as one complex and predicts its structure and its own error estimates; it is not given the designed structure (no template, no alignments). Details: ${index.validator.name}, model ${index.validator.model}.`)),
-    head(1),
-    ...(isApp
-      ? [h("ul", {},
-          h("li", {}, `Real: the designs of the jobs you run come from the design model (RFD4-Proteina) running on ${app.hosted ? "the server of this app" : "this computer"}, and their predictions and numbers from ESMFold2-Fast through the Biohub API. The examples are real outputs of earlier runs on four targets (28 designs).`),
-          h("li", {}, "Not real: the target descriptions of the four examples are drafts."),
-          h("li", {}, "Not in this app yet: reference values for experimentally tested binders, a second validator (AlphaFold2 is kept as a backup and is not run), the assistant, limits on the size of a job, a button to stop a running job."))]
-      : [h("ul", {},
-          h("li", {}, "Real: the designs, the predictions and every number come from earlier runs on four targets (28 designs). The page code reads them from files."),
-          h("li", {}, "Not real: the New job page does not compute anything; the target descriptions are drafts."),
-          h("li", {}, "Not in the demo: uploading your own target, a queue, the assistant, reference values for experimentally tested binders, the second validator (AlphaFold2) kept as a backup."))]),
-    head(2),
-    h("div", { class: "cards" }, ...dict.list.map(item)));
-  return { sections: sections.map(([id, title]) => ({ id: `metrics--${id}`, title })), node };
+    ...(c.body ? renderMarkdown(c.body, titleOf, { shift: 1, idPrefix: `${c.id}--` }) : []),
+    h("h3", { id: "metrics--the-metrics" }, "The metrics"),
+    h("div", { class: "cards" }, ...dict.list.map(item)),
+    ...(demo ? [h("h3", { id: "metrics--about-this-demo" }, "About this demo"),
+      h("p", {}, "This copy runs without a server. Every design, prediction and number comes from earlier runs on four targets (28 designs) and is read from files; the New job page does not compute anything.")] : []));
+  return { sections, node };
 }
+
+// The list of references: the numbers are those of the citations in the chapters (written by server/tools/build_pages.py from web/learn/references.txt).
+const referencesContent = (refs) => h("ol", { class: "refs-list" }, ...refs.map((r) => h("li", { id: `references--ref-${r.n}` }, r.text, " ", h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, r.url))));
 
 // ---------------------------------------------------------------- Learn and Tutorial: every part on one page, the contents at the side
 function sectionsOf(body, chapterId) {
@@ -79,12 +68,14 @@ export function scrollDoc(id) {
 async function documentPage(app, section) {
   const D = DOCS[section];
   const [chapters, steps] = await Promise.all([load(app, "learn"), load(app, "tutorial")]);
+  const refs = ((await app.backend.pages("learn")).references) || [];
   const items = section === "learn" ? chapters : steps;
   const others = section === "learn" ? steps : chapters;
   const title = titleLookup({ learn: chapters, tutorial: steps });
   const otherTitle = (x) => (others.find((o) => o.id === x) || {}).title || x;
   const entries = items.map((c) => {
-    if (c.builtin === "metrics") { const m = metricsContent(app); return { c, sections: m.sections, node: m.node }; }
+    if (c.builtin === "metrics") { const m = metricsContent(app, c, title); return { c, sections: m.sections, node: m.node }; }
+    if (c.builtin === "references") return { c, sections: [], node: referencesContent(refs) };
     return { c, sections: c.body ? sectionsOf(c.body, c.id) : [], node: c.body ? h("div", {}, ...renderMarkdown(c.body, title, { shift: 1, idPrefix: `${c.id}--` })) : null };
   });
   const toc = h("nav", { class: "doc-toc", "aria-label": `Contents of the ${D.title} page` },

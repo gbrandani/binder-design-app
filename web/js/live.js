@@ -57,11 +57,13 @@ export async function liveJobsPage(app) {
       : h("p", {}, `No job has been run on ${app.hosted ? "this app" : "this computer"} yet. `, h("a", { href: "#/new" }, "Start one"), "."));
   }
   draw(jobs, server_time);
-  // While a job is waiting or running the list is read again every 4 s, until the page is left.
-  const timer = setInterval(async () => {
-    if (!root.isConnected) { clearInterval(timer); return; }
-    try { const r = await backend.jobs(); draw(r.jobs, r.server_time); } catch (e) { /* the next try may work; the page keeps what it shows */ }
-  }, 4000);
+  // While a job is waiting or running the list is read again every 4 s, until the page is left. With nothing waiting or running the page does not ask
+  // the service again (an open tab would otherwise keep a sleeping hosted Space awake); a new visit or a reload reads the list once more.
+  const tick = async () => {
+    if (!root.isConnected) return;
+    try { const r = await backend.jobs(); draw(r.jobs, r.server_time); if (r.jobs.some((j) => WORKING.includes(j.status))) setTimeout(tick, 4000); } catch (e) { setTimeout(tick, 4000); /* the next try may work; the page keeps what it shows */ }
+  };
+  if (jobs.some((j) => WORKING.includes(j.status))) setTimeout(tick, 4000);
   return root;
 }
 

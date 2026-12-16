@@ -158,6 +158,10 @@ article.metric h3 { margin-bottom: 2px; }
 .doc-chapter, .doc-chapter [id] { scroll-margin-top: 64px; }
 .doc-chapter .course-body { max-width: none; }
 .doc-chapter .cards { grid-template-columns: 1fr; }
+.cite { white-space: nowrap; }
+.cite a { text-decoration: none; }
+.refs-list { max-width: 78ch; }
+.refs-list li { margin: 0 0 8px; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .doc-page { display: block; } .doc-toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--grid); margin-bottom: 16px; } }
 
 /* ---- pages of the local service: job state, log, hotspot atoms */

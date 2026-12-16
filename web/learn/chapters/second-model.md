@@ -2,55 +2,36 @@
 id: second-model
 title: Why a second model checks the design
 order: 8
-summary: Why a design is checked by a model that did not make it, what ESMFold2 is, and why its agreement with the design is information and not proof.
+summary: Why a design is checked by a model that did not make it, what ESMFold2-Fast is and what its authors report about it, and why agreement with the design is information and not proof.
 status: draft
-refs: R2; R13
 tutorial: second-opinion
 ---
-The design model has produced a binder. How do you know whether it is any good? The model cannot tell you: it generated the structure, so it has no independent view of it. And no experiment exists yet for a design that is new.
+A design model has no independent view of the structure it generates, and for a new design no experiment exists. A prediction can nevertheless be judged by something that was not involved in making it. This is the principle of CASP, a community experiment held since 1994 in which groups predict protein structures that are not yet public, so that the predictions can be scored against the answer [[ref:moult1995]]. For a new design there is no solved structure to hold back, and the closest available substitute is a different model.
 
-Science has met this problem before. In 1994 John Moult and colleagues started CASP, a community experiment in which groups predict protein structures that are not yet public. Because nobody can have seen the answer, the predictions can be scored honestly. The principle is the one that matters here: a prediction is judged by something that was not involved in making it.
+## The check
 
-For a new design there is no solved structure to hold back. What can be done is the closest available thing: ask a different model.
+The second predictor receives only the **sequences** of the target and of the binder, with nothing from the design, and predicts the complex. If the prediction resembles the design, the design is consistent with what the second model knows. This procedure is called **refolding** or self-consistency. Agreement is information about consistency and is not evidence that the binder binds. A predictor can be wrong in both directions: it can miss a real complex, and it can accept a design that would not bind.
 
-## The check, in one sentence
+## ESMFold2-Fast
 
-Give a second structure predictor only the **sequences** of the target and the binder, with nothing from the design, and ask it to predict the complex. If it predicts something that looks like the design, the design is at least consistent with what a second model knows. This is called **refolding**, or self-consistency.
+The predictor of the app is ESMFold2-Fast of Biohub [[ref:candido2026]].
 
-## What ESMFold2 is
+- It builds on a protein language model, ESMC. The representations of all layers of that language model, kept frozen, are gathered into a pair representation. This is refined by 24 folding layers (48 in the full ESMFold2) and handed to a diffusion network that produces the atomic coordinates.
+- The Fast model is trained to fold from a single sequence, without an alignment of related sequences. The app gives it the sequences only: no alignment, no template and no starting pose.
+- For the benchmarks of the paper, the model was trained on PDB structures released before 2021-09-30, and the validation sets contain entries released between 2021-09-30 and 2023-01-13.
 
-The predictor of this app is **ESMFold2-Fast**, from the group that made the ESM models (Biohub). From the paper:
+The service returns a structure and the predictor's own estimates of its confidence. The app compares the predicted structure with the design ([[learn:metrics]]). The data sent to the service are the sequences of the target and of the binder, the model name and the settings; nothing else is sent.
 
-- It builds on a protein language model, ESMC. The representations of all layers of that language model (kept frozen) are gathered into a pair representation, which is refined by 24 folding layers (48 in the full ESMFold2) and then handed to a diffusion network that produces the atomic coordinates.
-- The Fast model is trained to fold from a single sequence, with no alignment of related sequences. That is how the app uses it. No template and no starting pose of the design are given.
-- For training and evaluation the authors used structures from the PDB with date cutoffs of 2021-09-30 and 2023-01-13. We read this as: the predictor learned from structures deposited up to the first date. A target that was in the PDB before then may have been among its training structures, and we have not checked this for the targets of the app.
+### Reported performance
 
-The service returns a structure and the predictor's own estimates of how sure it is. The app compares the prediction with the design (see [[learn:metrics]]).
+- On a benchmark of known complexes, ESMFold2-Fast reached a DockQ score [[ref:basu2016]] of at least 0.23, the usual limit for an acceptable prediction of a complex, for 50% of antibody–antigen complexes and 68% of protein–protein complexes. It therefore missed the correct complex in a third to a half of the cases.
+- For pairs of natural proteins, its ipTM score, a confidence measure for the interface, separated pairs known to interact from random pairs with an AUROC of 0.828, where 0.5 corresponds to chance and 1 to perfect separation. These were natural proteins and not designed binders.
+- In the design experiments of the paper, about 15,000 and 67,000 minibinder candidates per target (for two levels of computation) were scored by ESMFold2 replicas and ranked by their average ipTM. Eighty-four designs per target were tested in the laboratory, with hit rates of 36% to 88% for minibinders at the higher level. These are the authors' results, reported in a preprint that has not been peer reviewed, with an ensemble of up to 19 models used for the ranking. The app makes a single call per design and ranks nothing, so these hit rates do not describe designs made with the app.
 
-## What the authors report about it
+## The backup check: AlphaFold 2 with the target as a template
 
-- On a benchmark of known complexes, ESMFold2-Fast got the right complex (a DockQ score of at least 0.23, a standard measure of how close a predicted complex is to the real one) for 50% of antibody–antigen complexes and 68% of protein–protein complexes. So on real complexes it missed the right answer in a third to a half of the cases. A predictor can fail to recover a complex that exists.
-- For pairs of natural proteins, its ipTM score (a confidence for the interface) separated pairs known to interact from random pairs with an AUROC of 0.828, where 0.5 is no better than chance and 1 is perfect. These were natural proteins, not designed binders.
-- In the paper's design experiments, candidates were generated in large numbers (about 15,000 and 67,000 minibinder candidates per target for the two compute levels), scored by ESMFold2 replicas and ranked by their average ipTM. Eighty-four designs per target were tested in the laboratory, with hit rates of 36% to 88% for minibinders at the higher compute level. These are the authors' own results, from a preprint that has not been peer reviewed, with an ensemble of up to 19 models used for the ranking. This app makes a single call per design and ranks nothing. The figures say nothing about the hit rate of designs made with this app.
+The app keeps a second check as a backup. It is AlphaFold 2 [[ref:jumper2021]] run as in the published method of the Baker laboratory [[ref:bennett2023]]: the target is given as a template and the design as a starting pose. The two checks therefore receive different information and are not directly comparable. On 24 pilot designs, ESMFold2-Fast and AlphaFold 2 agreed only partly; the rank correlation between them was 0.60 for the interface error, 0.55 for ipTM and 0.32 for the binder confidence.
 
-> **Principle.** Agreement between the design and a second model is information about consistency. It is not evidence that the binder binds. Predictors can be wrong in both directions: they can miss a real complex and they can accept a design that would not bind.
+## Output
 
-## What we saw with the two predictors on designs
-
-Without any laboratory result, we can still look at how the numbers behave. These are our measurements on a small set of designs, and they describe our pipeline, not predictors in general:
-
-- On 24 pilot designs, ESMFold2-Fast and AlphaFold 2 agreed only partly. The rank correlation between them was 0.60 for the interface error, 0.55 for ipTM and 0.32 for the binder confidence.
-- For the CD45 target, all 8 designs got a binder confidence (pLDDT) of 0.80 to 0.87 in the ESMFold2-Fast prediction, so the binder folded as designed, while the predicted binder was 17 to 51 Å away from where it was designed. One number looked good while another showed the complex was not recovered.
-- For one PD-L1 design, ESMFold2-Fast placed the binder on the target within 1.4 Å of the design, and AlphaFold 2 moved it 41 Å away. Both predicted the binder fold as designed. We did not examine the difference further.
-
-## What leaves your computer
-
-ESMFold2 runs as a web service of Biohub. When it is called, the sequences of the target and of the binder, the model name and the settings are sent to the service. Nothing else is. See [[data-sent]].
-
-## The backup: AlphaFold 2 with the target as a template
-
-The app keeps a second check as a backup: AlphaFold 2, run as in the Baker lab's published method (Bennett and colleagues, 2023). It is given the target as a template and the design as a starting pose. That makes it an easier test for the binder than ESMFold2, which is given nothing; this is our reading, and we have not tested it separately.
-
-> **For your target.** Every design in the results has two sides: the structure that was designed and the structure that the second model predicted from the sequences alone. The numbers compare them. A design that the second model does not recover is not shown as failed, and one that it recovers is not shown as good: you see the numbers and nothing is hidden or ranked for you (see [[no-ranking]]).
-
-The Tutorial step for this chapter is [[tutorial:second-opinion]]. The next chapter, [[learn:reference-data]], asks whether the numbers of this second model can be trusted, using designs that other groups tested. The short answers are in [[why-second-predictor]], [[design-vs-prediction]] and [[score-is-not-proof]]. The next chapter, [[learn:failure-modes]], looks at the ways a design goes wrong and how the numbers show them.
+Every design is shown with two structures: the one that was designed and the one that the second model predicted from the sequences alone. The numbers compare them. A design that the second model does not recover is not marked as failed, and a design that it recovers is not marked as good.

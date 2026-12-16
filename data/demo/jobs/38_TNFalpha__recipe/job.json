@@ -109,6 +109,6 @@
    "binder_length": "not recorded"
   }
  ],
- "rationale": null,
+ "rationale": "The hotspots are residue 102 (Pro) of chain B and residue 62 (His) of chain D of the target as given to the model, which are residue 113 of chain A and residue 73 of chain C of PDB entry 1TNF. The AlphaProteo benchmark (Zambaldi et al., 2024) placed them in a polar region between two subunits of the trimer, where the native TNF receptor binds, and the Proteina-Complexa benchmark (Didi et al., 2026) took them over. AlphaProteo chose TNF-alpha as a very difficult target and failed to obtain hits in the laboratory.",
  "demo_note": "Pre-computed: real outputs of earlier runs (2026-12-08). Nothing is computed in the demo."
 }

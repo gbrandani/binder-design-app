@@ -76,7 +76,8 @@ export function recipeCard(job, { open = true } = {}) {
       ...row("Design model", job.versions.design_model + "; checkpoint " + job.versions.checkpoint_revision.slice(0, 12)),
       ...row("Settings", `${job.settings.sampling_steps} sampling steps, ${job.settings.precision}, ${job.settings.recycling}, batch size ${job.settings.batch_size}`),
       ...row("Validator", job.versions.validator),
-      ...row("Input file checksum", h("code", {}, i.input_file_sha256.slice(0, 16) + "…"))),
+      ...row("Input file checksum", h("code", {}, i.input_file_sha256.slice(0, 16) + "…")),
+      ...(job.rationale ? row("Rationale", job.rationale) : [])),
     h("p", { class: "muted" }, job.demo_note));
 }
 

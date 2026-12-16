@@ -8,11 +8,6 @@ refs: R1; R2
 status: draft
 see: internal-coordinates, hotspots
 ---
-You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.
+The documented default for a protein target is the backbone atoms (N, CA, C, O) of every residue together with the full sequence of the target; the model designs the side chains. The app always gives the target this way, as one group in internal coordinates. The other combinations (all atoms, absolute coordinates) are not offered.
 
-Two choices are independent: which atoms are given (backbone only, or all atoms) and how they are given (absolute positions, or as a rigid shape: internal coordinates). The preprint compared the four combinations over 24 benchmark targets (SI S8.4.1):
-
-- Binders that resemble the target itself: 2.3% (internal, backbone only) and 1.6% (internal, all atoms), against 9.4% and 11.1% with absolute coordinates.
-- The preprint's clustered pass rate was 11.77% (internal, backbone only) and 12.15% (internal, all atoms), against 10.63% and 9.58% with absolute coordinates (we read "respectively" as the same order as above). No intervals are given, so whether those differences mean anything is not checked.
-
-The authors recommend backbone atoms as internal coordinates. They do not explain why internal coordinates reduce target-like binders.
+Two choices are independent: which atoms are given (backbone only or all atoms) and how they are given (absolute positions, or the shape of a rigid group: internal coordinates). The preprint compared the four combinations on 24 benchmark targets (SI S8.4.1). The authors recommend backbone atoms as internal coordinates: binders that resemble the target itself were fewer (2.3% and 1.6% with internal coordinates, against 9.4% and 11.1% with absolute coordinates). The table and the criteria are in [[learn:describing-structures]].

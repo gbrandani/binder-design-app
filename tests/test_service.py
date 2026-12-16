@@ -102,6 +102,7 @@ class ServiceTests(unittest.TestCase):
             (dict(seed=["x"]), "whole numbers"),
             (dict(seed=["5", "5"]), "different"),
             (dict(seed=[]), "at least one seed"),
+            (dict(seed=[str(k) for k in range(101, 122)]), "at most 20 designs per job; this request asks for 21"),
             (dict(hotspot=["A:11:ZZ"]), "no atom named ZZ"),
             (dict(hotspot=["A:99:CA"]), "not in the selected"),
         ]

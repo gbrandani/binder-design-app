@@ -4018,13 +4018,13 @@ ATOM C CD2 . LEU D 4 146 ? 146 LEU D CD2 -1.126  0.364   19.67   1 3996
 #
 _bdapp_file.format_version   1
 _bdapp_file.description      'A protein binder designed with RFD4-Proteina (design model) and checked with ESMFold2-Fast. The atoms are the designed complex: chain A is the binder, the other chains are the target. The _bdapp_ categories hold the record of how it was made.'
-_bdapp_file.written          2026-12-11T14:39:43+09:00
+_bdapp_file.written          2026-12-16T12:21:15+09:00
 #
 _bdapp_job.job_id            38_TNFalpha__recipe
 _bdapp_job.design_id         seed102
 _bdapp_job.seed              102
 _bdapp_job.title             'TNF-alpha (tumour necrosis factor alpha): Target given as backbone, internal coordinates (the documented default)'
-_bdapp_job.rationale         ?
+_bdapp_job.rationale         'The hotspots are residue 102 (Pro) of chain B and residue 62 (His) of chain D of the target as given to the model, which are residue 113 of chain A and residue 73 of chain C of PDB entry 1TNF. The AlphaProteo benchmark (Zambaldi et al., 2024) placed them in a polar region between two subunits of the trimer, where the native TNF receptor binds, and the Proteina-Complexa benchmark (Didi et al., 2026) took them over. AlphaProteo chose TNF-alpha as a very difficult target and failed to obtain hits in the laboratory.'
 _bdapp_job.created           ?
 _bdapp_job.rerun_of          ?
 _bdapp_job.based_on          ?

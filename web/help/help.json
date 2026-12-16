@@ -2,29 +2,29 @@
  "format_version": 1,
  "built_from": {
   "questions": {
-   "batch-lengths.md": "ae053afce570b0578428a1a625eec577d8ed22120ce597d2c5855d00aa17050d",
-   "binder-length.md": "fe392b7e900d9ed600fbf9cfe81f5b373ce0c158a1c5c721cdfc4d8d69c46094",
-   "colours-3d.md": "7a86d64e266696c5cdf1951a274c02ed190d5fb52832c9122bf4ec0fdc6088ee",
-   "data-sent.md": "89dfa23e198c18433323d0d7eb886b1c17f79deb20b6e7f20ed1d3db921cb855",
+   "batch-lengths.md": "65dbf7cfd9b4fda7efb69aacafc44f076e5c111cbbacc3aab2bb495ad5a189bb",
+   "binder-length.md": "2649e3b91c355fb26ec17dff031ed792c253b9bda62ef3554b2bfa03085211c6",
+   "colours-3d.md": "24614ba51fb795331e4c009406004871a49806ede0f97310fbc1e3153d3c0fa7",
+   "data-sent.md": "87c865a6dcf0ffcfb93190b998868673913e6439c806916704bb83e8dd5dcbdc",
    "design-file.md": "07d8f5f4c40ba40e2f212a9ea0c105585be3a701a75d627c2e1231ad1f549d49",
-   "design-vs-prediction.md": "8f5491e5ac224d88e667a35766a09fea9259bcaf173dec51677aa76782a4cf00",
-   "failed-calls.md": "e8373e2ca57a7ae38f062e663e402727c43b404681b8088692f62442702ca76d",
-   "hotspot-atoms.md": "007c49379fa96280999a8aa505063e6496eb515576def0b38963e872fb03819f",
-   "hotspots.md": "e8f4b398a1990d3bf80279beedfde5111878222299e7d4c87b88f72ded027cd6",
-   "how-it-works.md": "41ef4aebad18908eb1d4706aca2fc0d3f432f158777fda69c98f1ffad68b0248",
-   "internal-coordinates.md": "c24eb407262d62e18b82e21f193bb2c31db2e97f10f0c75f7dc9426927d0c2d0",
-   "needs-proteinmpnn.md": "052f9c5ce2db056e11c2a3f9bf92a03214290ac976ee8bdfc3d7d04afc030dab",
-   "no-ranking.md": "781aac1b3e21505587d2c752c77fe6a62d74f931eda6e30e830b54f96a13bb4f",
-   "residue-numbering.md": "4238f38223483114b4acd279a1e3da964de283b27f029413aa121b7b22a99b32",
-   "score-is-not-proof.md": "00e44ee971eaca9b03a3c5c0d3b501c2e917fb2daf79eb0c1fc70f23aeb3c634",
+   "design-vs-prediction.md": "9cc0974aa46aba2a9aed9bb2682e89efcea743e19a55eb29ea234be17a3462a6",
+   "failed-calls.md": "0b6cdcdc5712086dfa10cf06c7f1093189a8f521f7cb0056465d0f41c5069cf8",
+   "hotspot-atoms.md": "f411fee3c3c5d2a02f3f8562160242ee98a4633f944bb98bb749e45a9d8180d5",
+   "hotspots.md": "eab52a8d65a823b9b295f2c14685f1dd4f4d4f31c35757cd8d4ad20e43fa83ca",
+   "how-it-works.md": "90fbb5879c62b8a90b71ae209bc86b0521608398c50941fbd4db7111ddbec79b",
+   "internal-coordinates.md": "a33578fd367ed860a1c94fe3f48905e3cf0c86fb8be8b855f069ab994621774b",
+   "needs-proteinmpnn.md": "d8f1ea9b244d26be4103149afe18a926b7e0b96d71360769898fdb2fe658fa9b",
+   "no-ranking.md": "b18d5c5531517af0dcea93d11f98dd5a3bf25208ff7a07a16208c0ac10e5509e",
+   "residue-numbering.md": "fa8326aececc6c30eaf010b718530c7f3c713dc2ae5d1162e3d19c5807e6f4a3",
+   "score-is-not-proof.md": "08201f8e2ded4996a14c7071e1ba1e6357a052c9067fb0553eebcf73719234b3",
    "shortlist.md": "fd280272b07b7c0ea491824ff518f76cda5fbd683852e25e56eb891481fdfba1",
    "sign-in.md": "ef180edaec388ea41ab0c46699d8ec396da11b1db3d2a3a69075d0d95d5e9bfd",
-   "target-atoms-given.md": "2603fd0e6349f59f71e11258716acfc4ab58b500b36a113000d8350196a9f93c",
-   "what-can-it-design.md": "71bf4991fb79034f9540294ba45c944e3dd63fdb1dcbebe2e73ef8fcd1624427",
-   "why-second-predictor.md": "5c13f5ccb17de0f5589a243cc8d1dc7f6b5b0da0f2cd9f3d0bfd8784b8a9047e"
+   "target-atoms-given.md": "e7987a05263b5567509b5ebc4fd23d13fc8b2a02aa28452db7dbf7278eb146f2",
+   "what-can-it-design.md": "f2894b828336be7d5f427c781a0972609f55320cbf45916520e166b5c36cf2a1",
+   "why-second-predictor.md": "64c0b82e88655c7fa0b8580722a45eab5603f39c794802aa36336023666365bf"
   },
-  "server/metrics.json": "a497809e3f19ff32b75a303163f0c2f7c878154871f0ea0c577c340e80cc550c",
-  "docs/references.md": "e78fb6aa7c364533cd1a92cf3ea3bb3191bff6eb8559b67c9e3668389df702b0"
+  "server/metrics.json": "8450b1092ac12fdac2f98d8f16392ccfa78357841d4bf5bf3bb2b5aa5123999a",
+  "docs/references.md": "69dd3594a3150513e16e5bf8f18931b7f7e5bbcd587f784e73c36c9a265a68d8"
  },
  "notes": [
   {
@@ -65,8 +65,8 @@
    "see": [
     "binder-length"
    ],
-   "short": "According to the code, no: each design draws its own length. This has been read in the code but not run by us; our pilot used batches of one design.",
-   "body": "According to the code, no: each design draws its own length. This has been read in the code but not run by us; our pilot used batches of one design.\n\n- Shorter designs in a batch are padded with empty positions, and the padding is hidden from the model, so the code does not require equal lengths.\n- A test with two designs in one batch would settle it. It is on our list of open points."
+   "short": "Each design draws its own length. The app makes one design per call (batch size 1), so every design has its own draw.",
+   "body": "Each design draws its own length. The app makes one design per call (batch size 1), so every design has its own draw.\n\nIn a batch of several designs the code pads the shorter ones with empty positions and hides the padding from the model, so equal lengths are not required. The app does not run batches.\n\nSee [[binder-length]]."
   },
   {
    "id": "binder-length",
@@ -115,8 +115,8 @@
     "batch-lengths",
     "failed-calls"
    ],
-   "short": "Not the model. The program draws one whole number at random from the range you give (both ends included) before the model starts, and the model then designs exactly that many residues. There is no end-of-sequence token, as there is in a protein language model.",
-   "body": "Not the model. The program draws one whole number at random from the range you give (both ends included) before the model starts, and the model then designs exactly that many residues. There is no end-of-sequence token, as there is in a protein language model.\n\n- The model is never told the range; it receives a problem with a fixed number of residues. (From the code, read 2026-12-08.)\n- The same seed and the same range give the same length, whatever the target. Measured on our pilot: the same seed gave the same length in all 14 pairs of runs that could be compared, and in the two cases that could be compared PD-L1 and TNF-alpha, both with 50 to 120, gave the same length for the same seed.\n- A fixed length is a range with equal ends, for example `80-80` (code documentation).\n- The model does not check whether the length suits the target. You see that only afterwards, in the metrics; every design in the table shows its binder length.\n- For one benchmark target (PD-L1) the preprint reports that binders resembling the target itself became more frequent as the binder got longer (up to 80% in the 110 to 120 bin). That is a result for that target, not a rule for others.\n- On our 8 GB GPU the length is limited together with the size of the target: target residues plus binder residues, about 530 in total (measured)."
+   "short": "The program, not the model. One whole number is drawn at random from the range before the model starts (both ends included), and the model designs exactly that many residues. There is no end-of-sequence token, as there is in a protein language model.",
+   "body": "The program, not the model. One whole number is drawn at random from the range before the model starts (both ends included), and the model designs exactly that many residues. There is no end-of-sequence token, as there is in a protein language model.\n\n- The model is not told the range; it receives a problem with a fixed number of residues.\n- The same seed and the same range give the same length.\n- A fixed length is a range with equal ends, for example `80-80`.\n- The model does not check whether the length suits the target. This shows afterwards in the numbers, and every design shows its binder length.\n- On a graphics card of 8 GB, target and binder together can have about 530 residues (32-bit numbers, one design at a time).\n\nSee [[learn:lengths]]."
   },
   {
    "id": "colours-3d",
@@ -148,7 +148,7 @@
     "design-vs-prediction"
    ],
    "short": "Grey is the target; orange is the designed binder; blue marks the hotspot residues; aqua is the binder as predicted by ESMFold2-Fast; dark grey marks the contact residues of the design.",
-   "body": "Grey is the target; orange is the designed binder; blue marks the hotspot residues; aqua is the binder as predicted by ESMFold2-Fast; dark grey marks the contact residues of the design.\n\n- The legend under the picture lists only what is switched on.\n- Contact residues are residues with a heavy atom within 4.5 Å of the other chain. The page computes them in your browser from the design file.\n- With \"colour the predicted binder by pLDDT\" the predicted binder runs from light (0.5) to dark blue (1.0).\n- Colours are not verdicts. Orange and aqua have a low contrast against the white background (below 3 to 1, measured with a palette checker), so the numbers are always given in the table as well."
+   "body": "Grey is the target; orange is the designed binder; blue marks the hotspot residues; aqua is the binder as predicted by ESMFold2-Fast; dark grey marks the contact residues of the design.\n\n- The legend under the picture lists only what is switched on.\n- Contact residues are residues with a heavy atom within 4.5 Å of the other chain. The browser computes them from the design file.\n- With \"colour the predicted binder by pLDDT\" the predicted binder runs from light (0.5) to dark blue (1.0).\n- Colours carry no verdict. Every value is also given as a number in the table."
   },
   {
    "id": "data-sent",
@@ -185,7 +185,7 @@
     "design-file"
    ],
    "short": "It depends on which version you use. The banner at the top says which one it is.",
-   "body": "It depends on which version you use. The banner at the top says which one it is.\n\n- **The demo pages** (Learn, Tutorial, Examples, Help, and the demo jobs): the page reads pre-computed files from its own server. What you type and tick stays in your browser; the shortlist is kept in your browser only.\n- **The local app** (on the computer of the person who runs it): the structure file you give goes to the service on the same computer and stays there. The sequences of the target and of each designed binder go to the Biohub web service (ESMFold2) for the check. Nothing else leaves the computer.\n- **The hosted version** (a Hugging Face Space): the structure file you give and the designs are kept on the disk of the server, which Hugging Face erases when the Space restarts or is rebuilt. The sequences go to Biohub as above. The sign-in gives the app your Hugging Face user name, name and e-mail address (see the sign-in note). Which traffic Hugging Face itself keeps for a Space we have not checked.\n\nIn both app versions the design file you download contains your name and e-mail address (the person signed in, or none for the local app unless set) and a copy of your target file, so look at it before you send it on."
+   "body": "It depends on which version you use. The banner at the top says which one it is.\n\n- **The demo pages** (Learn, Tutorial, Examples, Help, and the demo jobs): the page reads pre-computed files from its own server. What you type and tick stays in your browser; the shortlist is kept in your browser only.\n- **The local app** (on the computer of the person who runs it): the structure file you give goes to the service on the same computer and stays there. The sequences of the target and of each designed binder go to the Biohub web service (ESMFold2) for the check. Nothing else leaves the computer.\n- **The hosted version** (a Hugging Face Space): the structure file you give and the designs are kept on the disk of the server, which Hugging Face erases when the Space restarts or is rebuilt. The sequences go to Biohub as above. The sign-in gives the app your Hugging Face user name, name and e-mail address (see the sign-in note). What Hugging Face itself records for a Space has not been checked.\n\nIn both app versions the design file you download contains your name and e-mail address (the person signed in, or none for the local app unless set) and a copy of your target file, so look at it before you send it on."
   },
   {
    "id": "design-file",
@@ -253,7 +253,7 @@
     "why-second-predictor"
    ],
    "short": "The designed structure is what RFD4-Proteina produced. The predicted structure is what ESMFold2-Fast produces when it is given only the sequences of the design. The page shows both, and several metrics measure how far apart they are.",
-   "body": "The designed structure is what RFD4-Proteina produced. The predicted structure is what ESMFold2-Fast produces when it is given only the sequences of the design. The page shows both, and several metrics measure how far apart they are.\n\n- To draw them in one picture the page lays the predicted target over the designed target (superposition on the C-alpha atoms) and shows the predicted binder in that frame.\n- Placement RMSD is the binder's C-alpha distance between the two after that superposition: is the binder where it was designed? Fold RMSD compares the binder alone.\n- Checked: the page recomputes these distances itself, and they match the stored values to within 0.0005 Å for all 28 designs of the demo."
+   "body": "The designed structure is what RFD4-Proteina produced. The predicted structure is what ESMFold2-Fast produces when it is given only the sequences of the design. The page shows both, and several metrics measure how far apart they are.\n\n- To draw them together, the page lays the predicted target over the designed target (superposition on the C-alpha atoms) and shows the predicted binder in that frame.\n- Placement RMSD is the C-alpha distance of the binder between the two after that superposition. Fold RMSD compares the binder alone.\n- The page recomputes these distances from the files; they match the stored values to within 0.0005 Å for all 28 designs of the demo."
   },
   {
    "id": "failed-calls",
@@ -281,8 +281,8 @@
    "see": [
     "binder-length"
    ],
-   "short": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.",
-   "body": "In the demo, 2 of the 4 calls for the TNF-alpha target (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card used (7.57 GiB of memory) was too small for that target, a trimer of 438 residues, with the binder length drawn. No design was written. The job page lists both calls with their reason; nothing is hidden.\n\n- Measured: a batch of one design fits up to about 530 residues in total (target plus binder) on this card.\n- The binder length of the two failed calls was not recorded (no file was written). From the pattern that the same seed gives the same length we infer 113 (seed 101) and 104 (seed 104); this is our reading, not a measurement."
+   "short": "A call gives no design when the design model stops before it has written one. The job lists every such call with its reason; nothing is hidden. In the demo, 2 of the 4 calls for TNF-alpha (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card (7.57 GiB of memory) was too small for a target of 438 residues together with the binder.",
+   "body": "A call gives no design when the design model stops before it has written one. The job lists every such call with its reason; nothing is hidden. In the demo, 2 of the 4 calls for TNF-alpha (seeds 101 and 104) stopped with a CUDA out-of-memory error: the graphics card (7.57 GiB of memory) was too small for a target of 438 residues together with the binder.\n\n- Other reasons the app reports: the run was stopped by the safety guard, a system library is missing, or the design model stopped with an error (the last line of its error message is given).\n- One design at a time fits up to about 530 residues in total (target plus binder) on that card.\n- The binder length of a failed call is not recorded, because no file was written."
   },
   {
    "id": "hotspot-atoms",
@@ -320,8 +320,8 @@
     "hotspots",
     "target-atoms-given"
    ],
-   "short": "You type residues; the app turns each one into atoms by a rule you can see and change. The default flags the exposed atoms, at most 3 per residue, the ones with the largest exposed surface first. Other rules are in a menu (all exposed atoms, side-chain atoms only, 3 at random from a seed), and you can tick or untick any atom yourself. The page lists every atom with its exposed surface; the recipe card lists the atoms flagged. (This needs the local service; the demo computes nothing.)",
-   "body": "You type residues; the app turns each one into atoms by a rule you can see and change. The default flags the exposed atoms, at most 3 per residue, the ones with the largest exposed surface first. Other rules are in a menu (all exposed atoms, side-chain atoms only, 3 at random from a seed), and you can tick or untick any atom yourself. The page lists every atom with its exposed surface; the recipe card lists the atoms flagged. (This needs the local service; the demo computes nothing.)\n\n- **Exposed** means an atom surface area of at least 1.0 Å² (probe 1.4 Å), the threshold the model authors use in their own hotspot sampler.\n- **Why at most 3:** the documentation warns that flagging every exposed atom, instead of a sparse patch, moves the input away from the training. The limit of 3 is our choice, not the authors'.\n- **Why the largest surface first:** it gives the same atoms every time. On the authors' own flagged atoms (70 residues of their 24 benchmark inputs) the largest-surface atoms matched 60% of the time and random ones 48%; on the PD-L1 complex 8 of 9 picked atoms touched the peptide, against 6.8 of 9 for random picks. These are measurements of resemblance, not of better designs.\n- **Not tested yet:** how much the rule changes the designs; a test with PD-L1 is planned."
+   "short": "Each typed residue becomes atoms by a rule that can be seen and changed. The default flags the exposed atoms, at most 3 per residue, the ones with the largest exposed surface first. Other rules are in a menu (all exposed atoms, side-chain atoms only, 3 at random from a seed), and any atom can be ticked or unticked. The page lists every atom with its exposed surface, and the recipe card lists the atoms flagged.",
+   "body": "Each typed residue becomes atoms by a rule that can be seen and changed. The default flags the exposed atoms, at most 3 per residue, the ones with the largest exposed surface first. Other rules are in a menu (all exposed atoms, side-chain atoms only, 3 at random from a seed), and any atom can be ticked or unticked. The page lists every atom with its exposed surface, and the recipe card lists the atoms flagged.\n\n- The demo computes nothing; the rule is applied when the app runs as a service.\n- **Exposed:** a solvent-accessible surface area of at least 1.0 Å² (probe 1.4 Å), the threshold of the authors' own hotspot sampler.\n- **At most 3:** the documentation of the model warns that flagging every exposed atom, instead of a sparse patch, moves the input away from the training. The limit of 3 was chosen for the app and is not taken from the authors.\n- **Largest surface first:** it gives the same atoms every time. The default was chosen by resemblance to the flags of the authors' benchmark inputs and to the contacts of one complex (PD-L1 with its peptide), not by the quality of the designs. The effect of the rule on the designs has not been tested.\n\nSee [[learn:hotspots-in-training]]."
   },
   {
    "id": "hotspots",
@@ -360,8 +360,8 @@
     "hotspot-atoms",
     "metric-hotspot_atoms_within_4p5_designed"
    ],
-   "short": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.",
-   "body": "A hotspot is a target atom that you ask the binder to touch. We cannot tell you how many to choose: the model was trained with hotspots drawn in a particular way, and we do not yet know what it does with hotspots outside that.\n\n- In training, a hotspot is a target atom within 4.5 Å of any binder atom, and only a subset of those atoms is given to the model (preprint SI S2.1.1). The documentation adds that the number given was drawn from a geometric distribution (p = 0.2), capped at 10% of the eligible atoms, with no hotspot in 5% of the examples. In the code we found that the number can be drawn from a geometric or from a uniform distribution, uniform being the default, and the training settings are not in the code we use: those figures are the documentation's statement and are not checked.\n- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given. The authors' own benchmark inputs do this: of the 204 flagged atoms we counted in them, 192 (94%) are side-chain atoms.\n- The documentation does not say which atoms of a chosen residue to flag: see the note on how the app picks them.\n- A hotspot far from any possible interface, or very many hotspots, is outside the training. What the model does then is not known; it is the subject of a study that is planned and not yet run.\n- After the design, the page shows how many hotspot atoms the designed binder actually comes within 4.5 Å of."
+   "short": "A hotspot is a target atom that the binder is asked to touch. How many to give is not prescribed: the paper does not say how many hotspots were shown per training example, and the documentation says only that the number was small, varied, and was zero for some examples.",
+   "body": "A hotspot is a target atom that the binder is asked to touch. How many to give is not prescribed: the paper does not say how many hotspots were shown per training example, and the documentation says only that the number was small, varied, and was zero for some examples.\n\n- In training a hotspot is a target atom within 4.5 Å of any binder atom, and a sampled subset of such atoms is shown to the model (preprint SI S2.1.1).\n- A hotspot is a flag on an atom, not a coordinate: it can sit on a side-chain atom whose coordinates are not given. Of the 204 atoms flagged in the authors' 24 backbone-only benchmark inputs, 192 (94%) are side-chain atoms.\n- A hotspot far from any possible interface, or very many hotspots, differ from what the model practised. The effect has not been measured.\n- After a design, the page shows how many hotspot atoms the binder comes within 4.5 Å of.\n\nSee [[learn:hotspots-in-training]]; for the atoms of a residue see [[hotspot-atoms]]."
   },
   {
    "id": "how-it-works",
@@ -397,8 +397,8 @@
    "see": [
     "needs-proteinmpnn"
    ],
-   "short": "It is a generative flow-matching model (a relative of diffusion models). From a problem sheet saying what is given and what is to be designed, it starts from random noise and removes the noise in about 60 steps until a structure and its sequence appear together.",
-   "body": "It is a generative flow-matching model (a relative of diffusion models). From a problem sheet saying what is given and what is to be designed, it starts from random noise and removes the noise in about 60 steps until a structure and its sequence appear together.\n\n- It does not work on atoms directly. A separately trained autoencoder, frozen while the main model is trained, describes every building block by one anchor point (the alpha carbon for an amino acid) and a vector of 32 numbers, the latent. A decoder turns anchors and latents back into all atoms and the residue identity.\n- In each step the network re-reads its own state several times (recycling).\n- The preprint (Baker lab and NVIDIA, bioRxiv, posted 2026-11-15) is not peer reviewed."
+   "short": "RFD4-Proteina is a flow-matching model, a relative of diffusion models. From a description of what is given and what is to be designed, it starts from random noise and removes the noise in 60 steps until a structure and its sequence appear together.",
+   "body": "RFD4-Proteina is a flow-matching model, a relative of diffusion models. From a description of what is given and what is to be designed, it starts from random noise and removes the noise in 60 steps until a structure and its sequence appear together.\n\n- It does not work on atoms directly. An autoencoder, trained first and then kept frozen, describes every building block by one anchor point (the alpha carbon for an amino acid) and a vector of 32 numbers, the latent. A decoder turns anchors and latents back into all atoms and the identity of each residue.\n- In each step the network reads its own result several times (recycling); the app uses 180 passes in all.\n- The model is described in a preprint that has not been peer reviewed.\n\nThe chapters [[learn:opening-the-box]] and [[learn:generation]] describe the training and the generation."
   },
   {
    "id": "internal-coordinates",
@@ -437,8 +437,8 @@
    "see": [
     "target-atoms-given"
    ],
-   "short": "No, you never type them. You mark a group of target atoms; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.",
-   "body": "No, you never type them. You mark a group of target atoms; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.\n\nAn analogy (ours, only an aid): absolute coordinates are a molecular model glued to a board at a fixed place, with the binder built around it; internal coordinates are the same model handed over in your hand, to be placed wherever the design needs it.\n\n- The whole group is turned once, as one rigid body, so nothing inside the group is scrambled.\n- Measured 2026-12-08 on the PD-L1 input: all pairwise distances inside the group were unchanged (largest change 0.0000064 Å), the group was centred on the origin, and the rotation was different in every run.\n- In the output the target backbone is close to the input but not identical: 0.16 to 0.23 Å after superposition (0.36 to 0.42 Å for the 438-residue trimer). Its position in the output frame is arbitrary.\n- Not checked: whether each design from one input gets its own random rotation."
+   "short": "No, internal coordinates are never typed. The target atoms of the chosen residues form a group; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.",
+   "body": "No, internal coordinates are never typed. The target atoms of the chosen residues form a group; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.\n\n- The whole group is rotated once, as one rigid body, so nothing inside it changes. The app puts all chains of the target into one group.\n- In the output the target backbone is close to the input but not identical: 0.16 to 0.23 Å after superposition (0.36 to 0.42 Å for a trimer of 438 residues). Its position and orientation in the output frame are arbitrary.\n\nSee [[learn:describing-structures]]."
   },
   {
    "id": "needs-proteinmpnn",
@@ -465,8 +465,8 @@
    ],
    "status": "draft",
    "see": [],
-   "short": "No. RFD4-Proteina designs the structure and the sequence together, so no separate sequence-design program is needed. The designed sequence is inside the output file of each design (`<id>_generated.cif`, in the designed chain).",
-   "body": "No. RFD4-Proteina designs the structure and the sequence together, so no separate sequence-design program is needed. The designed sequence is inside the output file of each design (`<id>_generated.cif`, in the designed chain)."
+   "short": "No. RFD4-Proteina designs the structure and the sequence together, so no separate sequence-design program is needed. The sequence of each design is shown on the page of the design and is in its downloads (`design.cif`, `sequences.fasta`).",
+   "body": "No. RFD4-Proteina designs the structure and the sequence together, so no separate sequence-design program is needed. The sequence of each design is shown on the page of the design and is in its downloads (`design.cif`, `sequences.fasta`)."
   },
   {
    "id": "no-ranking",
@@ -496,8 +496,8 @@
    "see": [
     "score-is-not-proof"
    ],
-   "short": "By decision of the people who built it: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing. The choice is yours.",
-   "body": "By decision of the people who built it: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing. The choice is yours.\n\n- You can sort the table by any column. That is your choice, not an advice.\n- Every metric lists what it does not say. Look at several together.\n- All designs of a job are shown, including those for which the check disagrees with the design."
+   "short": "By design: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing.",
+   "body": "By design: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing.\n\n- The table can be sorted by any column; that is a choice of the reader and not advice.\n- Every metric states what it does not say, so that several numbers are read together.\n- All designs of a job are shown, including those for which the check disagrees with the design."
   },
   {
    "id": "residue-numbering",
@@ -537,7 +537,7 @@
     "design-file"
    ],
    "short": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.",
-   "body": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.\n\n- **What you type:** chain and range as in your file (`A:17-131`), insertion codes allowed (`52A`); hotspot residues the same way (`A:56`).\n- **What the model gets:** only the residues of the ranges you chose, in the order of the file, numbered 1 to n per chain. Everything else in the file is dropped before the model sees it.\n- **Where the table is:** in the job record (`target_numbering`: model chain and number, your chain, number, insertion code and residue name). The recipe card has a **Numbering** row, the hotspot is written with both numbers (`Tyr40, A56 in your file`), and the sequence lines show your numbers in their tooltips.\n- **In the design file:** `design.cif` keeps the model's chain ids (so your chain A does not clash with the binder) and writes your residue numbers and insertion codes in `auth_seq_id` and `pdbx_PDB_ins_code` of the target residues. Your chain id and both numbers are in its table `_bdapp_numbering`. Viewers differ in which number column they show.\n- **In the model's numbers:** the 3D view of the page, the tables and `esmfold2.cif.gz`.\n- **Not tested:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them."
+   "body": "You type chains and residues in your file's own numbers, and the app converts them. The design model gets each target chain renumbered from 1, with the binder as chain A and your target chains as B, C and so on. The job keeps a table from the model's numbers to yours. The downloaded design file (`design.cif`, mmCIF) carries your numbers on the target residues; the 3D view, the tables and the predicted complex (`esmfold2.cif.gz`) use the model's numbers.\n\n- **What you type:** chain and range as in your file (`A:17-131`), insertion codes allowed (`52A`); hotspot residues the same way (`A:56`).\n- **What the model gets:** only the residues of the ranges you chose, in the order of the file, numbered 1 to n per chain. Everything else in the file is dropped before the model sees it.\n- **Where the table is:** in the job record (`target_numbering`: model chain and number, your chain, number, insertion code and residue name). The recipe card has a **Numbering** row, the hotspot is written with both numbers (`Tyr40, A56 in your file`), and the sequence lines show your numbers in their tooltips.\n- **In the design file:** `design.cif` keeps the model's chain ids (so your chain A does not clash with the binder) and writes your residue numbers and insertion codes in `auth_seq_id` and `pdbx_PDB_ins_code` of the target residues. Your chain id and both numbers are in its table `_bdapp_numbering`. Viewers differ in which number column they show.\n- **In the model's numbers:** the 3D view of the page, the tables and `esmfold2.cif.gz`.\n- **Limit:** the 3D preview of the upload selects residues by number only, so insertion codes are not drawn correctly there; the job itself handles them."
   },
   {
    "id": "score-is-not-proof",
@@ -565,8 +565,8 @@
     "why-second-predictor",
     "no-ranking"
    ],
-   "short": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.",
-   "body": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: no experimental result exists for new designs, and predictors can be wrong in both directions.\n\n- We compared the ESMFold2-Fast numbers with laboratory results for 3,611 mini-binders designed and tested by other groups (386 bound, 3,225 did not): the binders usually have the better median, but the ranges overlap widely, and these designs came from other methods than RFD4-Proteina. That comparison is not shown on the pages yet; the numbers of your own designs have no laboratory result.\n- Binding needs laboratory tests.\n- Several metrics can look good while the complex is not recovered. Example from our S0 designs: for the CD45 target all 8 designs had a binder pLDDT of 0.80 to 0.87 in the ESMFold2-Fast prediction, while the binder was placed 17 to 51 Å away from where it was designed."
+   "short": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: predictors can be wrong in both directions, and no experimental result exists for new designs. Binding is settled by laboratory tests.",
+   "body": "No. The numbers say whether a second predictor reproduces the design. That is not evidence of binding: predictors can be wrong in both directions, and no experimental result exists for new designs. Binding is settled by laboratory tests.\n\n- For 3,611 mini-binders designed and tested by other groups (386 bound, 3,225 did not), the ESMFold2-Fast numbers of binders are on average better than those of non-binders, and the two groups overlap widely. These designs were made with other methods than RFD4-Proteina. The results pages show these reference values next to the numbers of a design ([[learn:reference-data]]).\n- Several numbers can look favourable while the complex is not recovered. In the demo, all 8 CD45 designs have a binder pLDDT of 0.80 to 0.87 in the ESMFold2-Fast prediction, and the binder is placed 17 to 51 Å from where it was designed ([[learn:failure-modes]])."
   },
   {
    "id": "shortlist",
@@ -668,8 +668,8 @@
     "internal-coordinates",
     "hotspots"
    ],
-   "short": "You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.",
-   "body": "You can, but the documented default gives only the backbone atoms (N, CA, C, O) of the target, together with the full sequence of the target. The model designs the side chains.\n\nTwo choices are independent: which atoms are given (backbone only, or all atoms) and how they are given (absolute positions, or as a rigid shape: internal coordinates). The preprint compared the four combinations over 24 benchmark targets (SI S8.4.1):\n\n- Binders that resemble the target itself: 2.3% (internal, backbone only) and 1.6% (internal, all atoms), against 9.4% and 11.1% with absolute coordinates.\n- The preprint's clustered pass rate was 11.77% (internal, backbone only) and 12.15% (internal, all atoms), against 10.63% and 9.58% with absolute coordinates (we read \"respectively\" as the same order as above). No intervals are given, so whether those differences mean anything is not checked.\n\nThe authors recommend backbone atoms as internal coordinates. They do not explain why internal coordinates reduce target-like binders."
+   "short": "The documented default for a protein target is the backbone atoms (N, CA, C, O) of every residue together with the full sequence of the target; the model designs the side chains. The app always gives the target this way, as one group in internal coordinates. The other combinations (all atoms, absolute coordinates) are not offered.",
+   "body": "The documented default for a protein target is the backbone atoms (N, CA, C, O) of every residue together with the full sequence of the target; the model designs the side chains. The app always gives the target this way, as one group in internal coordinates. The other combinations (all atoms, absolute coordinates) are not offered.\n\nTwo choices are independent: which atoms are given (backbone only or all atoms) and how they are given (absolute positions, or the shape of a rigid group: internal coordinates). The preprint compared the four combinations on 24 benchmark targets (SI S8.4.1). The authors recommend backbone atoms as internal coordinates: binders that resemble the target itself were fewer (2.3% and 1.6% with internal coordinates, against 9.4% and 11.1% with absolute coordinates). The table and the criteria are in [[learn:describing-structures]]."
   },
   {
    "id": "what-can-it-design",
@@ -709,8 +709,8 @@
    ],
    "status": "draft",
    "see": [],
-   "short": "One model handles many problems, each described by a different problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).",
-   "body": "One model handles many problems, each described by a different problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).\n\nIn the released code it generates only the 20 standard amino acids. DNA, RNA and small molecules are context that you give, not something it outputs.\n\nThis demo covers only one task: a protein binder for a protein target."
+   "short": "One model handles many problems, each described by its own problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).",
+   "body": "One model handles many problems, each described by its own problem sheet: protein binders, scaffolds around a motif (enzymes), binders of small molecules and DNA, antibody and nanobody regions, new monomers, and refinement of existing complexes (preprint SI Table S4).\n\nIn the released code it generates only the 20 standard amino acids. DNA, RNA and small molecules can be given as context and are not generated.\n\nThe app covers one task: a protein binder for a protein target."
   },
   {
    "id": "why-second-predictor",
@@ -751,8 +751,8 @@
     "design-vs-prediction",
     "score-is-not-proof"
    ],
-   "short": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.",
-   "body": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignments and no designed structure. It predicts the complex and its own error estimates, and the page compares that with the design.\n\n- If the prediction looks like the design, the design is at least consistent with what a second model knows. That is called refolding or self-consistency.\n- ESMFold2 runs as a web service of Biohub: when the app checks a design, the sequences of the target and of the binder leave the computer that runs the app (see the note on what is sent). The demo jobs were checked earlier and nothing runs when you look at them.\n- AlphaFold2 (given the target as template and the design as starting pose) is kept as a backup. It would be an easier test for the binder than ESMFold2 (our reading, not tested separately)."
+   "short": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignment and no designed structure. It predicts the complex and its own error estimates, and the page compares the prediction with the design.",
+   "body": "ESMFold2-Fast is a structure predictor that is independent of the design model. It receives only the sequences of the target and of the binder, as one complex: no template, no alignment and no designed structure. It predicts the complex and its own error estimates, and the page compares the prediction with the design.\n\n- If the prediction resembles the design, the design is consistent with what a second model knows. This is called refolding, or self-consistency. It is information about consistency and not evidence of binding.\n- ESMFold2 runs as a web service of Biohub: when a design is checked, the sequences of the target and of the binder leave the computer that runs the app ([[data-sent]]). The demo jobs were checked earlier, and nothing runs when they are viewed.\n- AlphaFold 2, given the target as a template and the design as a starting pose, is kept as a backup check.\n\nSee [[learn:second-model]]."
   },
   {
    "id": "metric-plddt_binder",
@@ -883,7 +883,7 @@
    "status": "draft",
    "see": [],
    "short": "The smallest single entry of the target-binder blocks of the PAE matrix. Range 0 to 32.",
-   "body": "The smallest single entry of the target-binder blocks of the PAE matrix. Range 0 to 32.\n\n**Does not say:** How many residue pairs are confident.\n\n**Known limits:** Our own definition (one entry, so noisy); the preprint of the design model uses a minimum interface PAE from another predictor without giving a formula in the text we read.",
+   "body": "The smallest single entry of the target-binder blocks of the PAE matrix. Range 0 to 32.\n\n**Does not say:** How many residue pairs are confident.\n\n**Known limits:** Defined for this app as a single entry of the matrix, so the value is noisy. The preprint of the design model uses a minimum interface PAE from another predictor without stating a formula in its text.",
    "learn": "ipae_min_pair"
   },
   {
@@ -905,7 +905,7 @@
    "status": "draft",
    "see": [],
    "short": "A score of interface confidence built from the PAE matrix that counts only residue pairs below a 10 Å cutoff (Dunbrack's ipSAE); the smaller of the two directions. Range 0 to 1.",
-   "body": "A score of interface confidence built from the PAE matrix that counts only residue pairs below a 10 Å cutoff (Dunbrack's ipSAE); the smaller of the two directions. Range 0 to 1.\n\n**Does not say:** Whether the binder binds in the laboratory.\n\n**Known limits:** Not tested against experiments by us. Variants with other length normalisations are given as ipsae_d0chn and ipsae_d0dom.",
+   "body": "A score of interface confidence built from the PAE matrix that counts only residue pairs below a 10 Å cutoff (Dunbrack's ipSAE); the smaller of the two directions. Range 0 to 1.\n\n**Does not say:** Whether the binder binds in the laboratory.\n\n**Known limits:** Its relation to laboratory results is described only by the reference data of the Learn page. Variants with other length normalisations are given as ipsae_d0chn and ipsae_d0dom.",
    "learn": "ipsae_d0res"
   },
   {

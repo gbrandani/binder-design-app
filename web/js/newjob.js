@@ -56,9 +56,10 @@ export async function liveNewJobPage(app) {
     const bad = chainsUsed().filter((c) => !rangeOk(st.range[c.chain] || ""));
     return bad.map((c) => `chain ${c.chain}: the residue range "${st.range[c.chain]}" cannot be read; write it like ${c.first}-${c.last}`);
   };
+  const maxN = status.max_designs || 20;   // the service refuses more; the number is checked before any list of seeds is built
   const seeds = () => {
     const n = +st.n, first = +st.firstSeed;
-    return Number.isInteger(n) && n >= 1 && Number.isInteger(first) ? Array.from({ length: n }, (_, k) => first + k) : null;
+    return Number.isInteger(n) && n >= 1 && n <= maxN && Number.isInteger(first) ? Array.from({ length: n }, (_, k) => first + k) : null;
   };
   const hotspotArgs = () => (st.atoms ? st.atoms.residues : []).map((r) => ({ r, atoms: ticked(r) })).filter((x) => x.atoms.length)
     .map((x) => `${x.r.chain}:${x.r.label}:${x.atoms.join(",")}`);
@@ -70,7 +71,7 @@ export async function liveNewJobPage(app) {
     p.push(...targetProblems());
     if (st.hotText.trim() && !st.atoms) p.push(st.atomsError ? "the hotspot residues cannot be used yet (step 2)" : "the hotspot atoms are not ready yet (step 2)");
     if (!lengthRange(st.length)) p.push("the binder length must be a number or a range such as 50-120 (step 3)");
-    if (!seeds()) p.push("the number of designs and the first seed must be whole numbers, at least 1 design (step 3)");
+    if (!seeds()) p.push(`the number of designs must be a whole number from 1 to ${maxN} and the first seed a whole number (step 3)`);
     if (!status.biohub_key_set) p.push("the service does not have the Biohub key, so it would refuse the job; set it and start the service again");
     return p;
   };
@@ -119,7 +120,8 @@ export async function liveNewJobPage(app) {
       for (const [c, l, atoms] of hot) st.manual.set(`${c}:${l}`, new Set(atoms.split(",")));
       Object.assign(st, { length: rq.binder_length, title: rq.title || "", rationale: rq.rationale || "", basedOn: `${info.job_id}/${info.design_id}` });
       const sd = rq.seeds, consecutive = sd.every((s, k) => s === sd[0] + k);
-      st.n = String(sd.length); st.firstSeed = String(sd[0]);
+      const tooMany = sd.length > maxN;
+      st.n = String(Math.min(sd.length, maxN)); st.firstSeed = String(sd[0]);
       hotInput.value = st.hotText; titleInput.value = st.title; rationale.value = st.rationale;
       for (const k of ["length", "n", "firstSeed"]) fieldInputs[k].value = st[k];
       renderChains(); refreshAll();
@@ -127,6 +129,7 @@ export async function liveNewJobPage(app) {
       const differs = ["design_model", "checkpoint_revision"].filter((k) => v[k] && v[k] !== now[k]);
       loadMsg.replaceChildren(h("p", {}, "Loaded: the target file, the chains and residues, the hotspot atoms, the length range, the seeds and the rationale of this file are filled in below. Change what you like and start the job as usual. ",
         "Started unchanged, the job repeats the design, because the same inputs and the same seed give the same design on the same installation."), rec,
+        ...(tooMany ? [h("p", { class: "notice" }, `The file has ${sd.length} designs; one job may ask for at most ${maxN}, so ${maxN} are set.`)] : []),
         ...(consecutive ? [] : [h("p", { class: "notice" }, `The seeds of the file (${sd.join(", ")}) are not consecutive; the form can only give consecutive seeds, so ${st.n} designs from seed ${st.firstSeed} are set.`)]),
         ...(differs.length ? [h("p", { class: "notice" }, `This installation uses another ${differs.map((k) => k === "design_model" ? "design model version" : "checkpoint").join(" and ")} than the one that made the design (file: ${differs.map((k) => v[k]).join("; ")}; here: ${differs.map((k) => now[k]).join("; ")}), so the new designs can differ.`)] : []));
     } catch (e) {
@@ -219,7 +222,7 @@ export async function liveNewJobPage(app) {
     for (const p of cas) for (const q of cas) spread = Math.max(spread, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
     const nAtoms = hotspotArgs().reduce((a, s) => a + s.split(":")[2].split(",").length, 0);
     hotspotOut.replaceChildren(
-      h("p", {}, `For each residue, every atom with the surface area it exposes to solvent (Å², probe ${st.atoms.probe} Å, calculated on your target residues alone, chain by chain). Atoms with at least ${st.atoms.threshold} Å² are shown in bold: the rule picks among those. `
+      h("p", {}, `Each atom is followed by its solvent-accessible surface area (SASA, in Å²; probe ${st.atoms.probe} Å, calculated on your target residues alone, chain by chain). Atoms with a SASA of at least ${st.atoms.threshold} Å² are shown in bold: the rule picks among those. `
         + "Tick or untick any atom: what is ticked is exactly what the model is told."),
       ...st.atoms.residues.map((r) => {
         const key = `${r.chain}:${r.label}`;
@@ -233,7 +236,7 @@ export async function liveNewJobPage(app) {
               st.manual.set(key, now);
               renderHotspot(); refreshAll(true);
             });
-            return h("label", { class: "check atom" + (a.exposed ? " exposed" : "") }, cb, " ", h("span", { class: a.exposed ? "strong" : "muted" }, a.name), " ", h("span", { class: "muted" }, fmt(a.sasa, 1)));
+            return h("label", { class: "check atom" + (a.exposed ? " exposed" : "") }, cb, " ", h("span", { class: a.exposed ? "strong" : "muted" }, a.name), " ", h("span", { class: "muted", title: "solvent-accessible surface area of this atom, in square ångström" }, `SASA ${fmt(a.sasa, 1)} Å²`));
           }));
       }),
       h("ul", {}, h("li", {}, `${st.atoms.residues.length} residue${st.atoms.residues.length === 1 ? "" : "s"}, ${nAtoms} atoms flagged`),
@@ -246,6 +249,11 @@ export async function liveNewJobPage(app) {
   const field = (key, props = {}) => {
     const inp = h("input", { type: "text", value: st[key], ...props });
     inp.addEventListener("input", () => { st[key] = inp.value; renderSummary(); });
+    if (props.type === "number") inp.addEventListener("change", () => {   // typed or stepped: kept inside the limits
+      const v = Math.round(+inp.value);
+      inp.value = st[key] = String(Number.isFinite(v) ? Math.min(+props.max, Math.max(+props.min, v)) : props.min);
+      renderSummary();
+    });
     fieldInputs[key] = inp;
     return inp;
   };
@@ -338,7 +346,7 @@ export async function liveNewJobPage(app) {
       h("p", {}, h("label", { for: "hotspot-residues" }, "Hotspot residues (chain and number as in your file): "), hotInput),
       h("p", {}, h("label", { for: "hotspot-rule" }, "Rule for the atoms: "), ruleSel, seedLabel), ruleText, hotspotOut),
     h("section", { class: "step" }, h("h2", {}, "3. Binder length and number of designs"),
-      h("p", {}, h("label", {}, "Binder length (a range such as 50-120, or one value such as 80): ", field("length", { size: 10 })), " ", h("label", {}, "Number of designs: ", field("n", { size: 4 }))),
+      h("p", {}, h("label", {}, "Binder length (a range such as 50-120, or one value such as 80): ", field("length", { size: 10 })), " ", h("label", {}, `Number of designs (1 to ${maxN}): `, field("n", { type: "number", min: 1, max: maxN, step: 1, size: 4 }))),
       h("p", {}, "How the length is used: for each design one whole number is drawn at random from the range before the model runs. The model is never told the range; it receives that many empty positions and fills them. The same seed gives the same length for the same range."),
       measuredDetails),
     h("details", { class: "step" }, h("summary", {}, h("strong", {}, "4. Advanced")),

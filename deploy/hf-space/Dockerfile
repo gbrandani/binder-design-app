@@ -1,9 +1,9 @@
 # The app as a Hugging Face Docker Space (the hosted version): the page, the service with the sign-in (server/service/auth.py), the design model on a GPU and
 # the client of the ESMFold2 (Biohub) API.
 #
-# STATUS: NOT BUILT. The machine that wrote this has no Docker, so no line of this file has been run. The commands are those of env/README.md (the recipes that were run
-# on 2026-12-02 and 2026-12-03 on the development machine), put in the order of a Dockerfile. Unknown until the first build on Hugging Face: whether the build fits the
-# time and disk limits of a Space (the RFD4 environment is 8 GB, the weights 1.7 GB), whether the packages build without extra system libraries, and the speed on a T4.
+# STATUS: built by Hugging Face at the first attempt on 2026-12-11 and running on CPU hardware. The machine that wrote this has no Docker. The commands are those of
+# env/README.md (the recipes that were run on 2026-12-02 and 2026-12-03 on the development machine), put in the order of a Dockerfile. Not known yet: whether a design
+# runs on the GPU of a Space and how fast it is on a T4.
 #
 # This file is not used where it stands: deploy/hf-space/assemble_space_folder.py copies it, the Space header (space-README.md, as README.md) and the parts of the
 # repository that the app needs into one folder, which is the git repository of the Space (the build context is that folder, so COPY paths start at its root).
@@ -11,8 +11,10 @@ FROM python:3.12-slim-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONNOUSERSITE=1
 # git: to fetch the design model's code at a pinned commit; build-essential: in case a package of the design model has to be compiled;
-# time and procps: used by pipeline/run_guarded.sh (/usr/bin/time, free memory)
-RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates build-essential time procps \
+# time and procps: used by pipeline/run_guarded.sh (/usr/bin/time, free memory);
+# libxrender1 and libxext6: system libraries of the Open Babel plug-ins that the design model loads when it starts (found on the first GPU run, 2026-12-16: without
+# libXrender.so.1 every run stopped after about 10 s; libxrender1 brings libx11-6, which provides libX11.so.6)
+RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates build-essential time procps libxrender1 libxext6 \
     && rm -rf /var/lib/apt/lists/*
 
 # Hugging Face runs a Space as user 1000. Everything below is built as that user, so that nothing has to be copied or changed in a later layer.

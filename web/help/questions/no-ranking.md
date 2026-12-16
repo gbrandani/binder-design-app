@@ -7,8 +7,8 @@ keywords: best; ranking; threshold; pass; fail; verdict; sort; filter; choose
 status: draft
 see: score-is-not-proof
 ---
-By decision of the people who built it: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing. The choice is yours.
+By design: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing.
 
-- You can sort the table by any column. That is your choice, not an advice.
-- Every metric lists what it does not say. Look at several together.
+- The table can be sorted by any column; that is a choice of the reader and not advice.
+- Every metric states what it does not say, so that several numbers are read together.
 - All designs of a job are shown, including those for which the check disagrees with the design.

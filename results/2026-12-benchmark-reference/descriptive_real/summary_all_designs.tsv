@@ -1,0 +1,13 @@
+population	group	metric	n_designs	n_values	median	p10	p90
+all 3,611 designs, each counted once	binder	ipae_mean	386	386	5.9354	3.9448	17.3901
+all 3,611 designs, each counted once	binder	iptm	386	386	0.8547	0.3085	0.9282
+all 3,611 designs, each counted once	binder	plddt_binder	386	386	0.8550	0.7017	0.9061
+all 3,611 designs, each counted once	binder	ipsae_d0res	386	386	0.6279	0.0144	0.8034
+all 3,611 designs, each counted once	binder	binder_fold_rmsd	386	386	0.7195	0.3560	1.5145
+all 3,611 designs, each counted once	binder	binder_placement_rmsd	386	386	2.5040	1.1300	18.8070
+all 3,611 designs, each counted once	non_binder	ipae_mean	3225	3225	16.6506	4.9733	22.4349
+all 3,611 designs, each counted once	non_binder	iptm	3225	3225	0.3280	0.1609	0.8943
+all 3,611 designs, each counted once	non_binder	plddt_binder	3225	3225	0.7072	0.5513	0.8813
+all 3,611 designs, each counted once	non_binder	ipsae_d0res	3225	3225	0.0150	0.0000	0.7069
+all 3,611 designs, each counted once	non_binder	binder_fold_rmsd	3225	3225	1.0690	0.3834	3.2192
+all 3,611 designs, each counted once	non_binder	binder_placement_rmsd	3225	3225	13.2760	1.6148	27.0412
