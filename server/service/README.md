@@ -48,6 +48,8 @@ A runner process that outlived the service (for example after the service was ki
 
 ## Added in slice 3
 
+**The full log of a job** (`GET /api/jobs/{id}/full-log`, a text download; the page offers it as "Download the full log" on every job page of the service). `server/jobs/full_log.py` builds it from the files of the job folder, so it can be made for any job, also while the job runs: the request, the numbering of the target, the exact YAML given to the design model, recipe, settings and versions, the environment of the run (`logs/environment.json`: machine, GPU, versions of the app and of both Python environments, whether the Biohub key is set, never its value), the timeline of the runner (`logs/job.log`: every stage, every command with its exit status and duration, the metrics of each design), the complete logs of every program for every call, the validator results and metrics, the list of all files with size and SHA-256, and the whole job record. No secret and no e-mail address is in it. The runner also writes it to `logs/full_log.txt` when a job ends. `GET /api/jobs/{id}/log?seed=N` gives the last lines of the design model's own log of one call.
+
 `GET /api/hotspot-rules` and `POST /api/hotspot-atoms` (the rule that chooses which atoms of a hotspot residue are flagged; method and rules in the docstring of `hotspot_atoms.py`), `/api/inspect` also returns the residue numbers of every chain, `/api/status` returns the recipe and settings a new job will use, the static mounts above. Record: `docs/logbook/2026-12-10_page-service-step3.md`.
 
 ## Not in this slice (slice 4)

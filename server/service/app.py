@@ -15,7 +15,9 @@ Routes (JSON unless noted; errors are {"detail": "<plain text>"}):
                                           exposed surface area, whether it is exposed and whether the rule flags it (needs biotite, which esm-env has)
     GET  /api/jobs                        every job on this machine, newest first: status, progress, message, number of designs
     GET  /api/jobs/{id}                   the full job record (job.json) with jobs_ahead (when queued) and server_time
-    GET  /api/jobs/{id}/log               plain text: the last lines (?lines=N, at most 2000) of the job's log
+    GET  /api/jobs/{id}/log               plain text: the last lines (?lines=N, at most 2000) of the job's log; ?seed=N gives the design model's own log of that call
+    GET  /api/jobs/{id}/full-log          the full log of the job as a text file to download (server/jobs/full_log.py): request, target numbering, model input, settings,
+                                          environment, every step and command, the complete logs of every program, the metrics, the list of files with SHA-256
     POST /api/jobs/{id}/rerun             a new job with the same inputs (for an interrupted or failed job) -> 201 {id, status, jobs_ahead}
     GET  /data/...                        the data folder as files (index.json, metrics.json, jobs/<id>/designs/...), the same layout as data/demo
     GET  /demo/...                        the demo data of the repository (data/demo), read-only
@@ -36,6 +38,7 @@ sys.path.insert(0, str(HERE.parent / "jobs"))
 import config  # noqa: E402
 import auth as authmod  # noqa: E402
 import design_cif  # noqa: E402
+import full_log  # noqa: E402
 import local_index  # noqa: E402
 import run_job  # noqa: E402
 import structure  # noqa: E402
@@ -268,12 +271,21 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         return dict(public(job_or_404(job_id)), server_time=run_job.now())
 
     @app.get("/api/jobs/{job_id}/log", response_class=PlainTextResponse)
-    def log(job_id: str, lines: int = 200):
+    def log(job_id: str, lines: int = 200, seed: int | None = None):
+        """The last lines of the log of the job; with seed=N, of the design model's own log for that call (logs/seedN/time.log)."""
         job_or_404(job_id)
-        p = data_dir / "jobs" / job_id / "logs" / "job.log"
+        folder = data_dir / "jobs" / job_id / "logs"
+        p = folder / "job.log" if seed is None else folder / f"seed{int(seed)}" / "time.log"
         if not p.exists():
             return ""
         return "\n".join(p.read_text(errors="replace").splitlines()[-max(1, min(lines, 2000)):]) + "\n"
+
+    @app.get("/api/jobs/{job_id}/full-log", response_class=PlainTextResponse)
+    def job_full_log(job_id: str):
+        """The full log of the job as a text file to download: settings, every step and command, the complete logs of every program, the metrics, the list of files."""
+        job_or_404(job_id)
+        text = full_log.build(data_dir / "jobs" / job_id)
+        return PlainTextResponse(text, headers={"Content-Disposition": f'attachment; filename="{job_id}_full_log.txt"', "Cache-Control": "no-store"})
 
     @app.post("/api/jobs/{job_id}/rerun")
     def rerun(job_id: str, request: Request):

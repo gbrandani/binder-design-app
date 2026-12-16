@@ -69,3 +69,4 @@ Date, machine, retroactive or live.
 | 2026-12-11 | [Hugging Face Space: what the documentation says about sign-in, private Spaces, secrets, GPU prices, sleep, storage and outbound ports (read, nothing created)](2026-12-11_hf-access-research.md) |
 | 2026-12-16 | [The first design run on the Space failed in about 11 s per call: libXrender.so.1 missing in the image; Dockerfile and failure message changed (not pushed)](2026-12-16_first-gpu-run-failure.md) |
 | 2026-12-16 | [The Learn page rewritten as a whole: numbered references, settings chapter, per-target reference tables, rationales of the examples; then the Tutorial and the help pages (not committed)](2026-12-16_learn-rewrite.md) |
+| 2026-12-16 | [Fixes after the first live use: chain breaks cut into segments (4BHU), failed jobs shown as failed with every call listed, sign-in inside the Hugging Face page, the full downloadable log of a job, a ribbon figure of a real design ](2026-12-16_first-live-use-fixes.md) |

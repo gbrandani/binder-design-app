@@ -60,6 +60,47 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(r["worker"], dict(running=None, queued=[]))
         self.assertNotIn("test-value-not-a-key", json.dumps(r))   # only whether the key is set, never its value
 
+    def test_a_range_with_a_break_is_accepted_and_given_to_the_model_as_separate_chains(self):
+        r = self.post_job(target=["A:10-20"], hotspot=["A:11:CA"])   # residues 13 and 20 are not bonded (residues missing from the file)
+        self.assertEqual(r.status_code, 201, r.text)
+        jid = r.json()["id"]
+        j = self.job(jid)
+        self.assertEqual([(c["id"], c["residues"]) for c in j["inputs"]["target_chains"]], [("B", 5), ("C", 1)])
+        self.assertEqual(len(j["inputs"]["warnings"]), 1)
+        self.assertIn("2 separate chains", j["inputs"]["warnings"][0])
+        self.assertIn("between 13 and 20", j["inputs"]["warnings"][0])
+        self.assertIn('contig: "50-120, /0, B1-5, /0, C1-1"'.replace("50-120", "50-60"), (self.data / "jobs" / jid / "spec.yaml").read_text())
+        self.assertEqual({(r["upload_chain"], r["chain"], r["segment"]) for r in j["inputs"]["target_numbering"]}, {("A", "B", 1), ("A", "C", 2)})
+
+    def test_the_log_of_one_call_can_be_read_and_the_preview_lists_the_breaks(self):
+        r = self.post_job()
+        jid = r.json()["id"]
+        self.assertTrue(wait_for(lambda: self.job(jid)["status"] == "done"))
+        d = self.data / "jobs" / jid / "logs" / "seed101"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "time.log").write_text("\n".join(f"line {k}" for k in range(100)))
+        r = self.client.get(f"/api/jobs/{jid}/log", params=dict(seed=101, lines=3))
+        self.assertEqual(r.text, "line 97\nline 98\nline 99\n")
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}/log", params=dict(seed=999)).text, "")   # no such call: nothing, not an error
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}/log", params=dict(seed="../x")).status_code, 422)   # only a whole number is accepted
+        chains = self.client.post("/api/inspect", files={"file": ("x.pdb", PDB)}).json()["chains"]
+        self.assertEqual([(b["a"], b["b"]) for b in chains[0]["breaks"]], [("13", "20")])
+        self.assertEqual(chains[1]["breaks"], [])
+
+    def test_the_full_log_is_a_download_with_everything_of_the_job(self):
+        jid = self.post_job().json()["id"]
+        self.assertTrue(wait_for(lambda: self.job(jid)["status"] == "done"))
+        r = self.client.get(f"/api/jobs/{jid}/full-log")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(f'attachment; filename="{jid}_full_log.txt"', r.headers["content-disposition"])
+        self.assertTrue(r.headers["content-type"].startswith("text/plain"))
+        self.assertIn("BINDER DESIGN APP: FULL LOG OF ONE JOB", r.text)
+        self.assertIn(jid, r.text)
+        self.assertIn("A:10-13", r.text)                       # the request as given
+        self.assertNotIn("test-value-not-a-key", r.text)        # the key is never in it
+        self.assertEqual(self.client.get("/api/jobs/j_nothing/full-log").status_code, 404)
+        self.assertEqual(self.client.get("/api/jobs/..%2Fx/full-log").status_code, 404)
+
     def test_inspect_lists_chains_and_refuses_what_is_not_a_structure(self):
         r = self.client.post("/api/inspect", files={"file": ("x.pdb", PDB)})
         self.assertEqual(r.status_code, 200)

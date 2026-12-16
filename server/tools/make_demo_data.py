@@ -187,7 +187,7 @@ for t, ti in target_info.items():
     tg.append(dict(id=t, title=targets_text[t]["title"], text=targets_text[t]["text"], pdb_ids=targets_text[t]["pdb_ids"], references=targets_text[t]["references"],
                    text_status="draft, not reviewed by the operator", **ti))
 copy(os.path.join(HERE, "..", "metrics.json"), "metrics.json")  # the metrics dictionary, so that the data folder is self-contained
-put("index.json", jdump(dict(format_version=1, kind="demo", banner="Demo. Nothing is computed here. The results shown are real outputs of earlier runs for four targets.",
+put("index.json", jdump(dict(format_version=1, kind="demo",
                              source="S0 pilot of docs/logbook/2026-12-08_target-set-plan.md (generation) and 2026-12-08_s0-validation.md (ESMFold2-Fast)",
                              validator=dict(name="ESMFold2-Fast", model="esmfold2-fast-2026-05", run="2026-12-08"),
                              builder=dict(script="server/tools/make_demo_data.py", script_sha256=sha256(os.path.abspath(__file__))), targets=tg, jobs=jobs)))

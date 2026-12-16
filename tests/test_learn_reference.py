@@ -14,6 +14,7 @@ Run:  python3 -I tests/test_learn_reference.py     (standard library only, no ne
   every entry has a link, and a doi named in the text is in the link.
 """
 import json
+import math
 import re
 import sys
 import unittest
@@ -104,6 +105,32 @@ class Figures(unittest.TestCase):
             p = mlf.OUT / name
             self.assertTrue(p.is_file(), name)
             self.assertEqual(p.read_text(encoding="utf-8"), fn(), f"{name} differs from make_learn_figures.py")
+
+    def test_the_first_figure_draws_a_real_protein_as_the_text_says(self):
+        """The letters and the ribbon come from one design of the examples; the alt text of the chapter says 'four helices' and the 24 letters."""
+        import json
+        seq = json.loads((mlf.EXAMPLE / "sequence.json").read_text())["binder"]
+        m = mlf.build(str(mlf.EXAMPLE / "design.pdb"), "A")
+        self.assertEqual(m["n"], len(seq))
+        helices = [j - i + 1 for kind, i, j in mlf.runs(m["ss"]) if kind == "H"]
+        self.assertEqual(helices, [15, 13, 14, 14], "the figure's description names these helices")
+        text = (REPO / "web" / "learn" / "chapters" / "the-problem.md").read_text(encoding="utf-8")
+        self.assertIn("four helices", text)
+        self.assertIn("first 24 letters", text)
+        svg = (mlf.OUT / "folding-and-design.svg").read_text(encoding="utf-8")
+        for ch in seq[:8]:
+            self.assertIn(f">{ch}</text>", svg)
+        self.assertNotIn("not a real protein", svg + text)
+        self.assertLess(len(svg), 80_000, "the figure stays small")
+
+    def test_the_ribbon_rules_recognise_an_ideal_helix_and_a_strand(self):
+        """An ideal alpha helix (radius 2.3 A, rise 1.5 A, 100 degrees per residue) is a helix; a zigzag with 3.3 A rise per residue is a strand."""
+        helix = [(2.3 * math.cos(math.radians(100 * k)), 2.3 * math.sin(math.radians(100 * k)), 1.5 * k) for k in range(20)]
+        ss = mlf.clean(mlf.secondary(helix))
+        self.assertGreaterEqual(ss.count("H"), 14)
+        strand = [((-1) ** k * 0.9, 0.0, 3.3 * k) for k in range(12)]
+        ss = mlf.clean(mlf.secondary(strand))
+        self.assertGreaterEqual(ss.count("E"), 8)
 
     def test_every_figure_used_exists(self):
         used = set()

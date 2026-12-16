@@ -71,7 +71,6 @@ async function start() {
     backend.localData = !me.sign_in_required || me.signed_in; // the jobs of this app are read only by a person who may
     const [index, dictionary, reference] = await Promise.all([backend.index(), backend.dictionary(), backend.reference()]);
     app = { backend, index, reference, me, hosted: !!backend.hosted, dict: { list: dictionary.metrics, byId: new Map(dictionary.metrics.map((m) => [m.id, m])) } };
-    document.getElementById("banner").textContent = index.banner;
     if (backend.live) {
       document.title = "Binder design";
       document.getElementById("foot").replaceChildren(app.hosted

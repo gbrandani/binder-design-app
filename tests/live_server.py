@@ -146,6 +146,11 @@ def main():
         mode["value"] = mode_value
         return {"mode": mode_value}
 
+    @app.get("/_test/frame")
+    def frame():   # the app inside another page, as on the Hugging Face page of a Space (same address here, so that the test can look into it)
+        from fastapi.responses import HTMLResponse
+        return HTMLResponse('<!doctype html><title>frame</title><iframe id="f" src="/web/index.html#/new" style="width:1000px;height:700px"></iframe>')
+
     config = uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning")
     server = uvicorn.Server(config)
     import threading

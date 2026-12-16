@@ -117,8 +117,6 @@ export class HttpBackend extends StaticBackend {
     const local = localRes && localRes.ok ? await localRes.json() : { targets: [], jobs: [] };
     return {
       ...demo, kind: "service", title: "Binder design",
-      banner: this.hosted ? "Test version on a Hugging Face Space. Jobs run on the server of this app, for people who are signed in. The jobs marked demo are real outputs of earlier runs."
-        : "Local app. Jobs run on this computer. The jobs marked demo are real outputs of earlier runs.",
       targets: [...local.targets.map((t) => ({ ...t, source: "local" })), ...demo.targets.map((t) => ({ ...t, source: "demo" }))],
       jobs: [...local.jobs.map((j) => ({ ...j, source: "local" })), ...demo.jobs.map((j) => ({ ...j, source: "demo", path: DEMO + j.path }))],
     };
@@ -136,7 +134,8 @@ export class HttpBackend extends StaticBackend {
   status() { return this.api("status"); }
   me() { return this.api("me"); }
   jobs() { return this.api("jobs"); }
-  jobLog(id, lines = 60) { return this.api(`jobs/${encodeURIComponent(id)}/log?lines=${lines}`); }
+  fullLogUrl(id) { return `${this.apiRoot}/jobs/${encodeURIComponent(id)}/full-log`; }   // a download: the whole record of one job in one text file
+  jobLog(id, lines = 60, seed = null) { return this.api(`jobs/${encodeURIComponent(id)}/log?lines=${lines}${seed == null ? "" : `&seed=${encodeURIComponent(seed)}`}`); }
   rerun(id) { return this.api(`jobs/${encodeURIComponent(id)}/rerun`, { method: "POST" }); }
   inspect(file) { const f = new FormData(); f.append("file", file); return this.api("inspect", { method: "POST", body: f }); }
   // the record inside a design file (mmCIF written by this app): what was requested and the target file that was given

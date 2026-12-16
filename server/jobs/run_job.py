@@ -19,12 +19,12 @@ Job folder DIR/jobs/NAME/ (the record of docs/app-design.md section 3, in the fo
     logs/seed<N>/ (guard, run and time logs of the design run, the ESMFold2 stdout)  work/seed<N>/ (intermediate files: generated.cif, design_info.json, validation/)
 The design runs themselves live in <RFD4 tools>/runs/<config.RUNS_UNDER>/<job id>/seed<N>/ (pipeline/run_guarded.sh).
 """
-import argparse, csv, datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+import argparse, csv, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import config, local_index, spec, structure  # noqa: E402
+import config, full_log, local_index, spec, structure  # noqa: E402
 from config import REPO  # noqa: E402
 
 METRIC_ORDER = ["plddt_binder", "binder_fold_rmsd", "binder_placement_rmsd", "target_rmsd", "ipae_mean", "ipae_min_pair", "ipsae_d0res", "ipsae_d0chn", "ipsae_d0dom",
@@ -67,47 +67,107 @@ def parse_hotspot_arg(text):
     return m.group(1), m.group(2), m.group(3).split(",")
 
 
+MODEL_CHAINS = "BCDEFGHIJKLMNOPQRSTUVWXYZ"   # chain letters of the target in the model's file; the binder is chain A
+
+
 def prepare(upload_text, targets, hotspots, length_range, job_id, clean_path):
-    """Upload text + user choices (PDB numbering) -> (clean mmCIF text, table, spec text, hotspot list in model numbering, gap warnings).
-    targets: [(upload chain, 'first-last')]; hotspots: [(upload chain, 'number', [atoms])]; clean_path: absolute path the YAML will name."""
+    """Upload text + user choices (PDB numbering) -> (clean mmCIF text, table, spec text, hotspot list in model numbering, warnings, target chains).
+    targets: [(upload chain, 'first-last')]; hotspots: [(upload chain, 'number', [atoms])]; clean_path: absolute path the YAML will name.
+    A selected range with breaks (residues missing from the file) is cut at its breaks: every continuous segment becomes a chain of the model (B, C, D, ... in the order
+    of the file), all in the same rigid group, so the model is never told that residues that are not bonded are bonded. The table keeps the numbers of the file."""
     chains = structure.read_structure(upload_text)
     if len({c for c, _ in targets}) != len(targets):
         raise spec.SpecError("a chain is given twice; one residue range per chain is supported")
     if not 1 <= len(targets) <= 8:
         raise spec.SpecError("between 1 and 8 target chains are supported")
-    selection, new_ids, warnings = [], {}, []
-    for k, (c, rng) in enumerate(targets):
+    selection, upload_of, warnings = [], {}, []     # selection: [(model chain, [Residue, ...])]; upload_of: model chain -> upload chain
+    for c, rng in targets:
         sel = structure.select(chains, c, rng)
-        new_ids[c] = chr(ord("B") + k)
-        selection.append((new_ids[c], sel))
-        for a, b, d in structure.gaps(sel):
-            warnings.append(f"chain {c}: residues {a} and {b} are {d} A apart (a gap in the structure)")
+        segments = structure.split_at_breaks(sel)
+        first_id = len(selection)
+        if first_id + len(segments) > len(MODEL_CHAINS):
+            raise spec.SpecError(f"the selection has {first_id + len(segments)} continuous segments, and at most {len(MODEL_CHAINS)} can be given to the design model; choose fewer chains or a shorter range")
+        for seg in segments:
+            cid = MODEL_CHAINS[len(selection)]
+            selection.append((cid, seg))
+            upload_of[cid] = c
+        if len(segments) > 1:
+            breaks = structure.breaks(sel)
+            where = ", ".join(f"between {a} and {b}" for a, b, _ in breaks[:8]) + (f" and {len(breaks) - 8} more" if len(breaks) > 8 else "")
+            parts = ", ".join(f"{selection[first_id + k][0]} = {s}" for k, s in enumerate(structure.stretches(sel)))
+            warnings.append(f"chain {c} {rng}: residues are missing from the file {where}; the selection is given to the design model as {len(segments)} separate chains ({parts})")
     cif, table = structure.write_clean_cif(selection, name=job_id)
-    by_new = {t: c for c, t in new_ids.items()}
     for row in table:
-        row["upload_chain"] = by_new[row["chain"]]
+        row["upload_chain"] = upload_of[row["chain"]]
+    seg_no, count = {}, {}
+    for cid, _ in selection:
+        count[upload_of[cid]] = count.get(upload_of[cid], 0) + 1
+        seg_no[cid] = count[upload_of[cid]]
+    for row in table:
+        row["segment"] = seg_no[row["chain"]]    # 1, 2, ... for the continuous segments of one chain of the file
+    residues_of = dict(selection)
     model_hot = []
     for c, num, atoms in hotspots:
-        if c not in new_ids:
-            raise spec.SpecError(f"hotspot on chain {c!r}, which is not one of the target chains ({', '.join(new_ids)})")
+        if c not in upload_of.values():
+            raise spec.SpecError(f"hotspot on chain {c!r}, which is not one of the target chains ({', '.join(dict.fromkeys(upload_of.values()))})")
         (n, ic), _ = structure.parse_range(num)
         row = next((r for r in table if r["upload_chain"] == c and r["pdb_number"] == n and r["icode"] == ic), None)
         if row is None:
             raise spec.SpecError(f"hotspot residue {num} of chain {c} is not in the selected target residues")
-        res = next(r for r in dict(selection)[new_ids[c]] if (r.number, r.icode) == (n, ic))
+        res = next(r for r in residues_of[row["chain"]] if (r.number, r.icode) == (n, ic))
         missing = [a for a in atoms if a not in res.atoms]
         if missing:
             raise spec.SpecError(f"residue {row['name']} {num} of chain {c} has no atom named {', '.join(missing)} in the file")
-        model_hot.append((new_ids[c], row["model_number"], atoms))
-    target_chains = [(new_ids[c], len(dict(selection)[new_ids[c]])) for c, _ in targets]
+        model_hot.append((row["chain"], row["model_number"], atoms))
+    target_chains = [(cid, len(rs)) for cid, rs in selection]
     text = spec.build_yaml(job_id, clean_path, target_chains, length_range, model_hot)
     return cif, table, text, model_hot, warnings, target_chains
 
 
 # ------------------------------------------------------------------ design and validation steps
 def run(cmd, log_path, env=None, cwd=None):
+    """Run one program with its output appended to log_path. The command, the variables set for it and its exit status and duration go to the job log (the full log
+    of the job needs every step; no secret is in a command line: the Biohub key is passed by the NAME of its variable)."""
+    extra = {k: v for k, v in (env or {}).items() if os.environ.get(k) != v}
+    say("$ " + " ".join(f"{k}={shlex.quote(v)}" for k, v in extra.items()) + (" " if extra else "") + " ".join(shlex.quote(str(c)) for c in cmd) + f"   (its output: {Path(log_path).name})")
+    t0 = time.time()
     with open(log_path, "ab") as log:
-        return subprocess.run([str(c) for c in cmd], stdout=log, stderr=subprocess.STDOUT, env=env, cwd=cwd).returncode
+        rc = subprocess.run([str(c) for c in cmd], stdout=log, stderr=subprocess.STDOUT, env=env, cwd=cwd).returncode
+    say(f"  exit status {rc} after {time.time() - t0:.1f} s")
+    return rc
+
+
+def _version_of(python, packages):
+    """{package: version or None} for a Python environment, read from its installed metadata (nothing is imported)."""
+    code = ("import importlib.metadata as m, json, sys\nout = {}\nfor n in sys.argv[1:]:\n    try: out[n] = m.version(n)\n    except Exception: out[n] = None\n"
+            "print(sys.version.split()[0], json.dumps(out))")
+    try:
+        r = subprocess.run([str(python), "-I", "-c", code] + list(packages), capture_output=True, text=True, timeout=30)
+        v, _, rest = r.stdout.strip().partition(" ")
+        return dict(python=v, packages=json.loads(rest))
+    except Exception as e:
+        return dict(error=f"{type(e).__name__}: {e}")
+
+
+def environment_info():
+    """What the run happened on, for the full log: machine, GPU, versions of the app and of the two Python environments. Best effort: a failed query is recorded as such."""
+    def cmd_out(cmd):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=15, cwd=str(REPO)).stdout.strip() or None
+        except Exception as e:
+            return f"not available ({type(e).__name__})"
+    sums = REPO / "server" / "SHA256SUMS"
+    guard = Path(config.RUN_GUARDED)
+    return dict(
+        written=now(), app_code_git_commit=cmd_out(["git", "rev-parse", "HEAD"]), app_code_git_dirty=bool(cmd_out(["git", "status", "--porcelain"])) if (REPO / ".git").exists() else None,
+        server_sha256sums_sha256=sha256(sums) if sums.is_file() else None, run_guarded_sha256=sha256(guard) if guard.is_file() else None,
+        python=sys.version, platform=platform.platform(), machine=platform.machine(), cpu_count=os.cpu_count(),
+        gpu=cmd_out(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"]),
+        biohub_key_variable=config.KEY_VAR, biohub_key_is_set=bool(os.environ.get(config.KEY_VAR)),
+        design_environment=dict(interpreter=str(config.RFD4_PY), **_version_of(config.RFD4_PY, ["torch", "atomworks", "biotite", "numpy", "hydra-core", "rfd4-proteina"])),
+        validator_environment=dict(interpreter=str(config.FOLD_PY), **_version_of(config.FOLD_PY, ["numpy", "biopython", "requests", "httpx"])),
+        folding_model=config.FOLD_MODEL, folding_calls_per_minute=config.FOLD_MAX_PER_MINUTE, design_tools=str(config.RFD4_TOOLS), runs_subfolder=config.RUNS_UNDER,
+    )
 
 
 def design_failure_reason(run_dir):
@@ -128,10 +188,21 @@ def design_failure_reason(run_dir):
         return f"the design model could not start: the system library {lib.group(1)} is missing in this installation (see {where}); no design was written"
     lines = log.splitlines()
     tb = [i for i, line in enumerate(lines) if line.startswith("Traceback (most recent call last)")]
-    if tb:   # the error line of the last traceback is the first line after its header that is not indented
-        err = next((line.strip() for line in lines[tb[-1] + 1:] if line.strip() and not line[0].isspace()), None)
-        if err:
-            return f"the design model stopped with an error ({err[:300]}; see {where}); no design was written"
+    if tb:
+        # An error line is not indented. A wrapper (a data loader worker, for example) repeats the real error inside an "Original Traceback" block,
+        # so the last error line of the last traceback is the cause; when it ends with a colon, the indented lines after it carry the details.
+        tail = lines[tb[-1] + 1:]
+        errs = [i for i, line in enumerate(tail) if line.strip() and not line[0].isspace() and re.match(r"[A-Za-z_][\w.]*(Error|Exception|Exit|Interrupt)\b", line)]
+        if errs:
+            k = errs[-1]
+            text = tail[k].strip()
+            if text.endswith(":"):
+                text += " " + " ".join(x.strip() for x in tail[k + 1:k + 4] if x.strip() and x[0].isspace())
+            text = re.sub(r"\s+", " ", text)
+            hint = ""
+            if "[bond_length]" in text:
+                hint = " This usually means a break in a chain of the target: residues that are missing from the file."
+            return f"the design model stopped with an error ({text[:500]}; see {where}).{hint} No design was written"
     return "no design written; the cause was not found in the run logs"
 
 
@@ -336,25 +407,47 @@ def execute_job(data_dir, job_id):
     job.update(status="running", started=now(), runner=dict(pid=os.getpid(), pgid=os.getpgid(0)))
 
     def set_progress(stage, k=None):
+        say(f"stage: {STAGE_LABELS[stage]}" + ("" if k is None else f" (call {k + 1} of {len(seeds)}, seed {seeds[k]})"))
         job["progress"] = dict(stage=stage, label=STAGE_LABELS[stage], seed=None if k is None else seeds[k], seed_index=None if k is None else k + 1, seeds_total=len(seeds),
                                stage_started=now(), updated=now())
         jdump(job_dir / "job.json", job)
 
+    try:   # never let the log of the environment stop a job
+        (job_dir / "logs").mkdir(exist_ok=True)
+        jdump(job_dir / "logs" / "environment.json", environment_info())
+    except Exception as e:
+        say(f"the environment could not be recorded ({type(e).__name__}: {e})")
     set_progress("preparing")
+    inp = job["inputs"]
+    chains_text = ", ".join("chain %s (%d residues)" % (c["id"], c["residues"]) for c in inp["target_chains"])
+    say(f"job {job_id}: {job['title']}; target {chains_text}; {inp['hotspot_atoms']} hotspot atom{'' if inp['hotspot_atoms'] == 1 else 's'}; "
+        f"binder length {inp['binder_length_range']}; {len(seeds)} call{'' if len(seeds) == 1 else 's'}, one design each, seeds {', '.join(map(str, seeds))}")
     designs, failed = [], []
     t0 = time.time()
     try:
         require_key()
         for k, seed in enumerate(seeds):
+            t_call = time.time()
             d, f = run_one_seed(job_dir, job_id, seed, str(job_dir / "spec.yaml"), hotspots_given, progress=lambda stage, k=k: set_progress(stage, k))
+            say(f"seed{seed}: " + ("a design was made" if d else "no design") + f" ({time.time() - t_call:.1f} s for this call)")
             if d:
+                try:
+                    say(f"seed{seed}: metrics " + json.dumps(json.loads((job_dir / "designs" / d["id"] / "metrics.json").read_text())["metrics"], sort_keys=True))
+                except Exception as e:
+                    say(f"seed{seed}: the metrics could not be read back ({type(e).__name__}: {e})")
                 designs.append(d)
                 job["inputs"]["hotspots"] = json.loads((job_dir / "work" / d["id"] / "design_info.json").read_text())["hotspots"]
             else:
                 failed.append(f)
             job.update(designs=designs, failed_calls=failed)
             jdump(job_dir / "job.json", job)
-        job.update(status="done", finished=now(), timings=dict(total_s=round(time.time() - t0, 1)))
+        if designs:
+            job.update(status="done", finished=now(), timings=dict(total_s=round(time.time() - t0, 1)))
+        else:   # every call failed: the job is failed, with the reason of the calls in its message
+            reasons = {f["reason"] for f in failed}
+            why = failed[0]["reason"] if len(reasons) == 1 else "the reasons differ; each call is listed below"
+            job.update(status="failed", finished=now(), timings=dict(total_s=round(time.time() - t0, 1)),
+                       message=f"No design was made: none of the {len(seeds)} calls gave one. " + (f"Reason: {why}" if len(reasons) == 1 else why[0].upper() + why[1:] + "."))
         job["progress"] = dict(stage="finished", label=STAGE_LABELS["finished"], seed=None, seed_index=None, seeds_total=len(seeds), stage_started=now(), updated=now())
         jdump(job_dir / "job.json", job)
         if designs:
@@ -371,7 +464,12 @@ def execute_job(data_dir, job_id):
     if job["status"] == "done":
         say(f"done: {len(designs)} designs, {len(failed)} failed calls, {job['timings']['total_s']} s -> {job_dir}")
     else:
-        say(f"job failed: {job['message']}")
+        say(f"job failed after {job.get('timings', {}).get('total_s', '?')} s: {job['message']}")
+    try:   # the full log of the job, as a file in the job folder (the service can also make it again on request)
+        (job_dir / "logs" / "full_log.txt").write_text(full_log.build(job_dir), encoding="utf-8")
+        say("the full log of the job is in logs/full_log.txt")
+    except Exception as e:
+        say(f"the full log could not be written ({type(e).__name__}: {e})")
     return job["status"]
 
 

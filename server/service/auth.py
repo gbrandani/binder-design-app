@@ -171,7 +171,7 @@ class HfAuth:
         """The person's profile after the code was traded, and the address to go to next. Raises AuthError with a sentence for the person."""
         pending = self.unsign(request.cookies.get(PENDING))
         if not pending or pending.get("k") != "pending":
-            raise AuthError("The sign-in attempt is not known any more (it expires after ten minutes, and it needs cookies). Start again.")
+            raise AuthError("The sign-in attempt is not known any more (it expires after ten minutes, and it needs cookies). If the app was shown inside another page, such as the Hugging Face page of the Space, the browser does not keep the cookie there: open the app in its own tab and sign in from that tab. Start again.")
         if not code or not state or not hmac.compare_digest(state, pending["s"]):
             raise AuthError("The answer of Hugging Face does not belong to this sign-in attempt. Start again.")
         meta = self.metadata()

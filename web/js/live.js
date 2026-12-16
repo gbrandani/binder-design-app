@@ -5,10 +5,13 @@ import { h } from "./util.js";
 import { recipeCard } from "./common.js";
 
 export const WORKING = ["queued", "running"];
+// One sentence per state, shown next to the chip (the chip carries the state word, so the sentence must not repeat it).
 const STATUS_TEXT = {
-  queued: "waiting in the queue", running: "running", done: "done", failed: "stopped with an error",
-  interrupted: "interrupted (the service or the computer was stopped while it ran)",
+  queued: "The job is waiting in the queue.", running: "The job is running.", done: "The job finished.", failed: "The job stopped with an error.",
+  interrupted: "The job was interrupted (the service or the computer was stopped while it ran).",
 };
+// A job that finished with no design at all (every call failed) is shown as failed: jobs written by earlier versions of the service say "done" for it.
+export const shownStatus = (j) => (j.status === "done" && !(j.designs ? j.designs.length : j.n_designs) ? "failed" : j.status);
 
 // "2 min 05 s" from a number of seconds
 export function duration(s) {
@@ -19,6 +22,32 @@ export function duration(s) {
 const between = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000;
 
 export function statusChip(status) { return h("span", { class: `chip chip-${status}` }, status); }
+
+// The download of the full log of a job (settings, every step, the complete logs of every program, the metrics, the list of files): for inspection, reproducibility and
+// diagnosis, and to hand to a person or a language model that has to understand what happened.
+export function fullLogLink(app, job) {
+  return h("p", { class: "full-log" },
+    h("a", { href: app.backend.fullLogUrl(job.id), download: `${job.id}_full_log.txt`, class: "button", id: "download-full-log" }, "Download the full log"), " ",
+    h("span", { class: "muted" }, "a text file with everything about this job: the request, the settings, every step and command, the complete logs of the programs and the metrics."));
+}
+
+// Every call of a job that gave no design, with the reason and, on request, the last lines of the design model's own log for that call.
+export function failedCallsBlock(app, job, { heading } = {}) {
+  const calls = job.failed_calls || [];
+  if (!calls.length) return null;
+  const hasLogs = job.kind === "local" && typeof app.backend.jobLog === "function";   // the example jobs of the static page have no logs
+  return h("div", { class: "failed-calls" },
+    h("h3", {}, heading || `${calls.length} of ${job.inputs.seeds.length} calls gave no design`),
+    h("ul", {}, ...calls.map((f) => {
+      const box = h("pre", { class: "log", "aria-label": `log of the design model, seed ${f.seed}` });
+      const det = h("details", {}, h("summary", {}, "last lines of the design model's log for this call"), box);
+      det.addEventListener("toggle", async () => {
+        if (!det.open || box.textContent) return;
+        try { box.textContent = (await app.backend.jobLog(job.id, 25, f.seed)).trim() || "(no log for this call)"; } catch (e) { box.textContent = e.message; }
+      });
+      return h("li", {}, h("strong", {}, `seed ${f.seed}`), `${f.wall_s != null ? ` (${duration(f.wall_s)})` : ""}: ${f.reason}`, ...(hasLogs ? [det] : []));
+    })));
+}
 
 // Stage line of a working job, for example "the design model is generating the binder, seed 101 (1 of 3), 1 min 12 s in this step".
 function stageLine(job, now) {
@@ -52,7 +81,7 @@ export async function liveJobsPage(app) {
         h("thead", {}, h("tr", {}, ...["Job", "Title", "State", "Designs", "Calls without a design"].map((t) => h("th", { scope: "col" }, t)))),
         h("tbody", {}, ...list.map((j) => h("tr", { "data-job": j.id },
           h("td", {}, h("a", { href: `#/job/${j.id}` }, j.id)), h("td", {}, j.title),
-          h("td", {}, statusChip(j.status), " ", WORKING.includes(j.status) ? h("span", { class: "muted" }, stageLine(j, now)) : ""),
+          h("td", {}, statusChip(shownStatus(j)), " ", WORKING.includes(j.status) ? h("span", { class: "muted" }, stageLine(j, now)) : ""),
           h("td", { class: "num" }, String(j.n_designs)), h("td", { class: "num" }, String(j.n_failed_calls))))))
       : h("p", {}, `No job has been run on ${app.hosted ? "this app" : "this computer"} yet. `, h("a", { href: "#/new" }, "Start one"), "."));
   }
@@ -75,10 +104,14 @@ export function stoppedNotice(app, job) {
     e.target.disabled = true;
     try { const r = await app.backend.rerun(job.id); location.hash = `#/job/${r.id}`; } catch (err) { e.target.disabled = false; box.append(h("p", { class: "error", role: "alert" }, err.message)); }
   } }, "Run again with the same inputs");
+  const state = shownStatus(job), noDesign = state !== job.status;
+  const noDesignText = "No design was made: none of the calls gave one." + (job.failed_calls.length ? " The reason of each call is listed below." : "");
   const box = h("div", { class: "card notice-card", role: "status" },
-    h("p", {}, statusChip(job.status), " ", STATUS_TEXT[job.status] || job.status),
-    ...(job.message ? [h("p", {}, job.message)] : []),
-    h("p", {}, rerun, " ", h("span", { class: "muted" }, "makes a new job with the same file, residues, hotspot, length and seeds; this job stays as it is.")));
+    h("p", {}, statusChip(state), " ", noDesign ? noDesignText : STATUS_TEXT[state] || state),
+    ...(job.message && !(noDesign && job.message.startsWith("No design was made")) ? [h("p", {}, job.message)] : []),
+    ...(!job.designs.length && job.failed_calls.length && !WORKING.includes(job.status) ? [failedCallsBlock(app, job, { heading: `Calls without a design (${job.failed_calls.length} of ${job.inputs.seeds.length})` })] : []),
+    h("p", {}, rerun, " ", h("span", { class: "muted" }, "makes a new job with the same file, residues, hotspot, length and seeds; this job stays as it is.")),
+    ...(job.kind === "local" && app.backend.fullLogUrl ? [fullLogLink(app, job)] : []));
   return box;
 }
 
@@ -102,7 +135,8 @@ export async function liveJobPage(app, job0) {
         h("p", {}, stageLine(job, shownNow)),
         h("p", { class: "muted" }, `Designs finished so far: ${job.designs.length}${job.failed_calls.length ? `, calls without a design: ${job.failed_calls.length}` : ""} (of ${job.inputs.seeds.length} calls). `
           + "They appear on this page when the whole job is done."),
-        h("p", { class: "muted" }, "You can leave this page; the job goes on. This page checks again every few seconds.")));
+        h("p", { class: "muted" }, "You can leave this page; the job goes on. This page checks again every few seconds."),
+        fullLogLink(app, job)));
     } else {
       head.replaceChildren(stoppedNotice(app, job));
     }

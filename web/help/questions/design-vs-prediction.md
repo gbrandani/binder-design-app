@@ -2,7 +2,7 @@
 id: design-vs-prediction
 question: What is the difference between the designed structure and the predicted structure?
 topic: Checking designs
-also: why are there two binders in the viewer; how are the two structures overlaid; what is compared in placement RMSD; is the predicted complex placed on the designed target
+also: why are there two binders in the viewer; why are there two binders in the 3D picture; how are the two structures overlaid; what is compared in placement RMSD; is the predicted complex placed on the designed target
 keywords: designed; predicted; superposition; overlay; RMSD; placement; fold
 status: draft
 see: metric-binder_placement_rmsd, metric-binder_fold_rmsd, metric-target_rmsd, why-second-predictor

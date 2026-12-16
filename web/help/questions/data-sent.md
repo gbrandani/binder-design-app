@@ -7,7 +7,7 @@ keywords: privacy; upload; send; server; data; local storage; sequences; Biohub;
 status: draft
 see: shortlist, why-second-predictor, sign-in, design-file
 ---
-It depends on which version you use. The banner at the top says which one it is.
+It depends on which version you use: the demo pages, the local app or the hosted version. What is sent in each is listed below.
 
 - **The demo pages** (Learn, Tutorial, Examples, Help, and the demo jobs): the page reads pre-computed files from its own server. What you type and tick stays in your browser; the shortlist is kept in your browser only.
 - **The local app** (on the computer of the person who runs it): the structure file you give goes to the service on the same computer and stays there. The sequences of the target and of each designed binder go to the Biohub web service (ESMFold2) for the check. Nothing else leaves the computer.

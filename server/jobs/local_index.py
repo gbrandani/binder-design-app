@@ -27,7 +27,7 @@ def write_index(data_dir):
                             hotspots=i["hotspots"], hotspot_atoms=i["hotspot_atoms"]))
         jobs.append(dict(id=j["id"], target=j["target"], variant=j["variant"], n_designs=len(j["designs"]), n_failed_calls=len(j["failed_calls"]), path=f"jobs/{j['id']}/job.json"))
     shutil.copyfile(REPO / "server" / "metrics.json", data_dir / "metrics.json")
-    index = dict(format_version=1, kind="local", banner="Local runs on this machine. The results are real outputs of the design model and of ESMFold2-Fast.",
+    index = dict(format_version=1, kind="local",
                  source="jobs of server/jobs/run_job.py", validator=dict(name="ESMFold2-Fast"), targets=targets, jobs=jobs)
     tmp = data_dir / "index.json.tmp"
     tmp.write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n")

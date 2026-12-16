@@ -9,7 +9,10 @@ So the app reads the upload itself, keeps only the chosen chains and residues, n
 
 What is read: the first model; ATOM records only (no waters, ligands, ions: HETATM are ignored); hydrogens dropped; the first alternative location of an atom.
 A residue that is not one of the 20 standard amino acids and lies inside a selection stops the job with a message (nothing is guessed).
-Gaps in a selection (consecutive C-alpha atoms more than 4.5 A apart, or a missing C-alpha) are reported, not refused.
+Breaks in a chain (the C atom of a residue more than 2.0 A from the N atom of the next one: residues that are missing from the file) are found by breaks().
+The design model refuses a chain with a break (measured 2026-12-16 with 4BHU chain C, five missing residues: "bond_length ... exceed the polymerization limit of 2.0 A"),
+so a selection is cut at its breaks (split_at_breaks): each continuous segment is given to the model as its own chain, in the same rigid group, and the table keeps
+the numbers of the file (decided with the operator 2026-12-16: most PDB files have such breaks and must still be accepted). The upload preview lists the breaks of each chain.
 """
 import math
 import re
@@ -17,7 +20,7 @@ import re
 AA3 = {"ALA", "ARG", "ASN", "ASP", "CYS", "GLN", "GLU", "GLY", "HIS", "ILE", "LEU", "LYS", "MET", "PHE", "PRO", "SER", "THR", "TRP", "TYR", "VAL"}
 AA1 = {"ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": "Q", "GLU": "E", "GLY": "G", "HIS": "H", "ILE": "I",
        "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F", "PRO": "P", "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V"}
-GAP_A = 4.5  # C-alpha to C-alpha distance above which two consecutive residues are not bonded (a bonded pair is about 3.8 A)
+BOND_MAX = 2.0  # C to N distance (A) above which two consecutive residues are not bonded; a peptide bond is 1.33 A, and the design model refuses a chain with a longer bond (its limit is 2.0 A)
 
 
 class StructureError(ValueError):
@@ -138,12 +141,14 @@ def read_structure(text):
 
 
 def describe(chains):
-    """One line of facts per chain, for the upload preview. labels: the residue numbers as in the file, in file order (insertion codes kept)."""
+    """One line of facts per chain, for the upload preview. labels: the residue numbers as in the file, in file order (insertion codes kept).
+    breaks: the places where the chain is not continuous, as the position (0-based, in labels) of the residue before the break."""
     out = []
     for c, rs in chains.items():
         std = [r for r in rs if r.name in AA3]
         out.append({"chain": c, "residues": len(rs), "standard_residues": len(std), "first": rs[0].label, "last": rs[-1].label,
-                    "sequence": "".join(AA1.get(r.name, "X") for r in rs), "labels": [r.label for r in rs]})
+                    "sequence": "".join(AA1.get(r.name, "X") for r in rs), "labels": [r.label for r in rs],
+                    "breaks": [{"after": i, "a": rs[i].label, "b": rs[i + 1].label, "distance": d} for i, d in breaks_at(rs)]})
     return out
 
 
@@ -178,14 +183,36 @@ def select(chains, chain, rng):
     return sel
 
 
-def gaps(residues):
-    """Pairs of consecutive residues that are not bonded (C-alpha distance > 4.5 A): [(label_a, label_b, distance)]."""
+def breaks_at(residues):
+    """[(position, distance)] for consecutive residues that are not bonded: the C atom of residue k more than BOND_MAX from the N atom of residue k + 1.
+    A pair with a missing C or N atom is not judged here (a selection with missing backbone atoms is refused by select())."""
     out = []
-    for a, b in zip(residues, residues[1:]):
-        d = math.dist(a.atoms["CA"][:3], b.atoms["CA"][:3])
-        if d > GAP_A:
-            out.append((a.label, b.label, round(d, 1)))
+    for k, (a, b) in enumerate(zip(residues, residues[1:])):
+        if "C" in a.atoms and "N" in b.atoms:
+            d = math.dist(a.atoms["C"][:3], b.atoms["N"][:3])
+            if d > BOND_MAX:
+                out.append((k, round(d, 2)))
     return out
+
+
+def breaks(residues):
+    """The same for a selection: [(label_a, label_b, distance)]."""
+    return [(residues[k].label, residues[k + 1].label, d) for k, d in breaks_at(residues)]
+
+
+def stretches(residues):
+    """The continuous stretches of a selection as 'first-last' in the numbers of the file: ['43-58', '60-81', ...]."""
+    return [f"{p[0].label}-{p[-1].label}" if len(p) > 1 else p[0].label for p in split_at_breaks(residues)]
+
+
+def split_at_breaks(residues):
+    """The continuous segments of a selection, in file order: a list of lists of residues (one list when there is no break)."""
+    cuts = [k + 1 for k, _ in breaks_at(residues)]
+    parts, lo = [], 0
+    for hi in cuts + [len(residues)]:
+        parts.append(residues[lo:hi])
+        lo = hi
+    return parts
 
 
 # ---------------------------------------------------------------- writing

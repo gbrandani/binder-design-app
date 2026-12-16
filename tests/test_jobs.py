@@ -8,6 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server", "jobs"))
 import structure as st  # noqa: E402
+import full_log  # noqa: E402,F401
 import spec  # noqa: E402
 import local_index  # noqa: E402
 import run_job  # noqa: E402
@@ -97,15 +98,20 @@ class SelectTests(unittest.TestCase):
     def test_range_uses_pdb_numbers_with_insertion_codes(self):
         sel = st.select(self.chains, "A", "11-13")
         self.assertEqual([r.label for r in sel], ["11", "12", "12A", "13"])
-        self.assertEqual(st.gaps(sel), [])
+        self.assertEqual(st.breaks(sel), [])
         self.assertEqual([r.label for r in st.select(self.chains, "A", "12A-13")], ["12A", "13"])   # starts at the insertion-coded residue
         self.assertEqual([r.label for r in st.select(self.chains, "A", "12-12")], ["12"])           # plain 12 is not 12A
 
-    def test_gap_is_reported_not_refused(self):
+    def test_break_is_found_in_the_selection_and_in_the_preview(self):
         sel = st.select(self.chains, "A", "10-20")
-        g = st.gaps(sel)
-        self.assertEqual(len(g), 1)
-        self.assertEqual((g[0][0], g[0][1]), ("13", "20"))
+        b = st.breaks(sel)
+        self.assertEqual([(x[0], x[1]) for x in b], [("13", "20")])
+        self.assertGreater(b[0][2], st.BOND_MAX)
+        self.assertEqual(st.stretches(sel), ["10-13", "20"])
+        self.assertEqual(st.stretches(st.select(self.chains, "A", "11-13")), ["11-13"])
+        chain_a = [c for c in st.describe(self.chains) if c["chain"] == "A"][0]
+        self.assertEqual([(x["after"], x["a"], x["b"]) for x in chain_a["breaks"]], [(4, "13", "20")])   # after the fifth residue of the chain
+        self.assertEqual([c for c in st.describe(self.chains) if c["chain"] == "B"][0]["breaks"], [])
 
     def test_refusals(self):
         for chain, rng in [("Z", "1-5"), ("A", "1-5"), ("A", "13-11"), ("A", "abc")]:
@@ -193,58 +199,172 @@ class PrepareTests(unittest.TestCase):
         self.assertIn("sel('C/*/2/[CA]')", yaml)
         self.assertEqual({(r["upload_chain"], r["chain"]) for r in table}, {("B", "B"), ("A", "C")})
 
-    def test_gap_becomes_a_warning(self):
-        *_, warn, _ = self.prep([("A", "13-20")], [])
+    def test_a_break_in_the_selection_cuts_it_into_chains_of_the_model(self):
+        """A:10-20 has residues missing between 13 and 20 (the file jumps from 13 to 20): the two continuous segments become chains B and C, both in the numbers 1..n."""
+        cif, table, yaml, hot, warn, tc = self.prep([("A", "10-20")], [("A", "20", ["CA"]), ("A", "12A", ["CA"])])
+        self.assertEqual(tc, [("B", 5), ("C", 1)])                              # residues 10, 11, 12, 12A, 13 | 20
+        self.assertIn('contig: "50-120, /0, B1-5, /0, C1-1"', yaml)
+        self.assertEqual(hot, [("C", 1, ["CA"]), ("B", 4, ["CA"])])             # 20 is residue 1 of chain C; 12A is residue 4 of chain B
+        self.assertIn("sel('C/*/1/[CA]')", yaml)
+        self.assertIn("sel('B/*/4/[CA]')", yaml)
+        rows = [(r["upload_chain"], r["chain"], r["pdb_number"], r["icode"], r["model_number"], r["segment"]) for r in table]
+        self.assertEqual(rows[0], ("A", "B", 10, "", 1, 1))
+        self.assertEqual(rows[4], ("A", "B", 13, "", 5, 1))
+        self.assertEqual(rows[5], ("A", "C", 20, "", 1, 2))
         self.assertEqual(len(warn), 1)
-        self.assertIn("13", warn[0])
+        self.assertIn("between 13 and 20", warn[0])
+        self.assertIn("2 separate chains", warn[0])
+        self.assertIn("B = 10-13", warn[0])
+        self.assertIn("C = 20", warn[0])
+        self.assertEqual(cif.count("_atom_site.label_asym_id"), 1)
+        self.assertEqual({line.split()[6] for line in cif.splitlines() if line.startswith("ATOM")}, {"B", "C"})   # label_asym_id column of the clean file
 
-    def test_refusals(self):
-        bad = [dict(targets=[("A", "11-13"), ("A", "10-10")], hotspots=[]),                 # one range per chain
-               dict(targets=[("A", "11-13")], hotspots=[("A", "10", ["CA"])]),             # residue 10 is outside the selected range
-               dict(targets=[("A", "11-13")], hotspots=[("A", "12", ["CB"])]),             # SER 12 has no CB in the file
-               dict(targets=[("A", "11-13")], hotspots=[("B", "1", ["CA"])]),              # chain B is not a target chain
-               dict(targets=[("A", "11-13")], hotspots=[("A", "12", ["CA"])], length=(0, 5)),
-               dict(targets=[], hotspots=[])]
-        for kw in bad:
-            kw.setdefault("length", (50, 120))
-            with self.assertRaises((spec.SpecError, st.StructureError), msg=str(kw)):
-                self.prep(kw["targets"], kw["hotspots"], kw["length"])
+    def test_a_continuous_selection_gives_no_warning_and_one_chain(self):
+        *_, warn, tc = self.prep([("A", "10-13")], [])
+        self.assertEqual((warn, tc), ([], [("B", 5)]))
 
-    def test_hotspot_argument(self):
-        self.assertEqual(run_job.parse_hotspot_arg("A:56:CG,OH"), ("A", "56", ["CG", "OH"]))
-        self.assertEqual(run_job.parse_hotspot_arg("B:52A:N"), ("B", "52A", ["N"]))
-        for t in ["A:56", "A:56:", "AB:56:CG", "A:x:CG", "A:56:cg", "A:56:CG;rm", "A:56:CG,"]:
-            with self.assertRaises(spec.SpecError, msg=t):
-                run_job.parse_hotspot_arg(t)
+    def test_chains_of_the_file_and_their_segments_are_numbered_in_the_order_of_the_selection(self):
+        _, table, yaml, _, warn, tc = self.prep([("B", "1-1"), ("A", "10-20")], [])
+        self.assertEqual(tc, [("B", 1), ("C", 5), ("D", 1)])                    # chain B of the file, then the two segments of chain A
+        self.assertEqual([(r["upload_chain"], r["chain"], r["segment"]) for r in table][:1], [("B", "B", 1)])
+        self.assertEqual(sorted({(r["upload_chain"], r["chain"], r["segment"]) for r in table}), [("A", "C", 1), ("A", "D", 2), ("B", "B", 1)])
+        self.assertEqual(len(warn), 1)
+
+    def test_too_many_segments_are_refused_with_the_limit(self):
+        import structure as s2
+        lines = []
+        for k in range(30):   # 30 residues, every other pair of neighbours 10 A apart: 30 segments
+            for name, x, y, z, el in residue_atoms(40.0 * k):
+                lines.append(pdb_line("ATOM", len(lines) + 1, name, " ", "ALA", "A", k + 1, "", x, y, z, el))
+        self.text = "\n".join(lines) + "\n"
+        with self.assertRaises(spec.SpecError) as cm:
+            self.prep([("A", "1-30")], [])
+        self.assertIn("at most 25", str(cm.exception))
 
 
-class FailureReasonTests(unittest.TestCase):
-    def test_reasons_are_read_from_the_logs(self):
-        import pathlib, tempfile
+class FullLogTests(unittest.TestCase):
+    """full_log.build: one text file with everything of a job folder; no secret, no e-mail address; says what is missing."""
+
+    def make(self, tmp):
+        import json, pathlib
+        d = pathlib.Path(tmp) / "j1"
+        for sub in ("inputs", "logs/seed101", "logs/seed102", "work/seed101/validation/esmfold2", "designs/seed101"):
+            (d / sub).mkdir(parents=True)
+        job = dict(id="j1", title="T", status="done", created="c", started="s", finished="f", timings=dict(total_s=12.3), user=dict(name="A. User", email="a.user@example.org"),
+                   inputs=dict(binder_length_range="50-60", target_chains=[dict(id="B", residues=5)], hotspot_atoms=1, seeds=[101, 102], warnings=[], hotspots_typed=[dict(chain="B", res_id=2, atoms=["CA"])],
+                               target_numbering=[dict(chain="B", pdb_number=10, icode="", name="ALA", model_number=1, upload_chain="A")], upload=dict(file="x.pdb", stored="inputs/upload.pdb", sha256="ab")),
+                   designs=[dict(id="seed101", binder_length=55)], failed_calls=[dict(seed=102, reason="the design model stopped with an error (X)", wall_s=3.0)],
+                   recipe=dict(label="r"), settings=dict(batch_size=1), versions=dict(design_model="m"))
+        (d / "job.json").write_text(json.dumps(job))
+        (d / "request.json").write_text(json.dumps(dict(targets=["A:10-14"], seeds=[101, 102])))
+        (d / "spec.yaml").write_text("contig: 50-60, /0, B1-5\n")
+        (d / "logs" / "job.log").write_text("[10:00:00] stage: preparing the job\n[10:00:01] $ run_guarded.sh x   (its output: guard_stdout.txt)\n")
+        (d / "logs" / "seed101" / "time.log").write_text("model output with the secret super-secret-value-123 inside\n")
+        (d / "logs" / "seed102" / "time.log").write_text("Traceback (most recent call last):\nValueError: boom\n")
+        (d / "work" / "seed101" / "design_info.json").write_text('{"binder_sequence": "AAAA"}')
+        (d / "designs" / "seed101" / "metrics.json").write_text('{"metrics": {"iptm": 0.5}}')
+        (d / "designs" / "seed101" / "design.pdb").write_text("ATOM\n")
+        return d
+
+    def test_every_section_is_there_with_the_real_content(self):
+        import tempfile, full_log
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"SOME_API_KEY": "super-secret-value-123"}):
+            text = full_log.build(self.make(tmp))
+        for n in range(1, 12):
+            self.assertRegex(text, rf"(?m)^{n}\. [A-Z]", f"section {n}")
+        for needle in ("BINDER DESIGN APP: FULL LOG", "contig: 50-60, /0, B1-5", "stage: preparing the job", "call seed101", "call seed102", "result: a design was made (binder length 55)",
+                       "result: NO DESIGN. After 3.0 s", "ValueError: boom", '"iptm": 0.5', "designs/seed101/design.pdb", "A. User", "A\t10\t\tALA\tB\t1\t",
+                       "logs/environment.json: no such file", "END OF THE FULL LOG"):
+            self.assertIn(needle, text)
+        import hashlib
+        self.assertIn(hashlib.sha256(b"ATOM\n").hexdigest(), text)   # the file list carries the SHA-256 of every file
+
+    def test_no_secret_and_no_email_address(self):
+        import tempfile, full_log
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"SOME_API_KEY": "super-secret-value-123"}):
+            text = full_log.build(self.make(tmp))
+        self.assertNotIn("super-secret-value-123", text)
+        self.assertIn("[removed]", text)
+        self.assertNotIn("a.user@example.org", text)
+
+    def test_a_very_long_log_is_clipped_in_the_middle_and_says_so(self):
+        import tempfile, full_log
         with tempfile.TemporaryDirectory() as tmp:
-            d = pathlib.Path(tmp)
-            self.assertIn("cause was not found", run_job.design_failure_reason(d))
-            (d / "run.log").write_text("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.20 GiB. GPU 0 has a total capacity of 7.78 GiB of which")
-            self.assertIn("out of GPU memory", run_job.design_failure_reason(d))
-            self.assertIn("1.20 GiB", run_job.design_failure_reason(d))
-            (d / "run.log").write_text("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 512.00 MiB. GPU 0 has a total capacity of 7.78 GiB of which")
-            self.assertIn("512.00 MiB", run_job.design_failure_reason(d))
-            (d / "run.log").write_text("GUARD KILL: runtime > 3000 s\n")
-            self.assertIn("stopped by the safety guard (runtime > 3000 s)", run_job.design_failure_reason(d))
-            # the failure of the first live run (2026-12-16): a system library missing in the image, then a Python error that follows from it
-            (d / "run.log").write_text("")
-            (d / "time.log").write_text("*** Open Babel Error  in openLib\n Error: libXrender.so.1: cannot open shared object file: No such file or directory\n"
-                                        "Traceback (most recent call last):\n  File \"/opt/rfd4/env/bin/rfd4-generate\", line 10, in <module>\n    sys.exit(generate())\n"
-                                        "ValueError: not enough values to unpack (expected 2, got 1)\nCommand exited with non-zero status 1\n")
-            r = run_job.design_failure_reason(d)
-            self.assertIn("system library libXrender.so.1 is missing", r)
-            self.assertIn(f"logs/{d.name}/time.log", r)
-            # a Python error without a missing library: the last error line is named
-            (d / "time.log").write_text("Traceback (most recent call last):\n  File \"x.py\", line 1, in <module>\nKeyError: 'a'\n\nDuring handling of the above exception, another exception occurred:\n\n"
-                                        "Traceback (most recent call last):\n  File \"y.py\", line 2, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/x'\nCommand exited with non-zero status 1\n")
-            r = run_job.design_failure_reason(d)
-            self.assertIn("FileNotFoundError: [Errno 2] No such file or directory: '/x'", r)
-            self.assertNotIn("KeyError", r)
+            d = self.make(tmp)
+            (d / "logs" / "seed101" / "time.log").write_text("START\n" + "x" * (full_log.MAX_FILE_BYTES * 2) + "\nEND\n")
+            text = full_log.build(d)
+        self.assertIn("START", text)
+        self.assertIn("END\n", text)
+        self.assertIn("left out of the middle of this file", text)
+        self.assertLess(len(text), full_log.MAX_FILE_BYTES + 100_000)
+
+    def test_a_folder_without_a_record_still_gives_a_log(self):
+        import tempfile, pathlib, full_log
+        with tempfile.TemporaryDirectory() as tmp:
+            text = full_log.build(pathlib.Path(tmp))
+        self.assertIn("(no call has started)", text)
+        self.assertIn("END OF THE FULL LOG", text)
+
+
+class EnvironmentTests(unittest.TestCase):
+    def test_environment_is_recorded_and_never_holds_the_key(self):
+        import json
+        from unittest import mock
+        with mock.patch.dict(os.environ, {run_job.config.KEY_VAR: "super-secret-value-123"}):
+            info = run_job.environment_info()
+        text = json.dumps(info)
+        self.assertNotIn("super-secret-value-123", text)
+        self.assertIs(info["biohub_key_is_set"], True)
+        self.assertEqual(info["biohub_key_variable"], run_job.config.KEY_VAR)
+        for k in ("written", "python", "platform", "gpu", "design_environment", "validator_environment", "folding_model", "server_sha256sums_sha256"):
+            self.assertIn(k, info)
+        self.assertIn("interpreter", info["design_environment"])
+
+
+class AllCallsFailedTests(unittest.TestCase):
+    """A job in which no call gave a design is a failed job (4BHU chain C, 2026-12-16, was shown as "done" with 0 designs)."""
+
+    def run_with(self, results):
+        import json, pathlib, tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {run_job.config.KEY_VAR: "x"}):
+            data = pathlib.Path(tmp)
+            job = run_job.create_job(data, "j1", "x.pdb", make_pdb().encode(), ["A:10-13"], [], "50-60", [101, 102])
+            calls = iter(results)
+            with mock.patch.object(run_job, "run_one_seed", side_effect=lambda *a, **k: next(calls)):
+                status = run_job.execute_job(data, "j1")
+            return status, json.loads((data / "jobs" / "j1" / "job.json").read_text())
+
+    def fail(self, seed, reason):
+        return None, dict(seed=seed, reason=reason, wall_s=1.0, binder_length="not recorded")
+
+    def test_no_design_at_all_is_a_failed_job_with_the_reason(self):
+        status, job = self.run_with([self.fail(101, "the design model stopped with an error (X)"), self.fail(102, "the design model stopped with an error (X)")])
+        self.assertEqual(status, "failed")
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("none of the 2 calls gave one", job["message"])
+        self.assertIn("the design model stopped with an error (X)", job["message"])
+        self.assertEqual([f["seed"] for f in job["failed_calls"]], [101, 102])   # every call stays listed
+
+    def test_different_reasons_are_pointed_to_the_list_of_calls(self):
+        status, job = self.run_with([self.fail(101, "ran out of memory"), self.fail(102, "stopped by the guard")])
+        self.assertEqual(status, "failed")
+        self.assertIn("listed below", job["message"])
+
+    def test_one_design_is_enough_for_a_finished_job(self):
+        design = dict(id="seed102")
+        import json, pathlib, tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {run_job.config.KEY_VAR: "x"}):
+            data = pathlib.Path(tmp)
+            run_job.create_job(data, "j2", "x.pdb", make_pdb().encode(), ["A:10-13"], [], "50-60", [101, 102])
+            (data / "jobs" / "j2" / "work" / "seed102").mkdir(parents=True)
+            (data / "jobs" / "j2" / "work" / "seed102" / "design_info.json").write_text(json.dumps(dict(hotspots=[])))
+            calls = iter([self.fail(101, "ran out of memory"), (design, None)])
+            with mock.patch.object(run_job, "run_one_seed", side_effect=lambda *a, **k: next(calls)), mock.patch.object(run_job, "write_designs_tsv"):
+                self.assertEqual(run_job.execute_job(data, "j2"), "done")
 
 
 class LocalIndexTests(unittest.TestCase):

@@ -34,6 +34,19 @@ export function ends(text) {
   return m ? [m[1], m[2] == null ? m[1] : m[2]] : null;
 }
 
+// The places where the selected residues of a chain are not continuous (residues missing from the file): the design model refuses such a chain, so the page says so
+// before the start. chain: one entry of /api/inspect (labels, breaks); returns {breaks: [{a, b, distance}], stretches: ["43-58", "60-81", ...]} for the range typed.
+export function continuity(chain, rangeText) {
+  const e = ends(rangeText || ""), labels = chain.labels || [];
+  const lo = e ? labels.indexOf(e[0]) : 0, hi = e ? labels.indexOf(e[1]) : labels.length - 1;
+  if (lo < 0 || hi < lo) return { breaks: [], stretches: [] };
+  const inside = (chain.breaks || []).filter((x) => x.after >= lo && x.after + 1 <= hi);
+  const cuts = [...inside.map((x) => x.after + 1), hi + 1], stretches = [];
+  let from = lo;
+  for (const c of cuts) { stretches.push(c - from > 1 ? `${labels[from]}-${labels[c - 1]}` : labels[from]); from = c; }
+  return { breaks: inside, stretches };
+}
+
 const rowOf = (k, v) => [h("dt", {}, k), h("dd", {}, v)];
 
 export async function liveNewJobPage(app) {
@@ -42,7 +55,7 @@ export async function liveNewJobPage(app) {
   const st = {
     file: null, text: "", format: "pdb", info: null, use: {}, range: {},
     hotText: "", rule: rules.default, seed: "1", atoms: null, atomsError: "", manual: new Map(),
-    length: "50-120", n: "3", firstSeed: "101", title: "", rationale: "", basedOn: "",
+    length: "50-120", n: "8", firstSeed: "101", title: "", rationale: "", basedOn: "",
   };
   const fieldInputs = {};
   const viewer = createPreviewViewer({ height: 320 });
@@ -56,6 +69,7 @@ export async function liveNewJobPage(app) {
     const bad = chainsUsed().filter((c) => !rangeOk(st.range[c.chain] || ""));
     return bad.map((c) => `chain ${c.chain}: the residue range "${st.range[c.chain]}" cannot be read; write it like ${c.first}-${c.last}`);
   };
+  const breakText = (breaks) => breaks.slice(0, 6).map((x) => `${x.a} and ${x.b}`).join(", ") + (breaks.length > 6 ? `, and ${breaks.length - 6} more` : "");
   const maxN = status.max_designs || 20;   // the service refuses more; the number is checked before any list of seeds is built
   const seeds = () => {
     const n = +st.n, first = +st.firstSeed;
@@ -149,7 +163,8 @@ export async function liveNewJobPage(app) {
           cb.addEventListener("change", () => { st.use[c.chain] = cb.checked; st.range[c.chain] = st.range[c.chain] || `${c.first}-${c.last}`; rng.disabled = !cb.checked; st.atoms = null; refreshAll(); });
           rng.addEventListener("input", () => { st.range[c.chain] = rng.value; st.atoms = null; refreshAll(); });
           return h("tr", {}, h("td", {}, cb), h("td", {}, c.chain),
-            h("td", { class: "num" }, c.standard_residues === c.residues ? String(c.residues) : `${c.residues} (${c.standard_residues} standard amino acids)`), h("td", {}, `${c.first} – ${c.last}`), h("td", {}, rng));
+            h("td", { class: "num" }, (c.standard_residues === c.residues ? String(c.residues) : `${c.residues} (${c.standard_residues} standard amino acids)`)
+              + (c.breaks && c.breaks.length ? `; ${c.breaks.length} break${c.breaks.length === 1 ? "" : "s"} (residues missing from the file)` : "")), h("td", {}, `${c.first} – ${c.last}`), h("td", {}, rng));
         }))));
   }
 
@@ -163,6 +178,15 @@ export async function liveNewJobPage(app) {
       const i = c.labels.indexOf(from), j = c.labels.indexOf(to);
       const lo = i >= 0 && j >= i ? i : 0, hi = i >= 0 && j >= i ? j : c.labels.length - 1;
       const rows = c.labels.slice(lo, hi + 1).map((l, k) => [c.chain, l, c.sequence[lo + k]]);
+      const { breaks, stretches } = bad ? { breaks: [], stretches: [] } : continuity(c, st.range[c.chain]);
+      if (breaks.length) {
+        // residues that are missing from the file: the design model refuses a chain with an impossible bond, so each continuous segment is given to it as a chain of its own
+        const only = (s) => { st.range[c.chain] = s.includes("-") ? s : `${s}-${s}`; st.atoms = null; renderChains(); refreshAll(); };
+        stripsBox.append(h("div", { class: "callout segments-note", role: "note" },
+          h("p", {}, `Chain ${c.chain} has ${breaks.length} break${breaks.length === 1 ? "" : "s"} in the residues you chose: residues are missing from the file between ${breakText(breaks)} (the C atom of one residue is more than 2 Å from the N atom of the next one; a peptide bond is 1.3 Å). `
+            + `The ${stretches.length} continuous segments are given to the design model as separate chains, kept in the arrangement they have in your file: ${stretches.join(", ")}.`),
+          h("p", {}, "To use only one segment, press its button or type its range above: ", ...stretches.flatMap((s) => [h("button", { type: "button", class: "small", onclick: () => only(s) }, `only ${s}`), " "]))));
+      }
       stripsBox.append(sequenceStrip(c.chain, rows, { mark: (resi) => (hot.has(`${c.chain}:${resi}`) ? "hot" : ""), title: (r) => [h("strong", {}, `${r[0]}${r[1]} ${r[2]}`), ...(hot.has(`${r[0]}:${r[1]}`) ? [h("br"), "hotspot residue"] : [])] }));
     }
     if (chainsUsed().length) stripsBox.prepend(h("p", { class: "muted" }, "The residues you give the model, one line per chain, in groups of ten with the number of the first residue of each group (numbers as in your file). Hotspot residues are underlined and blue."));
@@ -222,7 +246,7 @@ export async function liveNewJobPage(app) {
     for (const p of cas) for (const q of cas) spread = Math.max(spread, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
     const nAtoms = hotspotArgs().reduce((a, s) => a + s.split(":")[2].split(",").length, 0);
     hotspotOut.replaceChildren(
-      h("p", {}, `Each atom is followed by its solvent-accessible surface area (SASA, in Å²; probe ${st.atoms.probe} Å, calculated on your target residues alone, chain by chain). Atoms with a SASA of at least ${st.atoms.threshold} Å² are shown in bold: the rule picks among those. `
+      h("p", {}, `The solvent-accessible surface area (SASA), measured in Å², is shown next to the atom names for each hotspot residue (probe ${st.atoms.probe} Å, calculated on your target residues alone, chain by chain). Atoms with a SASA of at least ${st.atoms.threshold} Å² are shown in bold: the rule picks among those. `
         + "Tick or untick any atom: what is ticked is exactly what the model is told."),
       ...st.atoms.residues.map((r) => {
         const key = `${r.chain}:${r.label}`;
@@ -236,7 +260,7 @@ export async function liveNewJobPage(app) {
               st.manual.set(key, now);
               renderHotspot(); refreshAll(true);
             });
-            return h("label", { class: "check atom" + (a.exposed ? " exposed" : "") }, cb, " ", h("span", { class: a.exposed ? "strong" : "muted" }, a.name), " ", h("span", { class: "muted", title: "solvent-accessible surface area of this atom, in square ångström" }, `SASA ${fmt(a.sasa, 1)} Å²`));
+            return h("label", { class: "check atom" + (a.exposed ? " exposed" : "") }, cb, " ", h("span", { class: a.exposed ? "strong" : "muted" }, a.name), " ", h("span", { class: "muted", title: "solvent-accessible surface area (SASA) of this atom, in square ångström (Å²)" }, fmt(a.sasa, 1)));
           }));
       }),
       h("ul", {}, h("li", {}, `${st.atoms.residues.length} residue${st.atoms.residues.length === 1 ? "" : "s"}, ${nAtoms} atoms flagged`),
@@ -289,7 +313,10 @@ export async function liveNewJobPage(app) {
       h("dl", {},
         ...(st.basedOn ? rowOf("Started from", `the design file of ${st.basedOn}`) : []),
         ...rowOf("Structure file", st.info ? `${st.info.file} (sha256 ${st.info.sha256.slice(0, 12)}…)` : "not chosen yet"),
-        ...rowOf("Target", chainsUsed().length ? targets().map((t) => `chain ${t.replace(":", ", residues ")}`).join("; ") : "not chosen yet"),
+        ...rowOf("Target", chainsUsed().length ? chainsUsed().map((c) => {
+          const base = `chain ${c.chain}, residues ${st.range[c.chain].trim()}`, st2 = rangeOk(st.range[c.chain] || "") ? continuity(c, st.range[c.chain]).stretches : [];
+          return st2.length > 1 ? `${base}, given to the model as ${st2.length} separate chains (${st2.join(", ")}) because residues are missing between them` : base;
+        }).join("; ") : "not chosen yet"),
         ...rowOf("Hotspot", hs.length ? hs.map((x) => x.replace(/^(.+?):(.+?):/, "$1 $2: ")).join("; ") : "none given (the model is not told where the binder should bind)"),
         ...rowOf("Binder length", L ? `${L} residues (one value drawn at random for each design; the model is not told the range)` : "not valid yet"),
         ...rowOf("Designs", S ? `${S.length} (seeds ${S.length > 6 ? `${S[0]} to ${S[S.length - 1]}` : S.join(", ")}), one design per seed` : "not valid yet"),

@@ -2,7 +2,8 @@
 // predicted complex (ESMFold2-Fast) placed on the design by superposing the targets. Drawing is done by 3Dmol.js (vendored, BSD-3-Clause).
 import { h, parsePdb, parseCif, placePrediction, contactResidues, RAMP, rampHex } from "./util.js";
 
-const COL = { target: "#b3b3b3", binder: "#f47230", hotspot: "#257de0", predicted: "#00b894", contact: "#666666" };
+const OTHER_OPACITY = 0.45;
+const COL = { other: "#a8a8a8", target: "#b3b3b3", binder: "#f47230", hotspot: "#257de0", predicted: "#00b894", contact: "#666666" };
 // confidence ramp: one blue hue, light = lower value (single-hue magnitude scale, no good/bad colours)
 const ramp = (v) => parseInt(rampHex(v, 0.5, 1.0).slice(1), 16);
 
@@ -149,14 +150,14 @@ export function createPreviewViewer({ height = 300 } = {}) {
       }
       v.removeAllModels();
       const m = v.addModel(text, format);
-      m.setStyle({}, { cartoon: { color: "#dddddd" } });
+      m.setStyle({}, { cartoon: { color: COL.other, opacity: OTHER_OPACITY } });   // what is not chosen stays visible but slightly transparent, so that the chosen residues stand out
       for (const t of target) m.setStyle({ chain: t.chain, resi: `${t.from}-${t.to}` }, { cartoon: { color: COL.target } });
       for (const x of hotspots) m.setStyle({ chain: x.chain, resi: x.resi }, { cartoon: { color: COL.hotspot }, stick: { color: COL.hotspot, radius: 0.22 } }, true);
       v.render();
       if (!framed) { v.zoomTo(); framed = true; }
       canvas.dataset.atoms = String(v.selectedAtoms({}).length);
-      legend.replaceChildren(...[["#dddddd", "other chains and residues in the file"], [COL.target, "target residues you chose"], ...(hotspots.length ? [[COL.hotspot, "hotspot residues"]] : [])]
-        .map(([c, t]) => h("li", {}, h("span", { class: "swatch", style: `background:${c}` }), " ", t)));
+      legend.replaceChildren(...[[COL.other, "chains and residues you did not choose (slightly transparent)", OTHER_OPACITY], [COL.target, "target residues you chose"], ...(hotspots.length ? [[COL.hotspot, "hotspot residues"]] : [])]
+        .map(([c, t, o]) => h("li", {}, h("span", { class: "swatch", style: `background:${c}${o ? `;opacity:${o}` : ""}` }), " ", t)));
     },
     reset() { framed = false; },
     // call once the element is on the page (a viewer drawn into a detached element has no size)

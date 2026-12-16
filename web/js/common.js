@@ -69,6 +69,7 @@ export function recipeCard(job, { open = true } = {}) {
       ...row("Target", i.target_chains.map((c) => `chain ${c.id}, ${c.residues} residues`).join("; ")),
       ...(job.inputs.target_numbering ? row("Numbering", h("span", {}, "The design model numbers each target chain from 1, so the structure view, the tables and the sequence strips use these numbers. In your file: ",
         i.target_chains.map((c) => `chain ${c.id} = ${fileRange(job, c.id)}`).join("; "), ".")) : []),
+      ...(i.warnings && i.warnings.length ? row("Notes on the input", h("span", {}, i.warnings.join(" "))) : []),
       ...row("Hotspot", i.hotspot_atoms ? `${i.hotspot_atoms} atoms: ` + (i.hotspots.length ? hotspotText(i.hotspots, job) : hotspotTyped(i.hotspots_typed || [], job)) : "none given (the model is not told where the binder should bind)"),
       ...row("Binder length", `${i.binder_length_range} residues (one value drawn at random for each design; the model is not told the range)`),
       ...row("How the target is given", job.recipe.label + ". " + job.recipe.atoms_given + "; " + job.recipe.coordinates),

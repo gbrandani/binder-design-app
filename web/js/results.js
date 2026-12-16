@@ -3,7 +3,7 @@
 import { h, fmt, rampHex, RAMP } from "./util.js";
 import { scatter, strips, showTip, hideTip } from "./plots.js";
 import { createViewer } from "./viewer.js";
-import { liveJobPage, stoppedNotice, WORKING } from "./live.js";
+import { liveJobPage, stoppedNotice, failedCallsBlock, fullLogLink, WORKING } from "./live.js";
 import { DEFAULT_COLUMNS, SOURCE_NAME, fmtMetric, metricLabel, withMetricTip, recipeCard, sequenceStrip, hotspotText, fileLabel, fileRange, referenceSection, referenceCell } from "./common.js";
 
 const storeKey = (jobId) => `binder-design-demo:shortlist:${jobId}`;
@@ -127,8 +127,7 @@ export async function jobPage(app, jobId) {
       }))));
 
   const failed = job.failed_calls.length
-    ? h("div", { class: "card" }, h("h3", {}, `${job.failed_calls.length} of ${job.inputs.seeds.length} calls produced no design`),
-        h("ul", {}, ...job.failed_calls.map((f) => h("li", {}, `seed ${f.seed}: ${f.reason}`))),
+    ? h("div", { class: "card" }, failedCallsBlock(app, job, { heading: `${job.failed_calls.length} of ${job.inputs.seeds.length} calls produced no design` }),
         h("p", { class: "muted" }, "These are shown, not hidden: a call that ran out of memory gives no structure to evaluate."))
     : null;
 
@@ -138,6 +137,7 @@ export async function jobPage(app, jobId) {
     h("h1", {}, job.title),
     ...(local && job.status !== "done" ? [stoppedNotice(app, job)] : []),
     h("p", { class: "lead" }, `${designs.length} design${designs.length === 1 ? "" : "s"}. The table shows every design with the metrics of the validator; nothing is filtered, ranked or marked good or bad. Click a metric name to sort; hover or focus it to read what it measures and where it can mislead.`),
+    ...(local && job.status === "done" ? [fullLogLink(app, job)] : []),
     h("div", { class: "job-grid" },
       h("div", { class: "job-main" }, recipeCard(job, { open: false }), h("h2", {}, "Designs"), chooser, tableBox, ...(failed ? [failed] : []), ...(refBox ? [refBox] : []), h("h2", {}, "Plots"), plotBox, shortBox),
       h("aside", { class: "job-side" }, h("h2", {}, "3D view"), viewer.el, infoBox)));

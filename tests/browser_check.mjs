@@ -145,7 +145,7 @@ try {
     ok((await evalJs(`document.querySelector('#app h1').textContent`)) === "Examples", "Examples: the page is called Examples");
     ok((await evalJs(`[...document.querySelectorAll('#nav a')].map((a) => a.textContent).join(', ')`)) === "New job, Jobs, Learn, Tutorial, Examples, Help", "the menu is New job, Jobs, Learn, Tutorial, Examples, Help (operator's order)");
     ok((await evalJs(`document.querySelector('#nav a.on').textContent`)) === "Examples", "the menu marks the page on the screen");
-    ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Demo. Nothing is computed here."), "banner text from the data");
+    ok((await evalJs(`document.getElementById('banner')`)) === null, "no banner at the top of the page (removed at the operator's request)");
     ok((await evalJs(`document.querySelector('.start-help')`)) == null, "the 'page has not started' help is gone once the page runs");
     await noVerdict("examples");
     await shot("01-examples");
@@ -484,7 +484,7 @@ try {
         // ---- Examples and Jobs with the service
         await goLive("#/examples", `${q(".card.target")} >= 4`, "examples (service)");
         ok((await evalJs(q(".card.target"))) === 4, "service: Examples lists the four demo examples and nothing of the user's own (those are on the Jobs page)");
-        ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Local app."), "service: the banner says this is the local app, not the demo");
+        ok((await evalJs(`document.getElementById('banner')`)) === null, "service: no banner at the top of the page");
         ok((await evalJs(`document.getElementById('foot').textContent`)).includes("talks to the service on this computer"), "service: the footer says what leaves the computer (the static footer would be false here)");
         ok((await evalJs(`document.title`)) === "Examples · Binder design", "service: the title does not say demo");
         ok((await evalJs(`document.querySelector('a[href="#/new?target=05_CD45"]')`)) == null, "service: no 'New job with this target' button (a demo target has no structure file to upload)");
@@ -498,6 +498,9 @@ try {
         ok(recipe.includes("Numbering") && recipe.includes("chain A of your file, residues 101 to"), "service: the recipe card says which numbers of the file the model's numbers are");
         ok(/\(A\d+ in your file\)/.test(recipe), "service: the hotspot is shown with its numbers in the file too");
         ok((await evalJs(`document.querySelector('.notice-card')`)) == null, "service: a finished job has no 'stopped' message");
+        ok((await evalJs(`(() => { const a = document.getElementById('download-full-log'); return !!a && a.getAttribute('download') === 'jfixture_full_log.txt' && a.href.endsWith('/api/jobs/jfixture/full-log'); })()`)), "service: a finished job offers the download of its full log");
+        const fl = await evalJs(`fetch(document.getElementById('download-full-log').href).then(async (r) => ({ s: r.status, d: r.headers.get('content-disposition'), t: await r.text() }))`);
+        ok(fl.s === 200 && fl.d.includes('attachment; filename="jfixture_full_log.txt"') && fl.t.startsWith("BINDER DESIGN APP: FULL LOG OF ONE JOB") && fl.t.includes("END OF THE FULL LOG"), "service: the full log downloads as a text file with all its sections");
         await shot("11-live-job");
         const did = (await (await fetch(`${liveBase}/api/jobs/jfixture`)).json()).designs[0].id;
         await goLive(`#/job/jfixture/${did}`, `${q(".seq-chain")} >= 2`, "fixture design page");
@@ -539,14 +542,28 @@ try {
         ok((await evalJs(`document.body.innerText`)).includes("2 chains"), "New job: the file's chains are listed");
         ok((await evalJs(`document.querySelector('[aria-label="use chain A as target"]').checked`)) === false, "New job: no chain is chosen for the user");
         await click('[aria-label="use chain A as target"]');
+        await waitFor(`${q(".new-grid .seq")} === 1 && document.querySelector('.viewer-canvas canvas')`, "sequence strip and viewer (whole chain)");
+        // the file has residues missing between 13 and 20: the whole chain is accepted and cut into two chains for the model; the page says where, and offers each segment on its own
+        const note = await evalJs(`(document.querySelector('.segments-note') || {}).textContent || ''`);
+        ok(note.includes("Chain A has 1 break in the residues you chose: residues are missing from the file between 13 and 20"), "New job: a range with a break is explained (where)");
+        ok(note.includes("The 2 continuous segments are given to the design model as separate chains") && note.includes("10-13, 20."), "New job: the page says that the segments become separate chains and lists them");
+        ok(!(await evalJs(`document.body.innerText`)).includes("cannot be started") && !(await evalJs(`document.getElementById('start-job').disabled`)), "New job: a selection with a break is not refused; Start is enabled");
+        ok((await evalJs(`document.body.innerText`)).includes("1 break (residues missing from the file)"), "New job: the chain table says that the chain has a break");
+        ok((await evalJs(`document.querySelector('.recipe').textContent`)).includes("given to the model as 2 separate chains (10-13, 20)"), "New job: the recipe card says that the target goes to the model as 2 separate chains");
+        await evalJs(`[...document.querySelectorAll('.segments-note button')].find((b) => b.textContent === 'only 10-13').click()`);
+        await settle(400);
+        ok((await evalJs(`document.querySelector('[aria-label="residue range of chain A"]').value`)) === "10-13" && !(await evalJs(`document.body.innerText`)).includes("residues are missing from the file between"), "New job: the button 'only 10-13' sets the range to that segment and the note goes away");
         await typeInto('[aria-label="residue range of chain A"]', "10-13");
-        await waitFor(`${q(".new-grid .seq")} === 1 && document.querySelector('.viewer-canvas canvas')`, "sequence strip and viewer");
+        await settle(400);
+        // what is not chosen (chain B here) is drawn slightly transparent; what is chosen is not
+        ok((await evalJs(`(() => { const v = document.querySelector('.viewer-canvas').v3d; const o = v.selectedAtoms({ chain: 'B' })[0].style.cartoon.opacity; const t = v.selectedAtoms({ chain: 'A', resi: 11 })[0].style.cartoon.opacity; return o > 0.2 && o < 0.8 && (t === undefined || t === 1); })()`)), "New job: the chain that is not chosen is slightly transparent and the chosen residues are not");
         ok((await evalJs(`document.querySelector('.new-grid .seq-chain').textContent`)) === "Chain A (5 residues)", "New job: the strip shows the chosen range (10, 11, 12, 12A, 13)");
         await typeInto("#hotspot-residues", "A:10");
         await waitFor(q("fieldset.atoms"), "hotspot atoms");
         ok((await evalJs(`document.querySelector('fieldset.atoms legend').textContent`)).startsWith("Ala 10, chain A"), "New job: the atoms of the hotspot residue are listed with the residue's name");
         ok((await evalJs(q("fieldset.atoms input[type=checkbox]"))) === 5, "New job: every atom of the residue (N, CA, C, O, CB) can be ticked");
-        ok((await evalJs(`document.querySelector('fieldset.atoms label.atom').textContent`)).includes("SASA") && (await evalJs(`document.querySelector('fieldset.atoms label.atom').textContent`)).includes("Å²"), "New job: the number after each atom is labelled as its SASA in Å²");
+        ok(/^\s*[A-Z0-9]+\s+\d+\.\d\s*$/.test(await evalJs(`document.querySelector('fieldset.atoms label.atom').textContent`)), "New job: each atom is followed by its SASA as a bare number, with no label or unit");
+        ok((await evalJs(`document.querySelector('.step:has(fieldset.atoms)').innerText`)).includes("SASA), measured in Å², is shown next to the atom names for each hotspot residue"), "New job: the sentence above the atoms says that the numbers are SASA in Å²");
         const flagged0 = await evalJs(`document.querySelectorAll('fieldset.atoms input:checked').length`);
         ok(flagged0 >= 1 && flagged0 <= 3, "New job: the default rule flags at most three atoms (" + flagged0 + ")");
         await click("fieldset.atoms input[type=checkbox]");
@@ -561,6 +578,7 @@ try {
         await waitFor(q("fieldset.atoms"), "hotspot atoms again");
         await typeInto('.step input[type=text][value="50-120"]', "50-60");
         // the number of designs: a number field with arrows and limits; too large a number is refused by the page and does not build anything
+        ok((await evalJs(`document.querySelector('.step input[type=number]').value`)) === "8", "New job: the default number of designs is 8");
         ok((await evalJs(`(() => { const e = document.querySelector('.step input[type=number]'); return [e.min, e.max, e.step].join(',') })()`)) === "1,20,1", "New job: the number of designs is a number field with limits 1 to 20 and step 1");
         await typeInto('.step input[type=number]', "1000000000");
         await settle(300);
@@ -585,6 +603,8 @@ try {
         await waitFor(`document.querySelector('.notice-card .chip-failed')`, "failed job", 30000);
         const stopped = await evalJs(`document.querySelector('.notice-card').textContent`);
         ok(stopped.includes("Run again with the same inputs") && stopped.length > 80, "service: the page follows a job to its end and says what happened (" + stopped.slice(0, 60).replace(/\s+/g, " ") + "…)");
+        ok((await evalJs(`!!document.querySelector('.notice-card #download-full-log')`)), "service: the message of a stopped job offers the full log too");
+        ok((await evalJs(`document.querySelector('.notice-card').textContent`)).startsWith("failed"), "service: the state of a failed job is said once, by the chip (" + (await evalJs(`document.querySelector('.notice-card p').textContent`)).slice(0, 50) + ")");
         await shot("13-live-failed");
         await setMode("hang");
         const failedHash = await evalJs(`location.hash`);
@@ -592,6 +612,7 @@ try {
         await waitFor(`location.hash !== ${JSON.stringify(failedHash)} && /^#\\/job\\/j\\d/.test(location.hash)`, "navigate to the rerun");
         await waitFor(`document.querySelector('.chip-running')`, "running job");
         ok((await evalJs(`document.body.innerText`)).includes("Designs finished so far: 0"), "service: a running job says how many designs are finished");
+        ok((await evalJs(`!!document.querySelector('#download-full-log')`)), "service: a running job offers its full log (it is made from what exists so far)");
         await shot("14-live-running");
         await goLive("#/jobs", `${q("tr[data-job]")} === 3`, "jobs after two submissions");
         const chips = await evalJs(`[...document.querySelectorAll('tr[data-job] .chip')].map((e) => e.textContent).sort().join(',')`);
@@ -630,7 +651,7 @@ try {
       try {
         // signed out: the page is open, the pages that need the service say what to do
         await goAuth("#/new", `document.getElementById('sign-in-card')`, "sign-in card on New job");
-        ok((await evalJs(`document.getElementById('banner').textContent`)).startsWith("Test version on a Hugging Face Space"), "hosted: the banner says this is a test version on a Space, not the local app");
+        ok((await evalJs(`document.getElementById('banner')`)) === null, "hosted: no banner at the top of the page");
         ok((await evalJs(`document.getElementById('foot').textContent`)).includes("kept on its disk until the Space restarts"), "hosted: the footer says that an uploaded file is kept on the server's disk");
         ok((await evalJs(`document.getElementById('sign-in') !== null && document.getElementById('who') === null`)), "hosted: the top bar offers the sign-in");
         ok((await evalJs(`!document.getElementById('upload')`)), "hosted: signed out, the New job form is not shown");
@@ -641,6 +662,14 @@ try {
         ok((await evalJs(`document.querySelectorAll('table.designs tbody tr').length`)) >= 4, "hosted: signed out, the Jobs page still lists the demo jobs");
         await goAuth("#/learn/the-problem", `document.querySelector('#the-problem')`, "learn signed out");
         ok(true, "hosted: Learn is open without a sign-in");
+        // inside another page (the Hugging Face page of a Space) no sign-in cookie is kept: the card and the top bar offer the app's own tab instead of a button that would fail
+        await send("Page.navigate", { url: `${liveBase}/_test/frame` });
+        await waitFor(`document.readyState === 'complete'`, "frame page");
+        const inner = `document.getElementById('f').contentDocument`;
+        await waitFor(`${inner} && ${inner}.getElementById('sign-in-card') && ${inner}.querySelector('#account a')`, "sign-in card inside a frame", 30000);
+        ok((await evalJs(`${inner}.querySelectorAll('a.sign-in-own-tab').length`)) === 2 && (await evalJs(`${inner}.getElementById('sign-in')`)) === null && (await evalJs(`${inner}.querySelector('#sign-in-card button')`)) === null,
+           "hosted, inside another page: the card and the top bar offer a link to the app's own tab, not a sign-in button");
+        ok((await evalJs(`(() => { const a = ${inner}.querySelector('#sign-in-card a.sign-in-own-tab'); return a.target === '_blank' && a.href.includes('signin=1') && a.href.includes('/web/index.html') && a.href.endsWith('#/new'); })()`)), "hosted, inside another page: the link opens a new tab on the same address with signin=1 and the page the person was on");
         // a person who is not on the list is refused with a sentence and gets nothing
         await asProfile("stranger");
         await goAuth("#/new", `document.getElementById('sign-in')`, "sign-in button");
@@ -666,6 +695,11 @@ try {
         await click("#sign-out");
         await waitFor(`document.getElementById('sign-in') && location.pathname === '/web/index.html'`, "signed out again");
         ok((await evalJs(`fetch('/api/jobs').then((r) => r.status)`)) === 401, "hosted: after signing out the API is closed again");
+        // the own tab opened by that link goes to Hugging Face at once (and the signin=1 is removed from the address), then back to the page the person was on
+        await goAuth("?signin=1#/new", `document.getElementById('who') && location.hash === '#/new'`, "signed in by the own-tab link", 30000);
+        ok((await evalJs(`location.search`)) === "" && (await evalJs(`document.getElementById('who').textContent`)) === "Signed in as prof", "hosted: the own tab started the sign-in by itself and came back signed in, without signin=1 in the address");
+        await click("#sign-out");
+        await waitFor(`document.getElementById('sign-in')`, "signed out again (own tab)");
         // a user name on the list needs no verified e-mail address
         await asProfile("named");
         await goAuth("#/new", `document.getElementById('sign-in')`, "sign-in button (named)");
