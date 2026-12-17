@@ -7,7 +7,9 @@ Prints one line "PORT <n> UPLOAD <path> DESIGN <path>" when it is ready (UPLOAD:
 With the argument --auth the service is the hosted version: the sign-in is on (server/service/auth.py) against a stand-in for Hugging Face that runs in this process,
 and the line also carries "PROVIDER <n>" (the stand-in's port). POST http://127.0.0.1:<n>/_test/profile with field name = prof | stranger | named chooses who the
 stand-in signs in. The list of allowed people: the e-mail address prof@example.org (if Hugging Face says it is verified) and the user name teacher.
-Test-only route: POST /_test/mode with form field mode = ok | hang | crash sets what the stand-in runner does for the jobs submitted from then on.
+Test-only routes: POST /_test/mode with form field mode = ok | hang | crash sets what the stand-in runner does for the jobs submitted from then on.
+POST /_test/make-running (job, n), /_test/add-design (job) and /_test/end-job (job, status) make a job that looks as if it were running, let its designs arrive one by one and end it,
+so that the page that follows a running job can be tested (the designs come from the fixture job).
 The temporary folder holds one finished job ("jfixture") made from a demo job, so that the results page of a job of this computer can be looked at.
 """
 import json
@@ -145,6 +147,54 @@ def main():
     def set_mode(mode_value: str = Form(alias="mode")):
         mode["value"] = mode_value
         return {"mode": mode_value}
+
+    def read_job(jid):
+        return json.loads((data / "jobs" / jid / "job.json").read_text())
+
+    def write_job(jid, j):
+        tmp_file = data / "jobs" / jid / "job.json.tmp"
+        tmp_file.write_text(json.dumps(j))
+        os.replace(tmp_file, data / "jobs" / jid / "job.json")
+
+    @app.post("/_test/make-running")
+    def make_running(job_id: str = Form(alias="job"), n: int = Form(0)):
+        """A job of this computer that the worker does not own, shown as running with n finished designs (copied from the fixture job): the test then adds designs and ends it."""
+        dst = data / "jobs" / job_id
+        shutil.copytree(data / "jobs" / FIXTURE, dst)
+        j = read_job(job_id)
+        entries = j["designs"]
+        for d in entries:
+            d["path"] = d["path"].replace(FIXTURE, job_id)
+        j.update(id=job_id, status="running", started="2026-12-16T10:00:00+09:00", finished=None, title="Live fixture", target=job_id + "_target", designs=entries[:n], message=None,
+                 progress=dict(stage="design", label="the design model is generating the binder", seed=entries[min(n, len(entries) - 1)]["seed"], seed_index=n + 1, seeds_total=len(entries),
+                               stage_started="2026-12-16T10:03:00+09:00", updated="2026-12-16T10:03:00+09:00"))
+        for d in entries[n:]:   # only the finished designs have files yet; add-design brings the others
+            shutil.rmtree(data / "jobs" / job_id / "designs" / d["id"])
+        write_job(job_id, j)
+        return {"designs": n}
+
+    @app.post("/_test/add-design")
+    def add_design(job_id: str = Form(alias="job")):
+        """Finish the next call of a job: the next design of the fixture joins the job (its files first, then its entry in job.json, as the runner does). Works for any job of the test."""
+        j = read_job(job_id)
+        pool = [dict(d, path=d["path"].replace(FIXTURE, job_id).replace("05_CD45__recipe", job_id)) for d in read_job(FIXTURE)["designs"]]
+        have = {d["id"] for d in j["designs"]}
+        nxt = [d for d in pool if d["id"] not in have]
+        if not nxt:
+            return {"added": None}
+        d = nxt[0]
+        src, dst = data / "jobs" / FIXTURE / "designs" / d["id"], data / "jobs" / job_id / "designs" / d["id"]
+        shutil.copytree(src, dst)
+        j["designs"].append(d)
+        write_job(job_id, j)
+        return {"added": d["id"], "n": len(j["designs"])}
+
+    @app.post("/_test/end-job")
+    def end_job(job_id: str = Form(alias="job"), status: str = Form("done")):
+        j = read_job(job_id)
+        j.update(status=status, finished="2026-12-16T10:09:00+09:00", progress=None, message="Finished by the test." if status == "done" else "Ended by the test.")
+        write_job(job_id, j)
+        return {"status": status}
 
     @app.get("/_test/frame")
     def frame():   # the app inside another page, as on the Hugging Face page of a Space (same address here, so that the test can look into it)

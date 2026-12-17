@@ -198,6 +198,13 @@ try {
     ok(px.orange.n > 300 && px.grey.n > 300 && px.blue.n > 30, `3D view shows binder (orange ${px.orange.n} px), target (grey ${px.grey.n} px) and hotspot (blue ${px.blue.n} px)`);
     await noVerdict("job page");
     await shot("03-job-pdl1-recipe");
+    // the order of the table is the order in which the designs were made, numbered 1 to n; nothing is ranked
+    const numbers = await evalJs(`[...document.querySelectorAll('table.designs tbody tr')].map((r) => r.children[1].textContent).join(',')`);
+    ok(numbers === "1,2,3,4", `Job page: the table starts in the order of making, numbered 1 to n (${numbers})`);
+    const idsInOrder = await evalJs(`[...document.querySelectorAll('table.designs tbody tr')].map((r) => r.dataset.design)`);
+    ok(idsInOrder.join(",") === [...idsInOrder].sort().join(","), `Job page: the ids come in the order of the job file (${idsInOrder.join(", ")})`);
+    ok((await evalJs(`document.querySelector('table.designs thead th[aria-sort=ascending] .th-btn').textContent`)).startsWith("No."), "Job page: the column that is sorted at the start is No. (the order of making)");
+    ok((await evalJs(`document.querySelector('.lead').textContent`)).includes("in the order in which they were made"), "Job page: the page says that the order is the order of making and that nothing is ranked");
     // sorting
     const firstBefore = await evalJs(`document.querySelector('table.designs tbody tr').dataset.design`);
     await evalJs(`[...document.querySelectorAll('.th-btn')].find((b) => b.textContent.startsWith('Mean interface PAE')).click()`);
@@ -231,7 +238,7 @@ try {
     await evalJs(`localStorage.clear()`);
     // column chooser
     await evalJs(`(() => { const cb = [...document.querySelectorAll('.columns input')].find((i) => i.parentElement.textContent.includes('Contact residues (prediction)')); cb.click(); })()`);
-    ok((await evalJs(q("table.designs thead th"))) === 2 + 11, "column chooser adds one column");
+    ok((await evalJs(q("table.designs thead th"))) === 3 + 11, "column chooser adds one column");
   }
   if (want("failed")) {
     await go("#/job/38_TNFalpha__recipe", `${q("table.designs tbody tr")} === 2`, "tnf job");
@@ -543,7 +550,7 @@ try {
         const pdbFile = path.join(pdbDir, "x.pdb");
         fs.writeFileSync(pdbFile, "HEADER    TEST\nATOM      1  N   ALA A  10       0.000   0.000   0.000  1.00  0.00           N\n");
         await send("DOM.setFileInputFiles", { files: [pdbFile], nodeId: node.nodeId });
-        await waitFor(`document.body.innerText.includes('PDB-format file')`, "the refusal of a PDB-format file");
+        await waitFor(`document.body.innerText.includes('the app reads only mmCIF (.cif) files')`, "the refusal of a PDB-format file");   // not 'PDB-format file': the note under the file chooser says that too, before any answer
         ok((await evalJs(`document.body.innerText`)).includes("the app reads only mmCIF (.cif) files"), "New job: a PDB-format file is refused and the page says that only mmCIF is read");
         await send("DOM.setFileInputFiles", { files: [info.upload], nodeId: node.nodeId });
         await waitFor(`${q(".new-grid table.designs tbody tr")} === 2`, "chains of the uploaded file");
@@ -582,6 +589,10 @@ try {
         await typeInto("#hotspot-residues", "A:99");
         await waitFor(`document.querySelector('.error[role=alert]')`, "message for a residue that is not in the file");
         ok((await evalJs(`document.querySelector('#start-job').disabled`)), "New job: a hotspot that cannot be used keeps Start disabled");
+        await typeInto("#hotspot-residues", "10, 11");   // one chain is the target: the numbers alone are enough
+        await waitFor(`document.querySelectorAll('fieldset.atoms').length === 2`, "hotspot atoms of two residues given by number only");
+        ok((await evalJs(`document.querySelector('fieldset.atoms legend').textContent`)).startsWith("Ala 10, chain A"), "New job: hotspot residues given as plain numbers work when one chain is the target");
+        ok((await evalJs(`document.querySelector('label[for=hotspot-residues]').textContent`)).includes("for example 76, 77, 79 (add the chain, for example A:56, B:20, when more than one chain is the target)"), "New job: the hotspot label says that numbers are enough and when the chain is needed");
         await typeInto("#hotspot-residues", "A:10");
         await waitFor(q("fieldset.atoms"), "hotspot atoms again");
         await typeInto('.step input[type=text][value="50-120"]', "50-60");
@@ -627,6 +638,71 @@ try {
         ok(chips === "done,failed,running", "service: Jobs shows done, failed and running (" + chips + ")");
         ok((await evalJs(`document.querySelector('tr[data-job] a').getAttribute('href')`)).startsWith("#/job/j"), "service: newest job first");
         await shot("15-live-jobs-after");
+        // ---- the results arrive while the job runs; the stop button
+        const post = (route, fields) => fetch(`${liveBase}${route}`, { method: "POST", body: new URLSearchParams(fields) }).then((r) => r.json());
+        const rows = () => evalJs(`[...document.querySelectorAll('table.designs tbody tr')].map((r) => r.children[1].textContent + ':' + r.dataset.design).join(' ')`);
+        const clickText = (sel, start) => evalJs(`[...document.querySelectorAll(${JSON.stringify(sel)})].find((b) => b.textContent.startsWith(${JSON.stringify(start)})).click()`);
+        // (1) a job of the worker, still without a design: the page of a running job; then its first design arrives and the page turns into the results page
+        const hangId = (await evalJs(`document.querySelector('tr[data-job] a').getAttribute('href')`)).replace("#/job/", "");
+        const queuedForm = new FormData();
+        queuedForm.append("target", "A:10-13"); queuedForm.append("binder_length", "50-60"); queuedForm.append("seed", "101");
+        queuedForm.append("file", new Blob([fs.readFileSync(info.upload)]), "t.cif");
+        const queuedId = (await (await fetch(`${liveBase}/api/jobs`, { method: "POST", body: queuedForm })).json()).id;   // waits behind the running job
+        await goLive(`#/job/${hangId}`, `document.querySelector('#run-card')`, "page of the running job");
+        ok(!(await evalJs(`document.body.innerText`)).includes("when the whole job is done"), "live: no sentence says that the designs appear only when the whole job is done");
+        ok((await evalJs(q("table.designs tbody tr"))) === 0, "live: with no design finished there is no table yet");
+        ok((await evalJs(`!!document.querySelector('#stop-job')`)), "live: a running job has a stop button");
+        await post("/_test/add-design", { job: hangId });
+        await waitFor(`${q("table.designs tbody tr")} === 1 && document.querySelector('#run-card')`, "the first design appears on the page", 20000);
+        ok(true, "live: the first finished design appears and the page becomes the results page, with the running card still on top");
+        ok((await evalJs(`document.querySelector('#run-card').textContent`)).includes("Designs finished so far: 1"), "live: the card counts the finished designs");
+        await post("/_test/add-design", { job: hangId });
+        await waitFor(`${q("table.designs tbody tr")} === 2`, "the second design appears", 20000);
+        // the reader selects the second design and sorts by a metric: both must survive the arrival of the next design
+        await evalJs(`document.querySelectorAll('table.designs tbody tr')[1].click()`);
+        const picked = await evalJs(`document.querySelector('table.designs tbody tr[aria-selected=true]').dataset.design`);
+        await clickText('.th-btn', 'Mean interface PAE');
+        await clickText('.th-btn', 'Mean interface PAE');   // descending
+        const sortLabel = await evalJs(`document.querySelector('table.designs thead th[aria-sort=descending] .th-btn').textContent`);
+        await post("/_test/add-design", { job: hangId });
+        await waitFor(`${q("table.designs tbody tr")} === 3`, "the third design appears", 20000);
+        ok((await evalJs(`document.querySelector('table.designs tbody tr[aria-selected=true]').dataset.design`)) === picked, "live: a new design does not take the selection (" + picked + ")");
+        ok((await evalJs(`document.querySelector('table.designs thead th[aria-sort=descending] .th-btn').textContent`)) === sortLabel, "live: the sort chosen by the reader is kept when a design arrives (" + sortLabel.trim() + ")");
+        await clickText('.th-btn', 'No.');
+        ok((await evalJs(`[...document.querySelectorAll('table.designs tbody tr')].map((r) => r.children[1].textContent).join(',')`)) === "1,2,3", "live: sorting by No. gives the order of making, 1 to 3 (arrival order, no ranking)");
+        await shot("16-live-results-arriving");
+        // the stop button asks first, then stops; the finished designs stay
+        await click("#stop-job");
+        const ask = await evalJs(`document.querySelector('.stop-control').textContent`);
+        ok(ask.includes("3 designs that are finished stay") && ask.includes("The call in progress is lost"), "stop: the question says what is lost and what stays (" + ask.slice(0, 70) + "…)");
+        await click("#stop-job-keep");
+        ok((await evalJs(`!!document.querySelector('#stop-job')`)) && (await evalJs(`!!document.querySelector('.chip-running')`)), "stop: 'No, keep it running' goes back and the job still runs");
+        await click("#stop-job");
+        await click("#stop-job-confirm");
+        await waitFor(`document.querySelector('.notice-card .chip-stopped')`, "the stopped job", 20000);
+        ok((await evalJs(q("table.designs tbody tr"))) === 3 && !(await evalJs(`!!document.querySelector('#run-card')`)), "stop: the stopped job keeps its 3 designs on the page and the running card is gone");
+        const stoppedText = await evalJs(`document.querySelector('.notice-card').textContent`);
+        ok(stoppedText.includes("Stopped on request") && stoppedText.includes("Run again with the same inputs") && stoppedText.includes("Download the full log"), "stop: the message says that it was stopped on request and offers to run it again and the full log");
+        await shot("17-live-stopped-with-designs");
+        // (2) the job that was waiting now runs (the worker took the next one); it is stopped while it is still waiting? it is not any more: stop it through its own page, with no design
+        await goLive(`#/job/${queuedId}`, `document.querySelector('#run-card')`, "page of the next job");
+        ok((await evalJs(`document.querySelector('#stop-job')`)) != null, "stop: the next job has its stop button");
+        await click("#stop-job"); await click("#stop-job-confirm");
+        await waitFor(`document.querySelector('.notice-card .chip-stopped')`, "the second stopped job", 20000);
+        ok(true, "stop: a job without any design can be stopped; it shows the message of a stopped job");
+        // (3) a job that the worker does not own, shown as running with two designs: designs arrive, then it ends; nothing is lost on the page
+        await post("/_test/make-running", { job: "jlive", n: "2" });
+        await goLive("#/job/jlive", `${q("table.designs tbody tr")} === 2 && document.querySelector('#run-card')`, "results page of a running job with two designs");
+        ok((await rows()) === "1:seed101 2:seed102", "live: two designs, numbered in the order of making (" + (await rows()) + ")");
+        await post("/_test/add-design", { job: "jlive" });
+        await waitFor(`${q("table.designs tbody tr")} === 3`, "the third design of jlive", 20000);
+        ok((await rows()) === "1:seed101 2:seed102 3:seed103", "live: the new design is added at the end, number 3 (" + (await rows()) + ")");
+        ok((await evalJs(`document.querySelector('.lead').textContent`)).includes("so far"), "live: the page says that the list is not complete yet");
+        await post("/_test/end-job", { job: "jlive", status: "done" });
+        await waitFor(`!document.querySelector('#run-card') && document.querySelector('#download-full-log')`, "the job ends", 20000);
+        ok((await evalJs(q("table.designs tbody tr"))) === 3 && !(await evalJs(`document.querySelector('.lead').textContent`)).includes("so far"), "live: when the job ends the card goes, the full log is offered and the designs stay");
+        await goLive("#/jobs", `${q("tr[data-job]")} >= 4`, "jobs list with stopped jobs");
+        ok((await evalJs(`[...document.querySelectorAll('tr[data-job] .chip')].filter((e) => e.textContent === 'stopped').length`)) === 2, "stop: the Jobs list shows the two stopped jobs");
         // Help, Learn and Tutorial work the same with the service
         await goLive("#/learn/describing-structures", `document.querySelector('#describing-structures table')`, "learn (service)");
         ok(true, "service: Learn chapters load");

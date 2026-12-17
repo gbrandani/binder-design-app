@@ -137,6 +137,7 @@ export class HttpBackend extends StaticBackend {
   fullLogUrl(id) { return `${this.apiRoot}/jobs/${encodeURIComponent(id)}/full-log`; }   // a download: the whole record of one job in one text file
   jobLog(id, lines = 60, seed = null) { return this.api(`jobs/${encodeURIComponent(id)}/log?lines=${lines}${seed == null ? "" : `&seed=${encodeURIComponent(seed)}`}`); }
   rerun(id) { return this.api(`jobs/${encodeURIComponent(id)}/rerun`, { method: "POST" }); }
+  stopJob(id) { return this.api(`jobs/${encodeURIComponent(id)}/stop`, { method: "POST" }); }   // stops a waiting or running job; the finished designs stay
   inspect(file) { const f = new FormData(); f.append("file", file); return this.api("inspect", { method: "POST", body: f }); }
   // the record inside a design file (mmCIF written by this app): what was requested and the target file that was given
   designFile(file) { const f = new FormData(); f.append("file", file); return this.api("design-file", { method: "POST", body: f }); }

@@ -10,4 +10,4 @@ On a job page, tick the box in the first column of the table. For each ticked de
 
 - The ticks and the reasons are kept in your browser (local storage), per job. Nothing is sent anywhere.
 - They are lost if you clear the browser data, and they do not move to another browser or computer. Download the text file to keep them.
-- The shortlist is yours: the text file lists the designs in the order of the job file and says that none was removed and that there is no ranking.
+- The shortlist is yours: the text file lists the designs in the order in which they were made (their numbers in the table), not in the order of ticking, and says that none was removed and that there is no ranking. If the job was still running, the file says how many calls were not finished.

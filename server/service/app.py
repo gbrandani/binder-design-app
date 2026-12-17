@@ -18,13 +18,14 @@ Routes (JSON unless noted; errors are {"detail": "<plain text>"}):
     GET  /api/jobs/{id}/log               plain text: the last lines (?lines=N, at most 2000) of the job's log; ?seed=N gives the design model's own log of that call
     GET  /api/jobs/{id}/full-log          the full log of the job as a text file to download (server/jobs/full_log.py): request, target numbering, model input, settings,
                                           environment, every step and command, the complete logs of every program, the metrics, the list of files with SHA-256
-    POST /api/jobs/{id}/rerun             a new job with the same inputs (for an interrupted or failed job) -> 201 {id, status, jobs_ahead}
+    POST /api/jobs/{id}/rerun             a new job with the same inputs (for an interrupted, stopped or failed job) -> 201 {id, status, jobs_ahead}
+    POST /api/jobs/{id}/stop              stop a queued or running job on request (the finished designs stay; with the sign-in on only the person who started it) -> the job; 403, 409
     GET  /data/...                        the data folder as files (index.json, metrics.json, jobs/<id>/designs/...), the same layout as data/demo
     GET  /demo/...                        the demo data of the repository (data/demo), read-only
     GET  /api/me                          who is signed in (only with APP_AUTH=hf); with the sign-in on, every route under /api/ and /data/ except /api/status and /api/me answers 401
                                           to a person who is not signed in and on the list (auth.py)
     GET  /web/...                         the page itself (web/); /web/config.json tells the page to use this service; GET / forwards to /web/index.html
-Job status: queued, running, done, failed, interrupted (see worker.py for the restart rule).
+Job status: queued, running, done, failed, interrupted (see worker.py for the restart rule), stopped (on request).
 """
 import os
 import re
@@ -286,6 +287,18 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         job_or_404(job_id)
         text = full_log.build(data_dir / "jobs" / job_id)
         return PlainTextResponse(text, headers={"Content-Disposition": f'attachment; filename="{job_id}_full_log.txt"', "Cache-Control": "no-store"})
+
+    @app.post("/api/jobs/{job_id}/stop")
+    def stop(job_id: str, request: Request):
+        """Stop a queued or running job on request (decided 2026-12-16). With the sign-in on, only the person who started the job may do it. The designs that are finished stay."""
+        j = job_or_404(job_id)
+        me, owner = current_user(request), (j.get("user") or {}).get("email")
+        if auth and owner and (me or {}).get("email") != owner:
+            raise HTTPException(403, "only the person who started this job can stop it")
+        what = worker.stop_job(job_id)
+        if what == "not_active":
+            raise HTTPException(409, "this job is not waiting or running any more, so there is nothing to stop")
+        return dict(public(job_or_404(job_id)), server_time=run_job.now())
 
     @app.post("/api/jobs/{job_id}/rerun")
     def rerun(job_id: str, request: Request):

@@ -207,7 +207,7 @@ export async function liveNewJobPage(app) {
   }
 
   // ------------------------------------------------ step 2: the hotspot
-  const hotInput = h("textarea", { rows: 2, id: "hotspot-residues", placeholder: "for example A:56, A:115, A:123 (leave empty to give no hotspot)", "aria-label": "hotspot residues" });
+  const hotInput = h("textarea", { rows: 2, id: "hotspot-residues", placeholder: "for example 76, 77, 79 or A:56, B:20 (leave empty to give no hotspot)", "aria-label": "hotspot residues" });
   hotInput.addEventListener("input", () => { st.hotText = hotInput.value; st.atoms = null; st.manual = new Map(); scheduleAtoms(); renderSummary(); });
   const ruleSel = h("select", { id: "hotspot-rule", "aria-label": "rule that chooses the hotspot atoms" },
     ...rules.rules.map((r) => h("option", { value: r.id, ...(r.id === st.rule ? { selected: true } : {}) }, r.label)));
@@ -375,7 +375,7 @@ export async function liveNewJobPage(app) {
       h("p", {}, h("label", { for: "upload" }, "Structure file: "), fileInput), fileMsg, chainsBox, viewer.el, stripsBox),
     h("section", { class: "step" }, h("h2", {}, "2. Hotspot"),
       h("p", {}, "The hotspot tells the model which target atoms the binder should touch. You give residues; a rule chooses which atoms of each residue are flagged, and you can change every atom."),
-      h("p", {}, h("label", { for: "hotspot-residues" }, "Hotspot residues (chain and number as in your file): "), hotInput),
+      h("p", {}, h("label", { for: "hotspot-residues" }, "Hotspot residues, numbers as in your file, for example 76, 77, 79 (add the chain, for example A:56, B:20, when more than one chain is the target): "), hotInput),
       h("p", {}, h("label", { for: "hotspot-rule" }, "Rule for the atoms: "), ruleSel, seedLabel), ruleText, hotspotOut),
     h("section", { class: "step" }, h("h2", {}, "3. Binder length and number of designs"),
       h("p", {}, h("label", {}, "Binder length (a range such as 50-120, or one value such as 80): ", field("length", { size: 10 })), " ", h("label", {}, `Number of designs (1 to ${maxN}): `, field("n", { type: "number", min: 1, max: maxN, step: 1, size: 4 }))),

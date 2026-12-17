@@ -166,7 +166,9 @@ article.metric h3 { margin-bottom: 2px; }
 /* ---- pages of the local service: job state, log, hotspot atoms */
 .chip { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 0.85em; border: 1px solid var(--grid); background: #f3f4f6; }
 .chip-running { background: #e8f1fd; border-color: #9dc8f7; }
-.chip-failed, .chip-interrupted { background: #fff8e6; border-color: #f0d58a; }
+.chip-failed, .chip-interrupted, .chip-stopped { background: #fff8e6; border-color: #f0d58a; }
+.stop-control { margin: 8px 0; }
+.stop-control button.danger { background: #fdecea; border-color: #d98a84; }
 .notice-card { max-width: 80ch; }
 pre.log { max-height: 320px; overflow: auto; background: #f7f7f8; border: 1px solid var(--grid); border-radius: 6px; padding: 8px 10px; font-size: 0.8em; white-space: pre-wrap; }
 fieldset.atoms { margin: 8px 0; border: 1px solid var(--grid); border-radius: 6px; }
@@ -187,3 +189,4 @@ td.ref { font-size: 0.85rem; color: var(--ink2); min-width: 15em; }
 /* sign-in (hosted version only) */
 .account { margin-left: auto; font-size: 0.95rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .account:empty { display: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

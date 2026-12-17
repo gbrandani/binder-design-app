@@ -16,11 +16,12 @@
    "missing-residues.md": "dcf54ce319dfd1c642e660f2e5825152bad1faabad03686193acf0252a7089ee",
    "modified-residues.md": "69e43f6c59d82dc593b9c92b239272fae1b3bdf1e03ccf420426386180774750",
    "needs-proteinmpnn.md": "d8f1ea9b244d26be4103149afe18a926b7e0b96d71360769898fdb2fe658fa9b",
-   "no-ranking.md": "b18d5c5531517af0dcea93d11f98dd5a3bf25208ff7a07a16208c0ac10e5509e",
+   "no-ranking.md": "1ca6865374ca93832ea49ce877f5c79c6655ce6265b5420aba242ef77e3ce224",
    "residue-numbering.md": "21497b11019eb01276da2c3059650bcc4923ed0d9cd93150ac506f5e93913f89",
    "score-is-not-proof.md": "08201f8e2ded4996a14c7071e1ba1e6357a052c9067fb0553eebcf73719234b3",
-   "shortlist.md": "fd280272b07b7c0ea491824ff518f76cda5fbd683852e25e56eb891481fdfba1",
+   "shortlist.md": "39568ac2b18e1ed7253523f14ed871446956afb5e2a830ed88b1b0e1e9c224c0",
    "sign-in.md": "9ff4d931f1ccef349057a637dd86d718a577f5218091d9dd1fa1aa0cb070f9f1",
+   "stopping-and-partial-results.md": "c1bf39d2c970d929fe30167bda1713af4a007c65c9697132cd0bff1b1232e26b",
    "target-atoms-given.md": "e7987a05263b5567509b5ebc4fd23d13fc8b2a02aa28452db7dbf7278eb146f2",
    "target-file-format.md": "7f64bba58ac6152f533ce9e048122a2484ea1c8de692a9d74ff119de384c0527",
    "what-can-it-design.md": "f2894b828336be7d5f427c781a0972609f55320cbf45916520e166b5c36cf2a1",
@@ -569,10 +570,11 @@
    "refs": [],
    "status": "draft",
    "see": [
-    "score-is-not-proof"
+    "score-is-not-proof",
+    "stopping-and-partial-results"
    ],
    "short": "By design: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing.",
-   "body": "By design: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing.\n\n- The table can be sorted by any column; that is a choice of the reader and not advice.\n- Every metric states what it does not say, so that several numbers are read together.\n- All designs of a job are shown, including those for which the check disagrees with the design."
+   "body": "By design: the page gives measurements and no verdicts. It does not rank designs, gives no thresholds and removes nothing.\n\n- The table lists the designs in the order in which they were made, numbered from 1 (a new design is added at the end while the job runs). The table can be sorted by any column; that is a choice of the reader and not advice.\n- Every metric states what it does not say, so that several numbers are read together.\n- All designs of a job are shown, including those for which the check disagrees with the design."
   },
   {
    "id": "residue-numbering",
@@ -671,7 +673,7 @@
    "status": "draft",
    "see": [],
    "short": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.",
-   "body": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.\n\n- The ticks and the reasons are kept in your browser (local storage), per job. Nothing is sent anywhere.\n- They are lost if you clear the browser data, and they do not move to another browser or computer. Download the text file to keep them.\n- The shortlist is yours: the text file lists the designs in the order of the job file and says that none was removed and that there is no ranking."
+   "body": "On a job page, tick the box in the first column of the table. For each ticked design you can write your reason in a text field, and you can download the shortlist as a text file.\n\n- The ticks and the reasons are kept in your browser (local storage), per job. Nothing is sent anywhere.\n- They are lost if you clear the browser data, and they do not move to another browser or computer. Download the text file to keep them.\n- The shortlist is yours: the text file lists the designs in the order in which they were made (their numbers in the table), not in the order of ticking, and says that none was removed and that there is no ranking. If the job was still running, the file says how many calls were not finished."
   },
   {
    "id": "sign-in",
@@ -705,6 +707,37 @@
    ],
    "short": "Only the hosted version asks for a sign-in, because a job uses a GPU and the Biohub credits of the person who runs the app. Learn, Tutorial, Examples and Help are open to everybody.",
    "body": "Only the hosted version asks for a sign-in, because a job uses a GPU and the Biohub credits of the person who runs the app. Learn, Tutorial, Examples and Help are open to everybody.\n\n- **What the app gets:** your Hugging Face user name, your name and your e-mail address (the app asks for the `email` permission). It does not get your password and it does not get an access token that it keeps.\n- **What it does with them:** it checks them against a list kept by the person who runs the app; it writes them into the record of each job you start and into the design files you download; the page shows your user name at the top.\n- **Not on the list:** you are told so and nothing else happens. Send the e-mail address of your Hugging Face account (or your user name) to the person who runs the app. An e-mail address counts only when Hugging Face says it is verified.\n- **How long:** the sign-in lasts eight hours, in a cookie of this app; \"Sign out\" removes it.\n- **If the app is shown inside the Hugging Face website** (the page `huggingface.co/spaces/...` shows the app in a frame), your browser does not keep the cookie that the sign-in needs, so the sign-in cannot finish there and ends with \"The sign-in attempt is not known any more\". The sign-in card and the top bar then offer a link, \"Open the app in its own tab\"; the new tab goes to Hugging Face by itself and comes back to the page you were on."
+  },
+  {
+   "id": "stopping-and-partial-results",
+   "kind": "page",
+   "question": "Can I use the designs while the job is still running, and can I end the job early?",
+   "topic": "This page",
+   "also": [
+    "when do the results appear",
+    "why is the table not complete",
+    "what does the stop button do",
+    "do I lose the designs if I stop",
+    "can I continue a stopped job",
+    "why are the designs numbered"
+   ],
+   "keywords": [
+    "running",
+    "partial",
+    "results",
+    "cancel",
+    "stopped",
+    "numbered",
+    "arrive",
+    "waiting"
+   ],
+   "refs": [],
+   "status": "draft",
+   "see": [
+    "no-ranking"
+   ],
+   "short": "Yes. Each design is added to the page of the job as soon as its call is finished, so the table, the plots and the 3D view can be used while the job goes on. The page is complete when the job is done.",
+   "body": "Yes. Each design is added to the page of the job as soon as its call is finished, so the table, the plots and the 3D view can be used while the job goes on. The page is complete when the job is done.\n\n- The table lists the designs in the order in which they were made, numbered from 1. A new design is added at the end. The selected design, the sort and the shortlist stay as they are.\n- The stop button ends a job that is waiting or running. A waiting job never starts. In a running job the call in progress is lost; the designs already finished stay and can be used.\n- A stopped job cannot be continued. A new job with the same inputs can be started with the button on the page."
   },
   {
    "id": "target-atoms-given",

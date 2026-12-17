@@ -1,5 +1,5 @@
 // The pages that exist only when the page is served by the local service (HttpBackend): the list of all jobs of this computer with their state, and the page of
-// a job that is waiting, running, interrupted or failed. A finished job uses the results page (results.js); the same table and plots work for the jobs of this
+// a job that is waiting, running, interrupted, stopped or failed. A finished job uses the results page (results.js); the same table and plots work for the jobs of this
 // computer and for the demo jobs.
 import { h } from "./util.js";
 import { recipeCard } from "./common.js";
@@ -9,6 +9,7 @@ export const WORKING = ["queued", "running"];
 const STATUS_TEXT = {
   queued: "The job is waiting in the queue.", running: "The job is running.", done: "The job finished.", failed: "The job stopped with an error.",
   interrupted: "The job was interrupted (the service or the computer was stopped while it ran).",
+  stopped: "The job was stopped on request.",
 };
 // A job that finished with no design at all (every call failed) is shown as failed: jobs written by earlier versions of the service say "done" for it.
 export const shownStatus = (j) => (j.status === "done" && !(j.designs ? j.designs.length : j.n_designs) ? "failed" : j.status);
@@ -56,6 +57,55 @@ function stageLine(job, now) {
   if (!p) return "starting";
   const where = p.seed != null ? `, seed ${p.seed} (${p.seed_index} of ${p.seeds_total})` : "";
   return `${p.label}${where}; ${duration(between(p.stage_started, now))} in this step`;
+}
+
+// The control that stops a job on request (decided 2026-12-16): a button, then a question with the consequence, then the stop. getJob() gives the current record, so
+// that the number of finished designs in the question is the one of the moment of the click; after() runs when the service has answered.
+export function stopControl(app, getJob, after) {
+  if (getJob().kind !== "local" || typeof app.backend.stopJob !== "function") return null;
+  const box = h("p", { class: "stop-control" }), msg = h("span", { class: "error", role: "alert" });
+  const idle = () => { const j = getJob(); box.replaceChildren(h("button", { type: "button", id: "stop-job", onclick: ask }, j.status === "queued" ? "Cancel the job" : "Stop the job"), " ", msg); };
+  const ask = () => {
+    const j = getJob(), n = (j.designs || []).length;
+    const text = j.status === "queued" ? "Cancel this job? It has not started yet."
+      : `Stop this job now? The call in progress is lost. ${n ? `The ${n} design${n === 1 ? " that is" : "s that are"} finished stay${n === 1 ? "s" : ""} and can be used.` : "No design is finished yet."} A stopped job cannot be continued; a new job with the same inputs can be started.`;
+    box.replaceChildren(h("span", {}, text), " ",
+      h("button", { type: "button", id: "stop-job-confirm", class: "danger", onclick: async (e) => {
+        e.target.disabled = true; msg.textContent = "";
+        try { await app.backend.stopJob(j.id); await after(); } catch (err) { msg.textContent = err.message; idle(); }
+      } }, j.status === "queued" ? "Yes, cancel the job" : "Yes, stop the job"), " ",
+      h("button", { type: "button", id: "stop-job-keep", onclick: idle }, "No, keep it running"), " ", msg);
+    box.querySelector("#stop-job-keep").focus();
+  };
+  idle();
+  box.refresh = () => { const b = box.querySelector("#stop-job"); if (b) b.textContent = getJob().status === "queued" ? "Cancel the job" : "Stop the job"; };
+  return box;
+}
+
+// The card on top of a job that is waiting or running: the state, where it is, how many designs are finished, the stop control and the full log. It stays in the page
+// (only its texts change), so a question in the stop control is not lost when the page asks the service again.
+// getJob() gives the current record; update(now) writes the texts; hasTable: the designs finished so far are listed below this card.
+export function runCard(app, getJob, { hasTable, after }) {
+  let chip = h("span");
+  const word = h("strong"), stage = h("p"), count = h("p", { class: "muted" });
+  const stop = stopControl(app, getJob, after);
+  const el = h("div", { class: "card run-card", role: "status", id: "run-card" },
+    h("p", {}, chip, " ", word), stage, count,
+    h("p", { class: "muted" }, "You can leave this page; the job goes on. This page checks again every few seconds."),
+    ...(stop ? [stop] : []), fullLogLink(app, getJob()));
+  function update(nowIso) {
+    const j = getJob(), n = j.designs.length, m = j.inputs.seeds.length;
+    const now = statusChip(j.status);   // a new chip each time is cheap and keeps the colour right when the state changes
+    chip.replaceWith(now);
+    chip = now;
+    word.textContent = STATUS_TEXT[j.status] || j.status;
+    stage.textContent = stageLine(j, nowIso);
+    count.textContent = `Designs finished so far: ${n}${j.failed_calls.length ? `, calls without a design: ${j.failed_calls.length}` : ""} (of ${m} call${m === 1 ? "" : "s"}). `
+      + (hasTable ? "They are listed below, in the order in which they were made; a new one is added when its call is finished." : "The first one appears on this page as soon as its call is finished.");
+    if (stop) stop.refresh();
+  }
+  update(getJob().server_time);
+  return { el, update };
 }
 
 // ---------------------------------------------------------------- Jobs
@@ -125,21 +175,12 @@ export async function liveJobPage(app, job0) {
     h("h1", {}, job.title),
     head, card, logDetails);
   let received = performance.now(); // the time in a stage is the service's own difference of two timestamps, plus the seconds since the page last heard from it
+  const shownNow = () => new Date(Date.parse(now) + ((performance.now() - received) / 1000) * 1000).toISOString();
+  const reroute = () => { stop(); window.dispatchEvent(new Event("hashchange")); };   // show the job as it is now: the results page, or the message of a stopped job
+  const run = WORKING.includes(job.status) ? runCard(app, () => job, { hasTable: false, after: async () => { await refresh(); } }) : null;
 
   function draw() {
-    const secondsSince = (performance.now() - received) / 1000;
-    const shownNow = new Date(Date.parse(now) + secondsSince * 1000).toISOString();
-    if (WORKING.includes(job.status)) {
-      head.replaceChildren(h("div", { class: "card", role: "status" },
-        h("p", {}, statusChip(job.status), " ", h("strong", {}, STATUS_TEXT[job.status])),
-        h("p", {}, stageLine(job, shownNow)),
-        h("p", { class: "muted" }, `Designs finished so far: ${job.designs.length}${job.failed_calls.length ? `, calls without a design: ${job.failed_calls.length}` : ""} (of ${job.inputs.seeds.length} calls). `
-          + "They appear on this page when the whole job is done."),
-        h("p", { class: "muted" }, "You can leave this page; the job goes on. This page checks again every few seconds."),
-        fullLogLink(app, job)));
-    } else {
-      head.replaceChildren(stoppedNotice(app, job));
-    }
+    if (run) { if (!head.firstChild) head.replaceChildren(run.el); run.update(shownNow()); } else head.replaceChildren(stoppedNotice(app, job));
     card.replaceChildren(recipeCard(job, { open: true }));
   }
   draw();
@@ -148,16 +189,16 @@ export async function liveJobPage(app, job0) {
     try {
       const j = await backend.job(job.id);
       job = j; now = j.server_time; received = performance.now();
-      if (!WORKING.includes(job.status)) { stop(); window.dispatchEvent(new Event("hashchange")); return; } // show the job as it is now: the results page, or the message of a stopped job
+      if (!WORKING.includes(job.status) || job.designs.length) { reroute(); return; } // the first design: the results page takes over, with the same card on top
       draw();
       if (logDetails.open) logBox.textContent = await backend.jobLog(job.id, 60);
     } catch (e) { /* keep the last state; the next try may work */ }
   }
   let timer = null, tick = null;
   const stop = () => { clearInterval(timer); clearInterval(tick); };
-  if (WORKING.includes(job.status)) { // a stopped job does not change, so nothing is polled for it
+  if (run) { // a stopped job does not change, so nothing is polled for it
     timer = setInterval(() => { if (!root.isConnected) stop(); else refresh(); }, 3000);
-    tick = setInterval(() => { if (root.isConnected && WORKING.includes(job.status)) draw(); }, 1000);
+    tick = setInterval(() => { if (root.isConnected && WORKING.includes(job.status)) run.update(shownNow()); }, 1000);
   }
   logDetails.addEventListener("toggle", async () => { if (logDetails.open) { try { logBox.textContent = await backend.jobLog(job.id, 60); } catch (e) { logBox.textContent = e.message; } } });
   return root;

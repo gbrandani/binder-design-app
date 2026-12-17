@@ -54,3 +54,6 @@ Is the output a PDB file?	design-file	claude
 Why do I need a Hugging Face account to start a job?	sign-in	claude
 I am signed in but it says my account is not on the list, what do I do?	sign-in	claude
 Does the app keep my e-mail address?	sign-in|data-sent	claude
+Can I see the designs before the job has finished?	stopping-and-partial-results	claude
+How do I cancel a job that is running?	stopping-and-partial-results	claude
+What happens to the finished designs if I press the stop button?	stopping-and-partial-results	claude

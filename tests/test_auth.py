@@ -207,6 +207,25 @@ class SignIn(unittest.TestCase):
         self.assertIn("private", self.client.get(f"/data/jobs/{jid}/job.json").headers["cache-control"])
 
 
+    def test_only_the_person_who_started_a_job_can_stop_it(self):
+        self.sign_in()
+        files = {"file": ("t.cif", make_cif().encode())}
+        r = self.client.post("/api/jobs", data=dict(target=["A:10-13"], binder_length="50-60", seed=["101"]), files=files, headers={"Origin": "https://app.example"})
+        jid = r.json()["id"]
+        wait_for(lambda: self.client.get(f"/api/jobs/{jid}").json()["status"] in ("done", "failed"))
+        jf = self.data / "jobs" / jid / "job.json"
+        j = json.loads(jf.read_text())
+        j["user"] = dict(name="Someone Else", email="other@example.org")
+        jf.write_text(json.dumps(j))
+        r = self.client.post(f"/api/jobs/{jid}/stop", headers={"Origin": "https://app.example"})
+        self.assertEqual(r.status_code, 403, r.text)
+        self.assertIn("only the person who started", r.json()["detail"])
+        j["user"] = dict(name="Prof X (prof)", email="prof@example.org")
+        jf.write_text(json.dumps(j))
+        r = self.client.post(f"/api/jobs/{jid}/stop", headers={"Origin": "https://app.example"})
+        self.assertEqual(r.status_code, 409)                                       # the owner may ask; the job is finished, so there is nothing to stop
+
+
 @unittest.skipUnless(HAVE, "FastAPI is not installed in this Python")
 class NoGpu(unittest.TestCase):
     """The hosted version on a machine without a GPU (the free CPU Space) shows its pages and refuses jobs in a sentence; the local app does not ask."""

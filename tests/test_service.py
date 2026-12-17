@@ -72,6 +72,26 @@ class ServiceTests(unittest.TestCase):
         self.assertIn('contig: "50-120, /0, B1-5, /0, C1-1"'.replace("50-120", "50-60"), (self.data / "jobs" / jid / "spec.yaml").read_text())
         self.assertEqual({(r["upload_chain"], r["chain"], r["segment"]) for r in j["inputs"]["target_numbering"]}, {("A", "B", 1), ("A", "C", 2)})
 
+    def test_a_job_is_stopped_on_request_and_can_be_run_again(self):
+        self.client.__exit__(None, None, None)   # this test needs a runner that does not finish by itself
+        app = service.create_app(self.data, command=lambda jid: [sys.executable, "-c", STUB, str(self.data), jid, "hang"], grace_s=2.0)
+        self.client = TestClient(app)
+        self.client.__enter__()
+        jid = self.post_job().json()["id"]
+        self.assertTrue(wait_for(lambda: self.job(jid)["status"] == "running"))
+        r = self.client.post(f"/api/jobs/{jid}/stop")
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["status"], "stopped")
+        self.assertIn("Stopped on request", r.json()["message"])
+        self.assertNotIn("runner", r.json())                                         # no process numbers in the public record
+        self.assertEqual(self.client.post(f"/api/jobs/{jid}/stop").status_code, 409)   # nothing left to stop
+        self.assertEqual(self.client.post("/api/jobs/j_nothing/stop").status_code, 404)
+        listed = [j for j in self.client.get("/api/jobs").json()["jobs"] if j["id"] == jid][0]
+        self.assertEqual(listed["status"], "stopped")
+        r = self.client.post(f"/api/jobs/{jid}/rerun")                               # a stopped job can be run again with the same inputs
+        self.assertEqual(r.status_code, 201, r.text)
+        self.assertEqual(self.client.post(f"/api/jobs/{r.json()['id']}/stop").status_code, 200)   # and stopped again (it was queued or already running)
+
     def test_the_log_of_one_call_can_be_read_and_the_preview_lists_the_breaks(self):
         r = self.post_job()
         jid = r.json()["id"]

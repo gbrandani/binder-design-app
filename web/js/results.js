@@ -3,7 +3,7 @@
 import { h, fmt, rampHex, RAMP } from "./util.js";
 import { scatter, strips, showTip, hideTip } from "./plots.js";
 import { createViewer } from "./viewer.js";
-import { liveJobPage, stoppedNotice, failedCallsBlock, fullLogLink, WORKING } from "./live.js";
+import { liveJobPage, stoppedNotice, failedCallsBlock, fullLogLink, runCard, WORKING } from "./live.js";
 import { DEFAULT_COLUMNS, SOURCE_NAME, fmtMetric, metricLabel, withMetricTip, recipeCard, sequenceStrip, hotspotText, fileLabel, fileRange, referenceSection, referenceCell } from "./common.js";
 
 const storeKey = (jobId) => `binder-design-demo:shortlist:${jobId}`;
@@ -23,14 +23,17 @@ const fasta = (job, d) =>
 // ---------------------------------------------------------------- job page
 export async function jobPage(app, jobId) {
   const { backend, dict } = app;
-  const job = await backend.job(jobId);
-  // A job of this computer that is waiting or running, or that stopped before it had a design, has its own page (live.js); a stopped job that has designs shows them below its message.
+  let job = await backend.job(jobId);
+  // A job of this computer that has no design yet (waiting, running its first call, or stopped before it had one) has its own page (live.js). As soon as there is a design
+  // the results page is used, also while the job is running: it takes the designs that are finished later (see "live" below). A job that stopped with designs shows them below its message.
   const local = job.kind === "local";
-  if (local && (WORKING.includes(job.status) || !job.designs.length)) return liveJobPage(app, job);
+  if (local && !job.designs.length) return liveJobPage(app, job);
   const designs = await backend.designs(job);
   const byId = new Map(designs.map((d) => [d.id, d]));
   const short = loadShortlist(jobId);
-  const st = { active: designs.length ? designs[0].id : null, sort: { key: "design", dir: 1 }, cols: [...DEFAULT_COLUMNS], x: "binder_length", y: "ipae_mean" };
+  // The order of the table is the order in which the designs were made (number 1 to n, as they arrive). The app does not rank: any other order is the reader's own choice (a click on a metric).
+  const st = { active: designs.length ? designs[0].id : null, sort: { key: "order", dir: 1 }, cols: [...DEFAULT_COLUMNS], x: "binder_length", y: "ipae_mean" };
+  const order = (d) => designs.indexOf(d) + 1;
   const viewer = createViewer(backend);
   const tableBox = h("div", { class: "table-wrap" }), plotBox = h("div"), shortBox = h("div"), infoBox = h("div", { class: "card" });
   const plotCtx = () => ({ designs, dict: dict.byId, active: st.active, shortlist: new Set(short.keys()), onSelect: select });
@@ -43,7 +46,7 @@ export async function jobPage(app, jobId) {
   function showError(e) { infoBox.append(h("p", { class: "error", role: "alert" }, "Could not show this design: " + e.message)); }
 
   function renderTable() {
-    const val = (d, k) => (k === "design" ? d.seed : d.metrics[k]);
+    const val = (d, k) => (k === "order" ? order(d) : k === "design" ? d.seed : d.metrics[k]);
     const rows = [...designs].sort((a, b) => {
       const x = val(a, st.sort.key), y = val(b, st.sort.key);
       return x == null ? 1 : y == null ? -1 : (x - y) * st.sort.dir;
@@ -55,13 +58,13 @@ export async function jobPage(app, jobId) {
       return h("th", { scope: "col", "aria-sort": on ? (st.sort.dir > 0 ? "ascending" : "descending") : "none" }, b);
     };
     const table = h("table", { class: "designs" },
-      h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Shortlist"), sortBtn("design", "Design"), ...st.cols.map((c) => sortBtn(c, metricLabel(dict.byId.get(c)), dict.byId.get(c))))),
+      h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Shortlist"), sortBtn("order", "No."), sortBtn("design", "Design"), ...st.cols.map((c) => sortBtn(c, metricLabel(dict.byId.get(c)), dict.byId.get(c))))),
       h("tbody", {}, ...rows.map((d) => {
         const cb = h("input", { type: "checkbox", "aria-label": `shortlist ${d.id}`, ...(short.has(d.id) ? { checked: true } : {}) });
         cb.addEventListener("click", (e) => e.stopPropagation());
         cb.addEventListener("change", () => { cb.checked ? short.set(d.id, short.get(d.id) || "") : short.delete(d.id); saveShortlist(jobId, short); renderTable(); renderPlots(); renderShort(); });
         const tr = h("tr", { class: d.id === st.active ? "active" : "", "aria-selected": d.id === st.active ? "true" : "false", "data-design": d.id, onclick: () => select(d.id) },
-          h("td", {}, cb), h("td", {}, h("button", { type: "button", class: "link", onclick: (e) => { e.stopPropagation(); select(d.id); } }, d.id)),
+          h("td", {}, cb), h("td", { class: "num" }, String(order(d))), h("td", {}, h("button", { type: "button", class: "link", onclick: (e) => { e.stopPropagation(); select(d.id); } }, d.id)),
           ...st.cols.map((c) => h("td", { class: "num" }, fmtMetric(dict.byId.get(c), d.metrics[c]))));
         return tr;
       })));
@@ -90,8 +93,9 @@ export async function jobPage(app, jobId) {
       h("p", {}, h("a", { href: `#/job/${job.id}/${d.id}` }, "Open the page of this design (sequence, PAE matrix, all metrics, downloads)")));
   }
 
+  const shortItems = () => designs.filter((d) => short.has(d.id)).map((d) => [d.id, short.get(d.id)]);   // in the order of the table's numbers, not of the ticking
   function renderShort() {
-    const items = [...short].filter(([id]) => byId.has(id));
+    const items = shortItems();
     shortBox.replaceChildren(
       h("h3", {}, "Your shortlist"),
       items.length ? h("div", {}, ...items.map(([id, why]) => {
@@ -102,11 +106,13 @@ export async function jobPage(app, jobId) {
         : h("p", { class: "muted" }, "Tick the box in the first column of the table to add a design. The shortlist and your reasons stay in this browser; nothing is sent anywhere."));
   }
   function summaryText() {
-    const items = [...short].filter(([id]) => byId.has(id));
-    const lines = [`Shortlist from the job ${job.id}`, job.title, `Validator: ${job.versions.validator}`, `${job.designs.length} designs in the job; none removed. Order below = order in the job file (no ranking).`, ""];
+    const items = shortItems();
+    const working = WORKING.includes(job.status);
+    const lines = [`Shortlist from the job ${job.id}`, job.title, `Validator: ${job.versions.validator}`,
+      `${designs.length} designs in the job${working ? ` so far (the job was still running: ${job.inputs.seeds.length - designs.length - job.failed_calls.length} call(s) not finished)` : ""}; none removed. Order below = the order in which the designs were made (no ranking).`, ""];
     for (const [id, why] of items) {
       const d = byId.get(id);
-      lines.push(`Design ${id} (seed ${d.seed})`, `Reason given: ${why || "(none)"}`);
+      lines.push(`Design ${id} (number ${order(d)}, seed ${d.seed})`, `Reason given: ${why || "(none)"}`);
       for (const m of dict.list) lines.push(`  ${metricLabel(m)}: ${fmtMetric(m, d.metrics[m.id])}`);
       lines.push("  Binder sequence: " + d.sequence.binder, "");
     }
@@ -120,27 +126,72 @@ export async function jobPage(app, jobId) {
         const cb = h("input", { type: "checkbox", ...(st.cols.includes(m.id) ? { checked: true } : {}) });
         cb.addEventListener("change", () => {
           st.cols = dict.list.map((x) => x.id).filter((id) => (id === m.id ? cb.checked : st.cols.includes(id)));
-          if (!st.cols.includes(st.sort.key) && st.sort.key !== "design") st.sort = { key: "design", dir: 1 };
+          if (!st.cols.includes(st.sort.key) && st.sort.key !== "design" && st.sort.key !== "order") st.sort = { key: "order", dir: 1 };
           renderTable(); renderPlots();
         });
         return withMetricTip(h("label", { class: "check" }, cb, " ", metricLabel(m)), m);
       }))));
 
-  const failed = job.failed_calls.length
-    ? h("div", { class: "card" }, failedCallsBlock(app, job, { heading: `${job.failed_calls.length} of ${job.inputs.seeds.length} calls produced no design` }),
-        h("p", { class: "muted" }, "These are shown, not hidden: a call that ran out of memory gives no structure to evaluate."))
-    : null;
+  // The parts of the page that depend on the state of the job: they are drawn again when the job changes (a design arrives, the job ends or is stopped).
+  const topBox = h("div"), leadBox = h("div"), failedBox = h("div");
+  const running = () => local && WORKING.includes(job.status);
+  const run = running() ? runCard(app, () => job, { hasTable: true, after: async () => { await refresh(); } }) : null;
+  function drawTop() {
+    if (running()) { if (!topBox.contains(run.el)) topBox.replaceChildren(run.el); run.update(shownNow()); }
+    else topBox.replaceChildren(...(local && job.status !== "done" ? [stoppedNotice(app, job)] : []), ...(local && job.status === "done" ? [fullLogLink(app, job)] : []));
+    const n = designs.length, m = job.inputs.seeds.length;
+    leadBox.replaceChildren(h("p", { class: "lead" },
+      `${n} design${n === 1 ? "" : "s"}${running() ? ` so far (of ${m} call${m === 1 ? "" : "s"})` : ""}. The table lists them in the order in which they were made (No. 1 to ${n}); the app does not rank them, mark them good or bad or leave any out. `
+      + "Click a metric name to sort by it yourself; hover or focus it to read what it measures and where it can mislead."));
+    failedBox.replaceChildren(...(job.failed_calls.length
+      ? [h("div", { class: "card" }, failedCallsBlock(app, job, { heading: `${job.failed_calls.length} of ${job.inputs.seeds.length} calls produced no design` }),
+          h("p", { class: "muted" }, "These are shown, not hidden: a call that ran out of memory gives no structure to evaluate."))]
+      : []));
+  }
 
   const refBox = referenceSection(app);
   const root = h("div", { class: "job-page" },
     h("p", { class: "crumbs" }, h("a", { href: "#/jobs" }, "Jobs"), " › ", job.id),
     h("h1", {}, job.title),
-    ...(local && job.status !== "done" ? [stoppedNotice(app, job)] : []),
-    h("p", { class: "lead" }, `${designs.length} design${designs.length === 1 ? "" : "s"}. The table shows every design with the metrics of the validator; nothing is filtered, ranked or marked good or bad. Click a metric name to sort; hover or focus it to read what it measures and where it can mislead.`),
-    ...(local && job.status === "done" ? [fullLogLink(app, job)] : []),
+    topBox, leadBox,
     h("div", { class: "job-grid" },
-      h("div", { class: "job-main" }, recipeCard(job, { open: false }), h("h2", {}, "Designs"), chooser, tableBox, ...(failed ? [failed] : []), ...(refBox ? [refBox] : []), h("h2", {}, "Plots"), plotBox, shortBox),
+      h("div", { class: "job-main" }, recipeCard(job, { open: false }), h("h2", {}, "Designs"), chooser, tableBox, failedBox, ...(refBox ? [refBox] : []), h("h2", {}, "Plots"), plotBox, shortBox),
       h("aside", { class: "job-side" }, h("h2", {}, "3D view"), viewer.el, infoBox)));
+
+  // ---- live: while the job runs the page asks the service again every few seconds and adds the designs that are finished. Nothing else changes: the sort, the columns, the selected
+  // design, the shortlist and the open parts of the page stay as they are, and a new design never takes the selection.
+  let now = job.server_time, received = performance.now(), timer = null, tick = null;
+  const shownNow = () => new Date(Date.parse(now) + (performance.now() - received)).toISOString();
+  const announce = h("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
+  root.append(announce);
+  const stopPolling = () => { clearInterval(timer); clearInterval(tick); timer = tick = null; };
+  let plotsStale = false;
+  plotBox.addEventListener("focusout", () => { if (plotsStale) setTimeout(() => { if (!plotBox.contains(document.activeElement)) { plotsStale = false; renderPlots(); } }, 0); });
+  let chain = Promise.resolve();
+  const refresh = () => (chain = chain.then(refreshOnce));   // one at a time: the timer and the stop button must not both add the same design
+  async function refreshOnce() {
+    let j;
+    try { j = await backend.job(jobId); } catch (e) { return; }   // keep what is shown; the next try may work
+    const known = new Set(designs.map((d) => d.id));
+    const fresh = j.designs.filter((d) => !known.has(d.id));
+    job = j; now = j.server_time; received = performance.now();   // before the files are read, so that backend.design finds the new entries
+    const added = [];
+    for (const e of fresh) {
+      try { const d = await backend.design(job, e.id); designs.push(d); byId.set(d.id, d); added.push(d.id); } catch (err) { /* its files are not readable yet: it is listed at the next try */ job = { ...job, designs: job.designs.filter((x) => x.id !== e.id) }; }
+    }
+    if (added.length) {
+      renderTable(); renderShort();
+      if (plotBox.contains(document.activeElement)) plotsStale = true; else renderPlots();   // do not close a menu the reader has open
+      announce.textContent = `${added.length === 1 ? "Design" : "Designs"} ${added.join(", ")} added: ${designs.length} so far.`;
+    }
+    drawTop();
+    if (!running()) { stopPolling(); renderShort(); }
+  }
+  if (running()) {
+    timer = setInterval(() => { if (!root.isConnected) stopPolling(); else refresh(); }, 3000);
+    tick = setInterval(() => { if (root.isConnected && running()) run.update(shownNow()); }, 1000);
+  }
+  drawTop();
   renderTable(); renderPlots(); renderInfo(); renderShort();
   root.addEventListener("mounted", () => { if (st.active) viewer.show(job, byId.get(st.active)).catch(showError); });
   return root;

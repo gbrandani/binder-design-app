@@ -6,6 +6,9 @@ memory that cannot be read back from the files, so a restart of the service lose
 Each job is run as a separate process (python run_job.py --execute-only) in its own process group. Stopping a job is therefore stopping that group: the runner, the
 guard script and the design model go together.
 
+Stopping on request (decided with the operator, 2026-12-16): stop_job() ends a queued job before it starts, or a running job by stopping its process group; the
+designs that are finished stay, the call in progress is lost, and the job gets the status "stopped".
+
 Restart rule (decided with the operator, 2026-12-10): when the service starts, every job that is still "running" or "queued" is stopped (a runner process that
 outlived the service is killed) and marked "interrupted", with a message saying it can be run again (run_job.rerun_job). The same happens to the running job when the
 service is stopped. Nothing is started again by itself, so no GPU time or Biohub call is spent on something nobody asked for after a restart.
@@ -63,6 +66,7 @@ class Worker:
         self.wake = threading.Event()
         self.stopping = threading.Event()
         self.current = None      # (job id, Popen) while a runner process exists
+        self.stop_asked = set()  # ids of the jobs that stop_job() is stopping: _run() must not mark them failed
         self.thread = None
 
     # ---- the job files
@@ -103,6 +107,51 @@ class Worker:
             return
         j.update(status=status, finished=now(), message=message)
         jdump(self.jobs_dir / job_id / "job.json", j)
+
+    # ---- stop on request
+    def stop_job(self, job_id):
+        """Stop a queued or running job on request. Returns "stopped" (it was queued: it never started), "stopped_running" (the runner and everything it started were stopped; the
+        finished designs are kept) or "not_active" (the job is not queued or running any more). The status becomes "stopped"."""
+        with self.lock:
+            cur = self.current
+            running_here = cur is not None and cur[0] == job_id
+            if running_here:
+                self.stop_asked.add(job_id)   # before the kill, so that _run() sees it when the runner ends
+                proc = cur[1]
+        j = self.read(job_id)
+        if j is None or j["status"] not in ("queued", "running"):
+            with self.lock:
+                self.stop_asked.discard(job_id)
+            return "not_active"
+        if not running_here:
+            if j["status"] == "running":   # a runner that this service did not start: not ours to stop
+                return "not_active"
+            self._mark(job_id, "stopped", "Stopped on request before it started.")
+            self._log(job_id, "stopped on request before it started")
+            self._refresh_index()
+            return "stopped"
+        stage = (j.get("progress") or {}).get("label")
+        kill_group(proc.pid, proc, self.grace_s)
+        j = self.read(job_id) or j
+        n = len(j.get("designs", []))
+        kept = (f"{n} finished design{'s' if n != 1 else ''} {'are' if n != 1 else 'is'} kept." if n else "No design was finished.")
+        self._mark(job_id, "stopped", f"Stopped on request while it was running ({stage}). {kept} The call in progress is lost." if stage else f"Stopped on request while it was running. {kept}")
+        self._log(job_id, f"stopped on request ({stage or 'running'}); {kept}")
+        self._refresh_index()
+        return "stopped_running"
+
+    def _log(self, job_id, text):
+        try:
+            with open(self.jobs_dir / job_id / "logs" / "job.log", "a", encoding="utf-8") as fh:
+                fh.write(f"[{time.strftime('%H:%M:%S')}] {text}\n")
+        except OSError:
+            pass
+
+    def _refresh_index(self):
+        try:
+            local_index.write_index(self.data_dir)
+        except Exception as e:  # the listing is a convenience
+            print(f"could not refresh index.json: {e}", file=sys.stderr, flush=True)
 
     # ---- start, stop
     def start(self):
@@ -168,6 +217,9 @@ class Worker:
             self._run(ids[0])
 
     def _run(self, job_id):
+        j0 = self.read(job_id)
+        if not j0 or j0["status"] != "queued":   # stopped on request between the choice of this job and now
+            return
         jd = self.jobs_dir / job_id
         (jd / "logs").mkdir(exist_ok=True)
         try:
@@ -192,11 +244,16 @@ class Worker:
                 self._mark(job_id, "interrupted", INTERRUPTED.format(where=f"running ({stage})" if stage else "running", kept=kept))
             else:
                 j = self.read(job_id)
-                if j and j["status"] in ("queued", "running"):   # the process ended without recording an end: a crash or a kill from outside
+                with self.lock:
+                    asked = job_id in self.stop_asked
+                if asked:
+                    pass   # stop_job() ended it and records the end
+                elif j and j["status"] in ("queued", "running"):   # the process ended without recording an end: a crash or a kill from outside
                     self._mark(job_id, "failed", f"the job process ended without finishing (exit code {proc.returncode}); see the log of the job")
         finally:
             with self.lock:
                 self.current = None
+                self.stop_asked.discard(job_id)
             try:
                 local_index.write_index(self.data_dir)
             except Exception as e:  # the listing is a convenience; never let it stop the queue

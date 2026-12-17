@@ -26,12 +26,15 @@ When other jobs are ahead, the page says how many. The [Jobs page](#/jobs) lists
 | State | Meaning |
 | --- | --- |
 | queued | waiting; the jobs ahead run first |
-| running | the stages above |
-| done | the results page opens |
+| running | the stages above; each design that is finished is added to the page |
+| done | every call has ended |
 | failed | stopped with an error; the message gives the reason |
 | interrupted | the service or the computer was stopped while the job ran; nothing restarts by itself, and a button runs the same inputs again as a new job |
+| stopped | stopped on request with the stop button; the designs that were finished stay, and a button runs the same inputs again as a new job |
 
-The designs of a job appear on its page when the whole job is done.
+Each design appears on the page of the job as soon as its call is finished: in the table, in the plots and in the 3D view. The table lists the designs in the order in which they were made, numbered from 1. A new design is added at the end; the selected design, the chosen sort and the shortlist stay as they are. The app does not rank the designs: any other order is made by the reader by clicking a metric.
+
+The stop button ends a job that is waiting or running. A waiting job never starts. In a running job the call in progress is lost, and the designs that are finished stay on the page and can be used. A stopped job cannot be continued; a new job with the same inputs can be started.
 
 ## What the model does
 

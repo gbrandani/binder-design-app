@@ -113,6 +113,54 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(j["status"], "failed")
         self.assertIn("exit code 3", j["message"])
 
+    def test_a_running_job_is_stopped_on_request_with_everything_it_started_and_keeps_its_designs(self):
+        write_job(self.data, "h", "2026-12-10T10:00:01+00:00", designs=0)
+        self.modes["h"] = "hang"
+        w = self.worker()
+        w.start_loop()
+        self.assertTrue(wait_for(lambda: (self.data / "child.pid").exists() and self.status("h") == "running"))
+        child = int((self.data / "child.pid").read_text())
+        jf = self.data / "jobs" / "h" / "job.json"
+        j = json.loads(jf.read_text()); j["designs"] = [dict(id="seed1"), dict(id="seed2")]; jf.write_text(json.dumps(j))   # two designs were finished when the stop came
+        self.assertEqual(w.stop_job("h"), "stopped_running")
+        self.assertEqual(self.status("h"), "stopped")
+        j = json.loads(jf.read_text())
+        self.assertIn("Stopped on request", j["message"])
+        self.assertIn("2 finished designs are kept", j["message"])
+        self.assertTrue(j["finished"])
+        self.assertEqual(len(j["designs"]), 2)
+        self.assertTrue(wait_for(lambda: not alive(child)))     # the child of the runner went with it
+        self.assertTrue(wait_for(lambda: w.snapshot()["running"] is None))
+        time.sleep(0.5)
+        self.assertEqual(self.status("h"), "stopped")           # the worker did not turn it into "failed" afterwards
+        self.assertIn("stopped on request", (self.data / "jobs" / "h" / "logs" / "job.log").read_text())
+        self.assertEqual(w.stop_job("h"), "not_active")         # a second request finds nothing to stop
+
+    def test_a_queued_job_is_stopped_before_it_starts_and_never_runs(self):
+        write_job(self.data, "h", "2026-12-10T10:00:01+00:00")
+        write_job(self.data, "q", "2026-12-10T10:00:02+00:00")
+        self.modes["h"] = "hang"
+        w = self.worker()
+        w.start_loop()
+        self.assertTrue(wait_for(lambda: self.status("h") == "running"))
+        self.assertEqual(w.stop_job("q"), "stopped")
+        self.assertEqual(self.status("q"), "stopped")
+        self.assertEqual(w.stop_job("h"), "stopped_running")    # the queue goes on without it
+        time.sleep(1.0)
+        ev = (self.data / "events.txt").read_text()
+        self.assertNotIn(" q ", ev)                             # q never started
+        write_job(self.data, "z", "2026-12-10T10:00:09+00:00")
+        self.assertTrue(wait_for(lambda: self.status("z") == "done"))   # a job added later still runs
+
+    def test_a_finished_job_cannot_be_stopped(self):
+        write_job(self.data, "d", "2026-12-10T10:00:03+00:00", "done", designs=2)
+        write_job(self.data, "n", "2026-12-10T10:00:04+00:00", "running", designs=1)   # a "running" job that this service did not start is not its to stop
+        w = self.worker()
+        self.assertEqual(w.stop_job("d"), "not_active")
+        self.assertEqual(w.stop_job("n"), "not_active")
+        self.assertEqual(w.stop_job("nothing"), "not_active")
+        self.assertEqual((self.status("d"), self.status("n")), ("done", "running"))
+
     def test_restart_marks_unfinished_jobs_interrupted_and_leaves_the_others(self):
         write_job(self.data, "q", "2026-12-10T10:00:01+00:00", "queued")
         write_job(self.data, "r", "2026-12-10T10:00:02+00:00", "running", designs=1)
