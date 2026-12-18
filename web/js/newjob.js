@@ -55,7 +55,7 @@ export async function liveNewJobPage(app) {
   const st = {
     file: null, text: "", format: "pdb", info: null, use: {}, range: {},
     hotText: "", rule: rules.default, seed: "1", atoms: null, atomsError: "", manual: new Map(),
-    length: "50-120", n: "8", firstSeed: "101", title: "", rationale: "", basedOn: "",
+    length: "50-120", n: "8", firstSeed: "1", title: "", rationale: "", basedOn: "",
   };
   const fieldInputs = {};
   const viewer = createPreviewViewer({ height: 320 });
