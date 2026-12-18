@@ -17,6 +17,11 @@ Switched on by the environment variable APP_AUTH=hf. The settings come from the 
                          sign-ins survive a restart), and without that a key derived from OAUTH_CLIENT_SECRET.
   APP_PUBLIC_URL, SPACE_HOST   where the app is reached from outside (the address Hugging Face sends the browser back to)
   APP_SESSION_HOURS      how long a sign-in lasts (default 8)
+  APP_API_TOKEN          optional, a Space secret: a long random text (at least 32 characters) with which a script of the operator can use the API without the browser sign-in.
+                         The script sends it as the header `Authorization: Bearer <token>` (never in the address, which would end up in logs). It opens the same routes as a sign-in
+                         does (everything under /api/ and /data/), and a request that carries it needs no Origin check, because a browser never adds this header by itself.
+                         Jobs started with it are marked as made by "API client" and only the token can stop them. Whoever has the token can do everything the operator can,
+                         so it is kept like a password. Without APP_API_TOKEN there is no such way in. To make one: python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 The paths of the three routes are those that huggingface_hub uses for a Space, so the redirect address is the kind that Hugging Face already accepts for Spaces.
 
 The cookie is signed, not encrypted: it holds the user name, the name and the e-mail address of the person, which the person can read in their own browser.
@@ -38,6 +43,8 @@ SESSION, PENDING = "bdapp_session", "bdapp_signin"
 OPEN_API = ("/api/status", "/api/me", "/data/metrics.json")   # the page asks these before anybody is signed in (the last is the dictionary of the metrics, the same for everybody)
 GATED = ("/api/", "/data/")             # everything under these paths needs a sign-in, except OPEN_API
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+API_USER = dict(name="API client", email="")   # who the jobs of the API token are made by. A signed-in person's name always carries the user name in brackets (or is the user name, which has no spaces), so this cannot be taken for a person.
+API_TOKEN_MIN = 32
 
 
 class AuthError(Exception):
@@ -74,7 +81,7 @@ def _http(method, url, data=None, headers=None, timeout=15):
 
 class HfAuth:
     def __init__(self, client_id, client_secret, provider_url="https://huggingface.co", allowed_emails=(), allowed_users=(), session_secret=None,
-                 public_url=None, scopes="openid profile email", session_hours=8.0, now=time.time, http=_http, log=print):
+                 public_url=None, scopes="openid profile email", session_hours=8.0, now=time.time, http=_http, log=print, api_token=None):
         if not client_id or not client_secret:
             raise ValueError("sign-in needs OAUTH_CLIENT_ID and OAUTH_CLIENT_SECRET (for a Space: add `hf_oauth: true` to the README header)")
         self.client_id, self.client_secret = client_id, client_secret
@@ -86,6 +93,10 @@ class HfAuth:
         self.public_url = public_url.rstrip("/") if public_url else None
         self.scopes, self.ttl, self.now, self.http, self.log = scopes, session_hours * 3600, now, http, log
         self._meta = None
+        api_token = (api_token or "").strip()
+        if api_token and len(api_token) < API_TOKEN_MIN:
+            raise ValueError(f"APP_API_TOKEN is too short ({len(api_token)} characters; at least {API_TOKEN_MIN}). Make one with: python3 -c \"import secrets; print(secrets.token_urlsafe(32))\"")
+        self._api_digest = hashlib.sha256(api_token.encode()).digest() if api_token else None   # only a hash is kept in memory
 
     # ---------------------------------------------------------------- settings from the environment
     @classmethod
@@ -101,7 +112,7 @@ class HfAuth:
         return cls(env.get("OAUTH_CLIENT_ID"), env.get("OAUTH_CLIENT_SECRET"), env.get("OPENID_PROVIDER_URL") or "https://huggingface.co",
                    allowed_emails=_list(env.get("APP_ALLOWED_EMAILS")), allowed_users=_list(env.get("APP_ALLOWED_USERS")), session_secret=env.get("APP_SESSION_SECRET") or env.get("SPACE_SIGNING_SECRET"),
                    public_url=env.get("APP_PUBLIC_URL") or (f"https://{host}" if host else None), scopes=env.get("OAUTH_SCOPES") or "openid profile email",
-                   session_hours=float(env.get("APP_SESSION_HOURS") or 8), **kw)
+                   session_hours=float(env.get("APP_SESSION_HOURS") or 8), api_token=env.get("APP_API_TOKEN"), **kw)
 
     # ---------------------------------------------------------------- signed values
     def sign(self, payload):
@@ -124,6 +135,16 @@ class HfAuth:
         """{"username", "name", "email"} of the person signed in, or None."""
         p = self.unsign(request.cookies.get(SESSION))
         return None if not p or p.get("k") != "session" else dict(username=p["u"], name=p.get("n") or "", email=p.get("e") or "")
+
+    def bearer(self, request):
+        """True: the request carries the right API token. False: it carries a Bearer token that is not right. None: no token is used (none is set up, or there is no Bearer header),
+        and the cookie decides. Both digests have the same length and are compared in constant time."""
+        if self._api_digest is None:
+            return None
+        scheme, _, given = request.headers.get("authorization", "").partition(" ")
+        if scheme.lower() != "bearer":
+            return None
+        return hmac.compare_digest(hashlib.sha256(given.strip().encode("utf-8", "replace")).digest(), self._api_digest)
 
     def origin(self, request):
         return self.public_url or str(request.base_url).rstrip("/")

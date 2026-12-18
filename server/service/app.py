@@ -23,7 +23,8 @@ Routes (JSON unless noted; errors are {"detail": "<plain text>"}):
     GET  /data/...                        the data folder as files (index.json, metrics.json, jobs/<id>/designs/...), the same layout as data/demo
     GET  /demo/...                        the demo data of the repository (data/demo), read-only
     GET  /api/me                          who is signed in (only with APP_AUTH=hf); with the sign-in on, every route under /api/ and /data/ except /api/status and /api/me answers 401
-                                          to a person who is not signed in and on the list (auth.py)
+                                          to a person who is not signed in and on the list (auth.py). A script can use the same routes with the header
+                                          `Authorization: Bearer <APP_API_TOKEN>` (the secret of the operator, set only if wanted; its jobs are made by "API client")
     GET  /web/...                         the page itself (web/); /web/config.json tells the page to use this service; GET / forwards to /web/index.html
 Job status: queued, running, done, failed, interrupted (see worker.py for the restart rule), stopped (on request).
 """
@@ -115,12 +116,18 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
     async def gate(request: Request, call_next):
         # With the sign-in on, the API and the data folder of the jobs answer only to a person who is signed in and on the list. A request that changes
         # something must also come from the app's own pages (a cookie is sent by the browser also when another site posts to this address).
+        # The API token of the operator's scripts (APP_API_TOKEN, auth.py) is the other way in. It is sent as a header that a browser never adds by itself, so the Origin
+        # check, which guards the cookie, does not apply to it. A Bearer token that is not right is refused with its own sentence even when a cookie is also sent.
         path = request.url.path
         if auth and path.startswith(authmod.GATED) and path not in authmod.OPEN_API:
-            if not auth.user_of(request):
-                return JSONResponse(status_code=401, content={"detail": "Sign in with Hugging Face to use this part of the app."}, headers={"Cache-Control": "no-store"})
-            if request.method not in authmod.SAFE_METHODS and not auth.same_origin(request):
-                return JSONResponse(status_code=403, content={"detail": "This request did not come from a page of this app."}, headers={"Cache-Control": "no-store"})
+            token = auth.bearer(request)
+            if token is False:
+                return JSONResponse(status_code=401, content={"detail": "The API token sent in the Authorization header is not right."}, headers={"Cache-Control": "no-store"})
+            if token is None:
+                if not auth.user_of(request):
+                    return JSONResponse(status_code=401, content={"detail": "Sign in with Hugging Face to use this part of the app."}, headers={"Cache-Control": "no-store"})
+                if request.method not in authmod.SAFE_METHODS and not auth.same_origin(request):
+                    return JSONResponse(status_code=403, content={"detail": "This request did not come from a page of this app."}, headers={"Cache-Control": "no-store"})
         return await call_next(request)
 
     @app.exception_handler(RequestValidationError)
@@ -192,6 +199,8 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
     def current_user(request: Request):
         """Who is making this request: {"name", "email"} or None. Without a sign-in (a local run) it is the person named in APP_USER_NAME and APP_USER_EMAIL, if any."""
         if auth:
+            if auth.bearer(request):
+                return dict(authmod.API_USER)
             u = auth.user_of(request)
             return dict(name=f"{u['name']} ({u['username']})" if u["name"] else u["username"], email=u["email"]) if u else None
         return config.LOCAL_USER if any(config.LOCAL_USER.values()) else None
@@ -290,11 +299,15 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
 
     @app.post("/api/jobs/{job_id}/stop")
     def stop(job_id: str, request: Request):
-        """Stop a queued or running job on request (decided 2026-12-16). With the sign-in on, only the person who started the job may do it. The designs that are finished stay."""
+        """Stop a queued or running job on request (decided 2026-12-16). With the sign-in on, only the person who started the job may do it, and a job of the API token
+        only the token (which can stop any job: it is the operator's). The designs that are finished stay."""
         j = job_or_404(job_id)
-        me, owner = current_user(request), (j.get("user") or {}).get("email")
-        if auth and owner and (me or {}).get("email") != owner:
-            raise HTTPException(403, "only the person who started this job can stop it")
+        me, owner, made_by = current_user(request), (j.get("user") or {}).get("email"), (j.get("user") or {})
+        if auth and not auth.bearer(request):
+            if made_by.get("name") == authmod.API_USER["name"] and not owner:
+                raise HTTPException(403, "only the API client that started this job can stop it")
+            if owner and (me or {}).get("email") != owner:
+                raise HTTPException(403, "only the person who started this job can stop it")
         what = worker.stop_job(job_id)
         if what == "not_active":
             raise HTTPException(409, "this job is not waiting or running any more, so there is nothing to stop")
@@ -308,6 +321,8 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
     @app.get("/api/me")
     def me(request: Request):
         u = auth.user_of(request) if auth else None
+        if auth and auth.bearer(request):   # a script that checks its token before a long batch: {"signed_in": true, "via_api_token": true}
+            return dict(sign_in_required=True, signed_in=True, via_api_token=True, user=dict(username="api-client", **authmod.API_USER), login=authmod.LOGIN, logout=authmod.LOGOUT)
         return dict(sign_in_required=bool(auth), signed_in=bool(u), user=u, login=authmod.LOGIN if auth else None, logout=authmod.LOGOUT if auth else None)
 
     if auth:

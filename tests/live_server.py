@@ -140,7 +140,8 @@ def main():
     if use_auth:
         import auth as authmod
         provider, provider_port = start_provider()
-        auth = authmod.HfAuth("test-client", "test-secret", provider_url=f"http://127.0.0.1:{provider_port}", allowed_emails=["prof@example.org"], allowed_users=["teacher"], log=lambda *a: None)
+        auth = authmod.HfAuth("test-client", "test-secret", provider_url=f"http://127.0.0.1:{provider_port}", allowed_emails=["prof@example.org"], allowed_users=["teacher"], log=lambda *a: None,
+                            api_token=os.environ.get("LIVE_API_TOKEN"))   # a made-up token for a test that sends the Authorization header (none set: no way in with a header)
     app = service.create_app(data, command=lambda jid: [sys.executable, "-c", STUB, str(data), jid, mode["value"]], grace_s=2.0, auth=auth, deployment="hosted" if use_auth else "local")
 
     @app.post("/_test/mode")

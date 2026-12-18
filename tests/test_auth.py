@@ -226,6 +226,113 @@ class SignIn(unittest.TestCase):
         self.assertEqual(r.status_code, 409)                                       # the owner may ask; the job is finished, so there is nothing to stop
 
 
+TOKEN = "t" * 20 + "-A-made-up-test-token-" + "9" * 12      # made up for the tests; never a real secret
+
+
+@unittest.skipUnless(HAVE, "FastAPI is not installed in this Python")
+class ApiToken(unittest.TestCase):
+    """The API token of the operator's scripts (APP_API_TOKEN): the same routes as a sign-in, a header instead of the cookie, no Origin check, jobs marked as the API client's."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.data = Path(self.tmp.name)
+        self.env = mock.patch.dict(os.environ, {service.config.KEY_VAR: "test-value-not-a-key"})
+        self.env.start()
+        self.fake = FakeHF()
+        self.auth = make_auth(self.fake, api_token=TOKEN)
+        app = service.create_app(self.data, command=lambda jid: [sys.executable, "-c", STUB, str(self.data), jid, "ok"], grace_s=2.0, auth=self.auth, deployment="hosted")
+        self.client = TestClient(app, base_url="https://app.example", follow_redirects=False)
+        self.client.__enter__()
+        self.ok = {"Authorization": "Bearer " + TOKEN}
+
+    def tearDown(self):
+        self.client.__exit__(None, None, None)
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def start_job(self, headers):
+        r = self.client.post("/api/jobs", data=dict(target=["A:10-13"], binder_length="50-60", seed=["101"]), files={"file": ("t.cif", make_cif().encode())}, headers=headers)
+        self.assertEqual(r.status_code, 201, r.text)
+        jid = r.json()["id"]
+        wait_for(lambda: self.client.get(f"/api/jobs/{jid}", headers=self.ok).json()["status"] in ("done", "failed"))
+        return jid
+
+    def test_the_token_opens_the_same_routes_as_a_sign_in_and_nothing_else_does(self):
+        for path in ("/api/jobs", "/api/hotspot-rules", "/data/index.json"):
+            self.assertEqual(self.client.get(path).status_code, 401, path)                     # nothing sent: closed
+            self.assertEqual(self.client.get(path, headers=self.ok).status_code, 200, path)
+        me = self.client.get("/api/me", headers=self.ok).json()
+        self.assertEqual((me["signed_in"], me["via_api_token"], me["user"]["name"]), (True, True, "API client"))
+        self.assertEqual(self.client.get("/api/me").json()["signed_in"], False)                # the token is not remembered: no cookie is set
+        self.assertNotIn("set-cookie", self.client.get("/api/jobs", headers=self.ok).headers)
+
+    def test_a_wrong_token_is_refused_with_its_own_sentence_even_with_a_good_cookie(self):
+        self.assertIs(self.auth.bearer(mock.Mock(headers={"authorization": "Bearer ünïcödé-" + TOKEN})), False)   # not ASCII: refused, no error
+        for bad in ("Bearer " + TOKEN[:-1], "Bearer " + TOKEN + "x", "Bearer ", "Bearer", "bearer wrong"):
+            r = self.client.get("/api/jobs", headers={"Authorization": bad})
+            self.assertEqual(r.status_code, 401, bad)
+            self.assertIn("API token", r.json()["detail"], bad)
+        self.assertEqual(self.client.get("/api/jobs", headers={"Authorization": "bearer " + TOKEN}).status_code, 200)   # the word Bearer in any case
+        self.assertEqual(self.client.get("/api/jobs", headers={"Authorization": "Basic " + TOKEN}).status_code, 401)   # another scheme is not a token (and the sentence is the sign-in one)
+        self.assertIn("Sign in", self.client.get("/api/jobs", headers={"Authorization": "Basic " + TOKEN}).json()["detail"])
+        self.assertEqual(self.client.get("/api/jobs?token=" + TOKEN).status_code, 401)           # the address is never read for a token
+        r, _ = SignIn.sign_in(self)                                                             # a person signs in with the cookie
+        self.assertEqual(self.client.get("/api/jobs").status_code, 200)
+        self.assertEqual(self.client.get("/api/jobs", headers={"Authorization": "Bearer wrong"}).status_code, 401)
+
+    def test_the_token_needs_no_origin_and_the_job_is_the_api_clients(self):
+        jid = self.start_job(self.ok)                                                          # no Origin header, as a script sends it
+        j = json.loads((self.data / "jobs" / jid / "job.json").read_text())
+        self.assertEqual(j["user"], dict(name="API client", email=""))
+        self.assertEqual(self.client.get(f"/data/jobs/{jid}/job.json", headers=self.ok).status_code, 200)
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}/full-log", headers=self.ok).status_code, 200)
+        r = self.client.post("/api/jobs", data=dict(target=["A:10-13"], binder_length="50-60", seed=["101"]), files={"file": ("t.cif", make_cif().encode())},
+                             headers=dict(self.ok, Origin="https://evil.example"))             # a header of another site does not matter to the token; the cookie still needs the Origin
+        self.assertEqual(r.status_code, 201, r.text)
+
+    def test_a_job_of_the_token_can_be_stopped_only_by_the_token_and_the_token_may_stop_any(self):
+        jid = self.start_job(self.ok)
+        r = self.client.post(f"/api/jobs/{jid}/stop", headers={"Origin": "https://app.example"})
+        self.assertEqual(r.status_code, 401)                                                   # nobody signed in
+        SignIn.sign_in(self)
+        r = self.client.post(f"/api/jobs/{jid}/stop", headers={"Origin": "https://app.example"})
+        self.assertEqual(r.status_code, 403, r.text)                                           # a signed-in person
+        self.assertIn("API client", r.json()["detail"])
+        self.client.cookies.clear()
+        self.assertEqual(self.client.post(f"/api/jobs/{jid}/stop", headers=self.ok).status_code, 409)   # the token may ask; the job is finished
+        # the other way round: the token stops a job of a person
+        SignIn.sign_in(self)
+        pid = self.start_job({"Origin": "https://app.example"})
+        pf = self.data / "jobs" / pid / "job.json"
+        p = json.loads(pf.read_text())
+        self.assertEqual(p["user"]["email"], "prof@example.org")
+        self.client.cookies.clear()
+        self.assertEqual(self.client.post(f"/api/jobs/{pid}/stop", headers=self.ok).status_code, 409)   # not 403: the token is the operator's
+
+    def test_a_signed_in_person_rerunning_a_job_of_the_token_owns_the_new_job(self):
+        jid = self.start_job(self.ok)
+        SignIn.sign_in(self)
+        r = self.client.post(f"/api/jobs/{jid}/rerun", headers={"Origin": "https://app.example"})
+        self.assertEqual(r.status_code, 201, r.text)
+        new = r.json()["id"]
+        wait_for(lambda: self.client.get(f"/api/jobs/{new}").json()["status"] in ("done", "failed"))
+        self.assertEqual(json.loads((self.data / "jobs" / new / "job.json").read_text())["user"]["email"], "prof@example.org")
+
+    def test_without_a_token_set_up_the_header_does_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            auth = make_auth(FakeHF())
+            app = service.create_app(Path(tmp), command=lambda jid: [sys.executable, "-c", STUB, tmp, jid, "ok"], grace_s=2.0, auth=auth, deployment="hosted")
+            with TestClient(app, base_url="https://app.example") as c:
+                r = c.get("/api/jobs", headers={"Authorization": "Bearer " + TOKEN})
+                self.assertEqual(r.status_code, 401)
+                self.assertIn("Sign in", r.json()["detail"])
+                self.assertIsNone(auth.bearer(mock.Mock(headers={"authorization": "Bearer " + TOKEN})))
+
+    def test_the_token_is_not_kept_or_shown(self):
+        self.assertNotIn(TOKEN, repr(vars(self.auth)))
+        text = self.client.get("/api/status").text + self.client.get("/api/me", headers=self.ok).text + self.client.get("/api/jobs", headers=self.ok).text
+        self.assertNotIn(TOKEN, text)
+
+
 @unittest.skipUnless(HAVE, "FastAPI is not installed in this Python")
 class NoGpu(unittest.TestCase):
     """The hosted version on a machine without a GPU (the free CPU Space) shows its pages and refuses jobs in a sentence; the local app does not ask."""
@@ -265,6 +372,11 @@ class Settings(unittest.TestCase):
         self.assertEqual(k(SPACE_SIGNING_SECRET="space"), authmod.HfAuth("i", "x", allowed_users=["me"], session_secret="space").key)
         self.assertEqual(k(SPACE_SIGNING_SECRET="space", APP_SESSION_SECRET="own"), authmod.HfAuth("i", "x", allowed_users=["me"], session_secret="own").key)
         self.assertEqual(k(), authmod.HfAuth("i", "s", allowed_users=["me"]).key)
+        self.assertIsNone(authmod.HfAuth.from_env(base)._api_digest)                       # no APP_API_TOKEN: no way in with a header
+        self.assertIsNone(authmod.HfAuth.from_env(dict(base, APP_API_TOKEN="  ")) ._api_digest)
+        with self.assertRaisesRegex(ValueError, "APP_API_TOKEN is too short"):
+            authmod.HfAuth.from_env(dict(base, APP_API_TOKEN="short"))
+        self.assertIsNotNone(authmod.HfAuth.from_env(dict(base, APP_API_TOKEN=TOKEN + "\n"))._api_digest)   # a newline pasted with the secret does not matter
 
     @unittest.skipUnless(HAVE, "FastAPI is not installed")
     def test_serve_refuses_to_listen_beyond_this_machine_without_sign_in(self):

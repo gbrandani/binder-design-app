@@ -71,3 +71,4 @@ Date, machine, retroactive or live.
 | 2026-12-16 | [The Learn page rewritten as a whole: numbered references, settings chapter, per-target reference tables, rationales of the examples; then the Tutorial and the help pages (not committed)](2026-12-16_learn-rewrite.md) |
 | 2026-12-16 | [Fixes after the first live use: chain breaks cut into segments (4BHU), failed jobs shown as failed with every call listed, sign-in inside the Hugging Face page, the full downloadable log of a job, a ribbon figure of a real design ](2026-12-16_first-live-use-fixes.md) |
 | 2026-12-16 | [Results while a job runs, the order of making (no ranking), the stop button, the hotspot label; a real stop measured](2026-12-16_live-results-and-stop.md) |
+| 2026-12-18 | [An API token for the operator's scripts (option A): the same routes as a sign-in with a header, jobs marked "API client"; what is not verified](2026-12-18_api-access-for-scripts.md) |

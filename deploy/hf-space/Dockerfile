@@ -52,7 +52,7 @@ RUN python -m venv /opt/esmfold2/env \
 COPY --chown=user:user . /app
 RUN chmod +x /app/pipeline/run_guarded.sh
 
-# Settings. Secrets are NOT here: BIOHUB_API_KEY_KU, APP_ALLOWED_EMAILS (and optionally APP_ALLOWED_USERS) are set in the settings of the Space.
+# Settings. Secrets are NOT here: BIOHUB_API_KEY_KU, APP_ALLOWED_EMAILS (and optionally APP_ALLOWED_USERS and APP_API_TOKEN) are set in the settings of the Space.
 # OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET, OAUTH_SCOPES, OPENID_PROVIDER_URL, SPACE_HOST and SPACE_SIGNING_SECRET are set by Hugging Face (README header: hf_oauth: true).
 ENV APP_AUTH=hf APP_DEPLOYMENT=hosted \
     APP_RFD4_TOOLS=/opt/rfd4 SRC=/opt/rfd4/src APP_FOLD_PYTHON=/opt/esmfold2/env/bin/python APP_DATA_DIR=/data \
