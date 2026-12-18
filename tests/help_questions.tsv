@@ -57,3 +57,6 @@ Does the app keep my e-mail address?	sign-in|data-sent	claude
 Can I see the designs before the job has finished?	stopping-and-partial-results	claude
 How do I cancel a job that is running?	stopping-and-partial-results	claude
 What happens to the finished designs if I press the stop button?	stopping-and-partial-results	claude
+My jobs disappeared after I closed the page	keep-jobs	claude
+How do I download all the designs of a job at once?	keep-jobs	claude
+Why is the Space asleep and my results lost?	keep-jobs	claude

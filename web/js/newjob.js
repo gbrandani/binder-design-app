@@ -330,7 +330,7 @@ export async function liveNewJobPage(app) {
         ...rowOf("Design model", status.versions.design_model),
         ...rowOf("Validator", `ESMFold2-Fast (${status.fold_model}) through the Biohub API`),
         ...(app.hosted
-          ? rowOf("Where the data go", "The structure file you give and the designed structures are kept on the server of this app (a Hugging Face Space), on a disk that Hugging Face erases when the Space restarts or is rebuilt. The sequences of the target and of each designed binder go to the Biohub API for the check.")
+          ? rowOf("Where the data go", "The structure file you give and the designed structures are kept on the server of this app (a Hugging Face Space), on a disk that Hugging Face erases when the Space goes to sleep, restarts or is rebuilt. Download a finished job as a zip file to keep it. The sequences of the target and of each designed binder go to the Biohub API for the check.")
           : rowOf("What leaves this computer", "The sequences of the target and of each designed binder, to the Biohub API for the check. The structure file and the designed structures stay here.")),
         ...rowOf("Waiting time", ahead ? `${ahead} job${ahead === 1 ? " is" : "s are"} running or waiting; this job starts after them (one design at a time).` : "Nothing is running or waiting; the job starts at once."))));
     renderSubmit();

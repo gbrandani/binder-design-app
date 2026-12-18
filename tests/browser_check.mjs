@@ -506,6 +506,8 @@ try {
         ok(/\(A\d+ in your file\)/.test(recipe), "service: the hotspot is shown with its numbers in the file too");
         ok((await evalJs(`document.querySelector('.notice-card')`)) == null, "service: a finished job has no 'stopped' message");
         ok((await evalJs(`(() => { const a = document.getElementById('download-full-log'); return !!a && a.getAttribute('download') === 'jfixture_full_log.txt' && a.href.endsWith('/api/jobs/jfixture/full-log'); })()`)), "service: a finished job offers the download of its full log");
+        ok((await evalJs(`(() => { const a = document.getElementById('download-job-zip'); return !!a && a.getAttribute('download') === 'jfixture.zip' && a.href.endsWith('/api/jobs/jfixture/download'); })()`)), "service: a finished job offers the whole job as one zip file");
+        ok((await evalJs(`document.querySelector('.keep-notice')`)) === null, "service on this computer: no notice about jobs being erased (only the hosted version has it)");
         const fl = await evalJs(`fetch(document.getElementById('download-full-log').href).then(async (r) => ({ s: r.status, d: r.headers.get('content-disposition'), t: await r.text() }))`);
         ok(fl.s === 200 && fl.d.includes('attachment; filename="jfixture_full_log.txt"') && fl.t.startsWith("BINDER DESIGN APP: FULL LOG OF ONE JOB") && fl.t.includes("END OF THE FULL LOG"), "service: the full log downloads as a text file with all its sections");
         await shot("11-live-job");
@@ -736,7 +738,7 @@ try {
         // signed out: the page is open, the pages that need the service say what to do
         await goAuth("#/new", `document.getElementById('sign-in-card')`, "sign-in card on New job");
         ok((await evalJs(`document.getElementById('banner')`)) === null, "hosted: no banner at the top of the page");
-        ok((await evalJs(`document.getElementById('foot').textContent`)).includes("kept on its disk until the Space restarts"), "hosted: the footer says that an uploaded file is kept on the server's disk");
+        ok((await evalJs(`document.getElementById('foot').textContent`)).includes("kept on its disk until the Space goes to sleep or restarts"), "hosted: the footer says that an uploaded file is kept on the server's disk");
         ok((await evalJs(`document.getElementById('sign-in') !== null && document.getElementById('who') === null`)), "hosted: the top bar offers the sign-in");
         ok((await evalJs(`!document.getElementById('upload')`)), "hosted: signed out, the New job form is not shown");
         await noVerdict("sign-in card");
@@ -775,6 +777,7 @@ try {
         ok((await evalJs(`fetch('/api/jobs').then((r) => r.status)`)) === 200, "hosted: signed in, the API answers");
         await goAuth("#/jobs", `document.querySelector('tr[data-job]')`, "jobs signed in");
         ok((await evalJs(`document.getElementById('sign-in-card')`)) === null, "hosted: signed in, the Jobs page lists the jobs of the app and has no sign-in card");
+        ok((await evalJs(`(() => { const n = document.querySelector('.keep-notice'); return !!n && n.textContent.includes('Download each job as one zip file'); })()`)), "hosted: the Jobs page says that the server erases its jobs when it sleeps or restarts, and to download them");
         // sign out
         await click("#sign-out");
         await waitFor(`document.getElementById('sign-in') && location.pathname === '/web/index.html'`, "signed out again");

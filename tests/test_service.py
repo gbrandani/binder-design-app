@@ -121,6 +121,47 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/jobs/j_nothing/full-log").status_code, 404)
         self.assertEqual(self.client.get("/api/jobs/..%2Fx/full-log").status_code, 404)
 
+    def test_the_whole_job_is_one_zip_with_every_design_and_nothing_secret(self):
+        import io
+        import zipfile
+        jid = self.post_job().json()["id"]
+        self.assertTrue(wait_for(lambda: self.job(jid)["status"] == "done"))
+        # the stand-in runner makes no design: put two finished designs into the job folder, as the real runner leaves them
+        jdir = self.data / "jobs" / jid
+        job = json.loads((jdir / "job.json").read_text())
+        job["designs"] = [dict(id=f"seed{k}", seed=k, binder_length=60, path=f"jobs/{jid}/designs/seed{k}") for k in (1, 2)]
+        (jdir / "job.json").write_text(json.dumps(job))
+        for k in (1, 2):
+            dd = jdir / "designs" / f"seed{k}"
+            dd.mkdir(parents=True)
+            (dd / "design.cif").write_text("data_x\n")
+            (dd / "design.pdb").write_text("END\n")
+            (dd / "esmfold2.cif.gz").write_bytes(b"gz")
+            (dd / "metrics.json").write_text(json.dumps(dict(metrics=dict(ipae_mean=3.5 + k, binder_length=60))))
+            (dd / "sequence.json").write_text(json.dumps(dict(binder="MKV" * 20, target_chains=dict(A="ACDEFGHIKL"))))
+            (dd / "esmfold2.json").write_text(json.dumps(dict(model="m", residues=[], plddt=[], pae=dict(file="esmfold2_pae.u8", shape=[2, 2], dtype="uint8", step_angstrom=0.125, row_major=True))))
+            (dd / "esmfold2_pae.u8").write_bytes(bytes([0, 8, 16, 24]))
+        r = self.client.get(f"/api/jobs/{jid}/download")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(f'attachment; filename="{jid}.zip"', r.headers["content-disposition"])
+        self.assertEqual(r.headers["content-type"], "application/zip")
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        self.assertIsNone(z.testzip())
+        names = set(z.namelist())
+        for name in ("README.txt", "designs.csv", "metrics_glossary.csv", "sequences.fasta", "request.json", "full_log.txt",
+                     "designs/seed1/design.cif", "designs/seed2/design.pdb", "designs/seed2/esmfold2.cif.gz", "designs/seed1/metrics.json", "designs/seed1/pae.csv"):
+            self.assertIn(f"{jid}/{name}", names, name)
+        self.assertTrue(any(n.startswith(f"{jid}/input/") for n in names))
+        rows = z.read(f"{jid}/designs.csv").decode().splitlines()
+        self.assertEqual(rows[0].split(",")[:4], ["number", "design", "seed", "ipae_mean"])
+        self.assertEqual([r.split(",")[:3] for r in rows[1:]], [["1", "seed1", "1"], ["2", "seed2", "2"]])   # in the order of making, nothing sorted or dropped
+        self.assertEqual(z.read(f"{jid}/designs/seed1/pae.csv").decode(), "0.000,1.000\n2.000,3.000\n")   # byte * 0.125 Å, the numbers of the button on the page
+        fasta = z.read(f"{jid}/sequences.fasta").decode()
+        self.assertIn(f">{jid}|seed2|target_chain_A|10 residues\nACDEFGHIKL\n", fasta)
+        self.assertNotIn("test-value-not-a-key", b"".join(z.read(n) for n in names).decode("latin-1"))   # the key is in no file
+        self.assertEqual(self.client.get("/api/jobs/j_nothing/download").status_code, 404)
+        self.assertEqual(self.client.get("/api/jobs/..%2Fx/download").status_code, 404)
+
     def test_inspect_lists_chains_and_refuses_what_is_not_a_structure(self):
         r = self.client.post("/api/inspect", files={"file": ("x.cif", PDB)})
         self.assertEqual(r.status_code, 200)

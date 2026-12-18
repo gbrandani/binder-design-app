@@ -32,6 +32,6 @@ The documentation read on 2026-12-11 says that creating a new Space that runs on
 - Whether the image build fits the limits (the environment is 8 GB, the weights 1.7 GB; time and disk of the build; image size).
 - Whether the design model installs from the Docker recipe without more system libraries, and how fast a design is on a T4 (the pilot numbers are from an RTX 2080 SUPER with 8 GB).
 - Whether Hugging Face returns `email_verified` (the e-mail route into the list depends on it; the user-name route does not).
-- The disk is erased when the Space restarts or is rebuilt (documentation, not tested here): jobs and uploads are lost then.
+- The disk is erased when the Space restarts or is rebuilt (documentation, not tested here): jobs and uploads are lost then. A Space that goes to sleep (after the sleep time set in its settings, a time without visitors) stops its container, and the jobs of the first collaborator test on 2026-12-18 were gone after the Space had been left: sleep is the likely cause, not confirmed in the logs (not readable without the Space's credentials). Persistent storage was considered and not chosen (cost); the app offers the whole job as one zip file to download instead (`GET /api/jobs/{id}/download`, `server/jobs/job_zip.py`), with a notice on every job page of the hosted version.
 - Every person on the list sees all jobs of the app (one shared job list, one data folder). Per-person job lists are not built.
 - The Biohub credits are shared by everyone on the list; limits per person are not built.

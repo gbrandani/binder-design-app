@@ -3,7 +3,7 @@
 import { h, fmt, rampHex, RAMP } from "./util.js";
 import { scatter, strips, showTip, hideTip } from "./plots.js";
 import { createViewer } from "./viewer.js";
-import { liveJobPage, stoppedNotice, failedCallsBlock, fullLogLink, runCard, WORKING } from "./live.js";
+import { liveJobPage, stoppedNotice, failedCallsBlock, jobDownloads, runCard, WORKING } from "./live.js";
 import { DEFAULT_COLUMNS, SOURCE_NAME, fmtMetric, metricLabel, withMetricTip, recipeCard, sequenceStrip, hotspotText, fileLabel, fileRange, referenceSection, referenceCell } from "./common.js";
 
 const storeKey = (jobId) => `binder-design-demo:shortlist:${jobId}`;
@@ -138,7 +138,7 @@ export async function jobPage(app, jobId) {
   const run = running() ? runCard(app, () => job, { hasTable: true, after: async () => { await refresh(); } }) : null;
   function drawTop() {
     if (running()) { if (!topBox.contains(run.el)) topBox.replaceChildren(run.el); run.update(shownNow()); }
-    else topBox.replaceChildren(...(local && job.status !== "done" ? [stoppedNotice(app, job)] : []), ...(local && job.status === "done" ? [fullLogLink(app, job)] : []));
+    else topBox.replaceChildren(...(local && job.status !== "done" ? [stoppedNotice(app, job)] : []), ...(local && job.status === "done" ? [jobDownloads(app, job)] : []));
     const n = designs.length, m = job.inputs.seeds.length;
     leadBox.replaceChildren(h("p", { class: "lead" },
       `${n} design${n === 1 ? "" : "s"}${running() ? ` so far (of ${m} call${m === 1 ? "" : "s"})` : ""}. The table lists them in the order in which they were made (No. 1 to ${n}); the app does not rank them, mark them good or bad or leave any out. `

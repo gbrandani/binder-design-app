@@ -32,6 +32,23 @@ export function fullLogLink(app, job) {
     h("span", { class: "muted" }, "a text file with everything about this job: the request, the settings, every step and command, the complete logs of the programs and the metrics."));
 }
 
+// A hosted server keeps its jobs only on its own disk, which is erased when it sleeps or restarts: the page says so wherever a job is shown (nothing on a local computer).
+export function keepNotice(app) {
+  return app.hosted ? h("p", { class: "notice keep-notice", role: "note" }, h("strong", {}, "Download your jobs. "),
+    "This server keeps jobs only on its own disk, which is erased when the server goes to sleep after a time without use, and when it restarts. Download each job as one zip file when it is finished, before you close the page.") : null;
+}
+
+// The downloads of a job of the service: the whole job as one zip file (the way to keep it), and the full log (also inside the zip).
+export function jobDownloads(app, job) {
+  const notice = keepNotice(app), working = WORKING.includes(job.status);
+  return h("div", { class: "job-downloads" },
+    ...(notice ? [notice] : []),
+    h("p", { class: "whole-job" },
+      h("a", { href: app.backend.jobZipUrl(job.id), download: `${job.id}.zip`, class: "button", id: "download-job-zip" }, "Download the whole job (zip)"), " ",
+      h("span", { class: "muted" }, `${working ? "the designs that are finished so far: " : ""}every design (the designed complex, the predicted complex, the PAE matrix, the metrics), the table of all metrics, all sequences, the input, the request and the full log, in one file.`)),
+    fullLogLink(app, job));
+}
+
 // Every call of a job that gave no design, with the reason and, on request, the last lines of the design model's own log for that call.
 export function failedCallsBlock(app, job, { heading } = {}) {
   const calls = job.failed_calls || [];
@@ -92,7 +109,7 @@ export function runCard(app, getJob, { hasTable, after }) {
   const el = h("div", { class: "card run-card", role: "status", id: "run-card" },
     h("p", {}, chip, " ", word), stage, count,
     h("p", { class: "muted" }, "You can leave this page; the job goes on. This page checks again every few seconds."),
-    ...(stop ? [stop] : []), fullLogLink(app, getJob()));
+    ...(stop ? [stop] : []), jobDownloads(app, getJob()));
   function update(nowIso) {
     const j = getJob(), n = j.designs.length, m = j.inputs.seeds.length;
     const now = statusChip(j.status);   // a new chip each time is cheap and keeps the colour right when the state changes
@@ -118,6 +135,7 @@ export async function liveJobsPage(app) {
   const root = h("div", {},
     h("h1", {}, "Jobs"),
     h("p", { class: "lead" }, `The jobs of ${app.hosted ? "this app" : "this computer"}, newest first, then the pre-computed demo jobs. A job runs when the ones before it are finished; one design at a time.`),
+    ...(keepNotice(app) ? [keepNotice(app)] : []),
     box,
     h("h2", {}, "Demo jobs"),
     h("p", { class: "muted" }, "Real outputs of earlier runs (a pilot on four targets), kept to show what a result looks like."),
@@ -128,11 +146,12 @@ export async function liveJobsPage(app) {
   function draw(list, now) {
     box.replaceChildren(list.length
       ? h("table", { class: "designs" },
-        h("thead", {}, h("tr", {}, ...["Job", "Title", "State", "Designs", "Calls without a design"].map((t) => h("th", { scope: "col" }, t)))),
+        h("thead", {}, h("tr", {}, ...["Job", "Title", "State", "Designs", "Calls without a design", "Download"].map((t) => h("th", { scope: "col" }, t)))),
         h("tbody", {}, ...list.map((j) => h("tr", { "data-job": j.id },
           h("td", {}, h("a", { href: `#/job/${j.id}` }, j.id)), h("td", {}, j.title),
           h("td", {}, statusChip(shownStatus(j)), " ", WORKING.includes(j.status) ? h("span", { class: "muted" }, stageLine(j, now)) : ""),
-          h("td", { class: "num" }, String(j.n_designs)), h("td", { class: "num" }, String(j.n_failed_calls))))))
+          h("td", { class: "num" }, String(j.n_designs)), h("td", { class: "num" }, String(j.n_failed_calls)),
+          h("td", {}, j.n_designs ? h("a", { href: backend.jobZipUrl(j.id), download: `${j.id}.zip`, "aria-label": `download the whole job ${j.id} as a zip file` }, "zip") : "")))))
       : h("p", {}, `No job has been run on ${app.hosted ? "this app" : "this computer"} yet. `, h("a", { href: "#/new" }, "Start one"), "."));
   }
   draw(jobs, server_time);
@@ -161,7 +180,7 @@ export function stoppedNotice(app, job) {
     ...(job.message && !(noDesign && job.message.startsWith("No design was made")) ? [h("p", {}, job.message)] : []),
     ...(!job.designs.length && job.failed_calls.length && !WORKING.includes(job.status) ? [failedCallsBlock(app, job, { heading: `Calls without a design (${job.failed_calls.length} of ${job.inputs.seeds.length})` })] : []),
     h("p", {}, rerun, " ", h("span", { class: "muted" }, "makes a new job with the same file, residues, hotspot, length and seeds; this job stays as it is.")),
-    ...(job.kind === "local" && app.backend.fullLogUrl ? [fullLogLink(app, job)] : []));
+    ...(job.kind === "local" && app.backend.fullLogUrl ? [jobDownloads(app, job)] : []));
   return box;
 }
 

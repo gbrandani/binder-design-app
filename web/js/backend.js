@@ -134,6 +134,7 @@ export class HttpBackend extends StaticBackend {
   status() { return this.api("status"); }
   me() { return this.api("me"); }
   jobs() { return this.api("jobs"); }
+  jobZipUrl(id) { return `${this.apiRoot}/jobs/${encodeURIComponent(id)}/download`; }   // a download: the whole job (designs, tables, sequences, input, full log) as one zip file
   fullLogUrl(id) { return `${this.apiRoot}/jobs/${encodeURIComponent(id)}/full-log`; }   // a download: the whole record of one job in one text file
   jobLog(id, lines = 60, seed = null) { return this.api(`jobs/${encodeURIComponent(id)}/log?lines=${lines}${seed == null ? "" : `&seed=${encodeURIComponent(seed)}`}`); }
   rerun(id) { return this.api(`jobs/${encodeURIComponent(id)}/rerun`, { method: "POST" }); }

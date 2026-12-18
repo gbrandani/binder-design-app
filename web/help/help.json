@@ -5,7 +5,7 @@
    "batch-lengths.md": "65dbf7cfd9b4fda7efb69aacafc44f076e5c111cbbacc3aab2bb495ad5a189bb",
    "binder-length.md": "2649e3b91c355fb26ec17dff031ed792c253b9bda62ef3554b2bfa03085211c6",
    "colours-3d.md": "24614ba51fb795331e4c009406004871a49806ede0f97310fbc1e3153d3c0fa7",
-   "data-sent.md": "5e732f4475ecd01302f8c1c0df34de70dd657b8b48f73f794e1603bc972023a1",
+   "data-sent.md": "4ed3f8496fac94f0777b0cb567a14355da6fbe0510de9d79e3a0a3e0f3971ac4",
    "design-file.md": "1237360f38b3d0ae4827f783d731158844d1afe55882ff1380b10a7c95f04df5",
    "design-vs-prediction.md": "9f6f501d94e11d74e287189806d094da7304111a5e576ebfdef9af3a9c102edd",
    "failed-calls.md": "0b6cdcdc5712086dfa10cf06c7f1093189a8f521f7cb0056465d0f41c5069cf8",
@@ -13,6 +13,7 @@
    "hotspots.md": "eab52a8d65a823b9b295f2c14685f1dd4f4d4f31c35757cd8d4ad20e43fa83ca",
    "how-it-works.md": "90fbb5879c62b8a90b71ae209bc86b0521608398c50941fbd4db7111ddbec79b",
    "internal-coordinates.md": "a33578fd367ed860a1c94fe3f48905e3cf0c86fb8be8b855f069ab994621774b",
+   "keep-jobs.md": "a0a447feb5c91048749364e8997ef79750b66f1633689bb684d7a079c37fac2b",
    "missing-residues.md": "dcf54ce319dfd1c642e660f2e5825152bad1faabad03686193acf0252a7089ee",
    "modified-residues.md": "69e43f6c59d82dc593b9c92b239272fae1b3bdf1e03ccf420426386180774750",
    "needs-proteinmpnn.md": "d8f1ea9b244d26be4103149afe18a926b7e0b96d71360769898fdb2fe658fa9b",
@@ -189,7 +190,7 @@
     "design-file"
    ],
    "short": "It depends on which version you use: the demo pages, the local app or the hosted version. What is sent in each is listed below.",
-   "body": "It depends on which version you use: the demo pages, the local app or the hosted version. What is sent in each is listed below.\n\n- **The demo pages** (Learn, Tutorial, Examples, Help, and the demo jobs): the page reads pre-computed files from its own server. What you type and tick stays in your browser; the shortlist is kept in your browser only.\n- **The local app** (on the computer of the person who runs it): the structure file you give goes to the service on the same computer and stays there. The sequences of the target and of each designed binder go to the Biohub web service (ESMFold2) for the check. Nothing else leaves the computer.\n- **The hosted version** (a Hugging Face Space): the structure file you give and the designs are kept on the disk of the server, which Hugging Face erases when the Space restarts or is rebuilt. The sequences go to Biohub as above. The sign-in gives the app your Hugging Face user name, name and e-mail address (see the sign-in note). What Hugging Face itself records for a Space has not been checked.\n\nIn both app versions the design file you download contains your name and e-mail address (the person signed in, or none for the local app unless set) and a copy of your target file, so look at it before you send it on."
+   "body": "It depends on which version you use: the demo pages, the local app or the hosted version. What is sent in each is listed below.\n\n- **The demo pages** (Learn, Tutorial, Examples, Help, and the demo jobs): the page reads pre-computed files from its own server. What you type and tick stays in your browser; the shortlist is kept in your browser only.\n- **The local app** (on the computer of the person who runs it): the structure file you give goes to the service on the same computer and stays there. The sequences of the target and of each designed binder go to the Biohub web service (ESMFold2) for the check. Nothing else leaves the computer.\n- **The hosted version** (a Hugging Face Space): the structure file you give and the designs are kept on the disk of the server, which Hugging Face erases when the Space goes to sleep, restarts or is rebuilt (see \"Are my jobs kept, and how is a job saved?\"). The sequences go to Biohub as above. The sign-in gives the app your Hugging Face user name, name and e-mail address (see the sign-in note). What Hugging Face itself records for a Space has not been checked.\n\nIn both app versions the design file you download contains your name and e-mail address (the person signed in, or none for the local app unless set) and a copy of your target file, so look at it before you send it on."
   },
   {
    "id": "design-file",
@@ -444,6 +445,50 @@
    ],
    "short": "No, internal coordinates are never typed. The target atoms of the chosen residues form a group; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.",
    "body": "No, internal coordinates are never typed. The target atoms of the chosen residues form a group; the program centres the group and applies one random rotation when it prepares the input. The model is then told the shape of the group (all distances and angles inside it) but not where the group sits or how it is oriented.\n\n- The whole group is rotated once, as one rigid body, so nothing inside it changes. The app puts all chains of the target into one group.\n- In the output the target backbone is close to the input but not identical: 0.16 to 0.23 Å after superposition (0.36 to 0.42 Å for a trimer of 438 residues). Its position and orientation in the output frame are arbitrary.\n\nSee [[learn:describing-structures]]."
+  },
+  {
+   "id": "keep-jobs",
+   "kind": "page",
+   "question": "Are my jobs kept, and how is a job saved?",
+   "topic": "This page",
+   "also": [
+    "my jobs are gone",
+    "the jobs disappeared after I closed the app",
+    "how do I download all designs",
+    "save the results",
+    "download everything at once",
+    "zip file",
+    "the server went to sleep",
+    "where are my results stored",
+    "how long are jobs kept"
+   ],
+   "keywords": [
+    "save",
+    "keep",
+    "kept",
+    "download",
+    "zip",
+    "all designs",
+    "jobs gone",
+    "lost",
+    "erased",
+    "disappeared",
+    "asleep",
+    "sleep",
+    "restart",
+    "export",
+    "results",
+    "storage",
+    "disk"
+   ],
+   "refs": [],
+   "status": "draft",
+   "see": [
+    "data-sent",
+    "design-file"
+   ],
+   "short": "On the hosted version, the jobs are kept only on the disk of the server. Hugging Face erases that disk when the server goes to sleep after a time without use, and when the server restarts, so every job is then gone. A finished job is saved by downloading it as one zip file: the button \"Download the whole job (zip)\" on the page of the job, or the link \"zip\" in the Jobs list. A job on a local computer stays on the disk of that computer.",
+   "body": "On the hosted version, the jobs are kept only on the disk of the server. Hugging Face erases that disk when the server goes to sleep after a time without use, and when the server restarts, so every job is then gone. A finished job is saved by downloading it as one zip file: the button \"Download the whole job (zip)\" on the page of the job, or the link \"zip\" in the Jobs list. A job on a local computer stays on the disk of that computer.\n\n- **What the zip file holds:** `designs.csv` (one row per design, every metric), `metrics_glossary.csv` (what each metric says and does not say), `sequences.fasta` (binder and target sequences of every design), one folder per design (`design.cif`, `design.pdb`, `esmfold2.cif.gz`, `esmfold2.json`, `pae.csv`, `metrics.json`), the input file, `request.json` and `full_log.txt`. `README.txt` in the file describes each of them. The designs are in the order in which they were made.\n- **A job that is still running** can be downloaded too; the file then holds the designs that are finished at that moment.\n- **Running a saved design again:** `design.cif` holds the record of the job. The New job page can load it and fill all its steps with the same inputs.\n- **The shortlist and the reasons written for it** are kept in the browser only, not on the server and not in the zip file. The button \"Download the summary (text)\" in the shortlist saves them.\n- **Single files** of a design can still be downloaded one at a time from the page of that design."
   },
   {
    "id": "missing-residues",

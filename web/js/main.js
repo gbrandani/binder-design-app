@@ -74,7 +74,7 @@ async function start() {
     if (backend.live) {
       document.title = "Binder design";
       document.getElementById("foot").replaceChildren(app.hosted
-        ? "This page talks to the server of this app, a Hugging Face Space. A structure file you upload is sent to that server and kept on its disk until the Space restarts; the sequences of the target and of each binder are sent to the Biohub API for the check ("
+        ? "This page talks to the server of this app, a Hugging Face Space. A structure file you upload is sent to that server and kept on its disk until the Space goes to sleep or restarts; the sequences of the target and of each binder are sent to the Biohub API for the check ("
         : "This page talks to the service on this computer. A structure file you upload stays on this computer; the sequences of the target and of each binder are sent to the Biohub API for the check (",
         h("a", { href: "#/help/data-sent" }, "what is sent"), "). 3D view: 3Dmol.js (BSD-3-Clause).");
     }

@@ -285,6 +285,8 @@ class ApiToken(unittest.TestCase):
         self.assertEqual(j["user"], dict(name="API client", email=""))
         self.assertEqual(self.client.get(f"/data/jobs/{jid}/job.json", headers=self.ok).status_code, 200)
         self.assertEqual(self.client.get(f"/api/jobs/{jid}/full-log", headers=self.ok).status_code, 200)
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}/download", headers=self.ok).status_code, 200)     # the zip of the whole job, behind the same gate
+        self.assertEqual(self.client.get(f"/api/jobs/{jid}/download").status_code, 401)                    # no sign-in, no token: refused
         r = self.client.post("/api/jobs", data=dict(target=["A:10-13"], binder_length="50-60", seed=["101"]), files={"file": ("t.cif", make_cif().encode())},
                              headers=dict(self.ok, Origin="https://evil.example"))             # a header of another site does not matter to the token; the cookie still needs the Origin
         self.assertEqual(r.status_code, 201, r.text)

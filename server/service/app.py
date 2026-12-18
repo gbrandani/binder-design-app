@@ -18,6 +18,8 @@ Routes (JSON unless noted; errors are {"detail": "<plain text>"}):
     GET  /api/jobs/{id}/log               plain text: the last lines (?lines=N, at most 2000) of the job's log; ?seed=N gives the design model's own log of that call
     GET  /api/jobs/{id}/full-log          the full log of the job as a text file to download (server/jobs/full_log.py): request, target numbering, model input, settings,
                                           environment, every step and command, the complete logs of every program, the metrics, the list of files with SHA-256
+    GET  /api/jobs/{id}/download          the whole job as one zip file (server/jobs/job_zip.py): every design (design.cif, design.pdb, the predicted complex, PAE matrix,
+                                          metrics), designs.csv, the metric glossary, all sequences, the input, the request and the full log; while the job runs, the designs finished so far
     POST /api/jobs/{id}/rerun             a new job with the same inputs (for an interrupted, stopped or failed job) -> 201 {id, status, jobs_ahead}
     POST /api/jobs/{id}/stop              stop a queued or running job on request (the finished designs stay; with the sign-in on only the person who started it) -> the job; 403, 409
     GET  /data/...                        the data folder as files (index.json, metrics.json, jobs/<id>/designs/...), the same layout as data/demo
@@ -41,6 +43,7 @@ import config  # noqa: E402
 import auth as authmod  # noqa: E402
 import design_cif  # noqa: E402
 import full_log  # noqa: E402
+import job_zip  # noqa: E402
 import local_index  # noqa: E402
 import run_job  # noqa: E402
 import structure  # noqa: E402
@@ -48,7 +51,7 @@ from worker import Worker  # noqa: E402
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.exceptions import RequestValidationError  # noqa: E402
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 JOB_ID = re.compile(r"[A-Za-z0-9_]{1,60}")
@@ -296,6 +299,13 @@ def create_app(data_dir=None, command=None, require_key=True, max_upload_mb=None
         job_or_404(job_id)
         text = full_log.build(data_dir / "jobs" / job_id)
         return PlainTextResponse(text, headers={"Content-Disposition": f'attachment; filename="{job_id}_full_log.txt"', "Cache-Control": "no-store"})
+
+    @app.get("/api/jobs/{job_id}/download")
+    def job_download(job_id: str):
+        """The whole job as one zip file to download (see server/jobs/job_zip.py for what is in it). It is the way to keep a job: a hosted server loses its jobs when it sleeps."""
+        job_or_404(job_id)
+        data = job_zip.build(data_dir / "jobs" / job_id)
+        return Response(data, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{job_id}.zip"', "Cache-Control": "no-store"})
 
     @app.post("/api/jobs/{job_id}/stop")
     def stop(job_id: str, request: Request):
